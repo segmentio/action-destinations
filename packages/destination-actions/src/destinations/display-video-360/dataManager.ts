@@ -20,9 +20,11 @@ export const buildDataManagerHeaders = (audienceSettings: AudienceSettings | und
   return {
     Authorization: `Bearer ${accessToken}`,
     'Content-Type': 'application/json',
-    // Segment acts as a DATA_PARTNER with a direct partner link to the advertiser or partner, so linked-account is
-    // left unset. It is only needed when the link is held by a parent Display & Video 360 partner.
-    'login-account': `accountTypes/DATA_PARTNER/accounts/${SEGMENT_DMP_ID}`
+    // Segment calls as its DATA_PARTNER account (login-account) on behalf of the customer's DV360 advertiser or partner,
+    // which holds the product link to Segment (linked-account). Google rejects userLists calls without linked-account
+    // with 403 PERMISSION_DENIED.
+    'login-account': `accountTypes/DATA_PARTNER/accounts/${SEGMENT_DMP_ID}`,
+    'linked-account': `accountTypes/${audienceSettings.accountType}/accounts/${audienceSettings.advertiserId.trim()}`
   }
 }
 
@@ -109,10 +111,12 @@ export async function createDataManagerUserList(
       json: {
         displayName: audienceName,
         description: 'Created by Segment',
+        membershipStatus: 'OPEN',
         membershipDuration: DATA_MANAGER_MEMBERSHIP_DURATION,
+        // Segment uploads Google cookie IDs, mobile ad IDs and partner-provided IDs through the DMP uploader, so the list
+        // is a DMP audience keyed by PSEUDONYMOUS_ID. CONTACT_ID is Customer Match (first-party PII) and cannot hold them.
         ingestedUserListInfo: {
-          uploadKeyTypes: ['CONTACT_ID'],
-          contactIdInfo: { dataSourceType: 'DATA_SOURCE_TYPE_FIRST_PARTY' }
+          uploadKeyTypes: ['PSEUDONYMOUS_ID']
         }
       }
     })

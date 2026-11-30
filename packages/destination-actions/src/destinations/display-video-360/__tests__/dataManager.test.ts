@@ -34,6 +34,7 @@ describe('Display Video 360 Data Manager API', () => {
         })
         .matchHeader('authorization', 'Bearer tok3n')
         .matchHeader('login-account', 'accountTypes/DATA_PARTNER/accounts/1663649500')
+        .matchHeader('linked-account', `accountTypes/${accountType}/accounts/${advertiserId}`)
         .reply(200, { name: listName, id: listId })
 
       const res = await testDestination.createAudience({
@@ -46,7 +47,44 @@ describe('Display Video 360 Data Manager API', () => {
       expect(res).toEqual({ externalId: listName })
       expect(body.displayName).toBe('Mario Fans')
       expect(body.membershipDuration).toBe('46656000s')
+      expect(body.membershipStatus).toBe('OPEN')
       expect(body.operations).toBeUndefined()
+    })
+
+    it('creates a DMP audience keyed by PSEUDONYMOUS_ID, not a Customer Match list', async () => {
+      let body: any
+      nock(DATA_MANAGER_BASE_URL)
+        .post(listsPath, (b) => {
+          body = b
+          return true
+        })
+        .reply(200, { name: listName, id: listId })
+
+      await testDestination.createAudience({ settings: {}, audienceName: 'x', audienceSettings, features })
+
+      expect(body.ingestedUserListInfo).toEqual({ uploadKeyTypes: ['PSEUDONYMOUS_ID'] })
+      expect(body.ingestedUserListInfo.contactIdInfo).toBeUndefined()
+    })
+
+    it('sends the DV360 partner as linked-account for partner-level audiences', async () => {
+      const partnerId = '777'
+      const partnerSettings = { advertiserId: ` ${partnerId} `, accountType: 'DISPLAY_VIDEO_PARTNER' }
+      nock(DATA_MANAGER_BASE_URL)
+        .post(`/accountTypes/DISPLAY_VIDEO_PARTNER/accounts/${partnerId}/partnerLinks`)
+        .reply(200, {})
+      const create = nock(DATA_MANAGER_BASE_URL)
+        .post(`/accountTypes/DISPLAY_VIDEO_PARTNER/accounts/${partnerId}/userLists`)
+        .matchHeader('login-account', 'accountTypes/DATA_PARTNER/accounts/1663649500')
+        .matchHeader('linked-account', `accountTypes/DISPLAY_VIDEO_PARTNER/accounts/${partnerId}`)
+        .reply(200, { name: 'n', id: '1' })
+
+      await testDestination.createAudience({
+        settings: {},
+        audienceName: 'x',
+        audienceSettings: partnerSettings,
+        features
+      })
+      expect(create.isDone()).toBe(true)
     })
 
     it('creates the partner link before the user list', async () => {
@@ -128,6 +166,27 @@ describe('Display Video 360 Data Manager API', () => {
       ).rejects.toMatchObject({ status: 500 })
     })
 
+    it('uses the real feature flag name', () => {
+      expect(FLAGON_NAME_DATA_MANAGER).toBe('actions-dv360-use-data-manager-api')
+    })
+
+    it('does not call Data Manager when the flag is explicitly false', async () => {
+      const dm = nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
+      nock('https://audiencepartner.googleapis.com')
+        .post(/.*/)
+        .reply(200, { results: [{ resourceName: 'legacy/1' }] })
+
+      const res = await testDestination.createAudience({
+        settings: {},
+        audienceName: 'x',
+        audienceSettings,
+        features: { [FLAGON_NAME_DATA_MANAGER]: false }
+      })
+
+      expect(res).toEqual({ externalId: 'legacy/1' })
+      expect(dm.isDone()).toBe(false)
+    })
+
     it('does not call Data Manager when the flag is off', async () => {
       const dm = nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
       nock('https://audiencepartner.googleapis.com')
@@ -165,7 +224,11 @@ describe('Display Video 360 Data Manager API', () => {
     })
 
     it('returns the externalId when the list exists', async () => {
-      nock(DATA_MANAGER_BASE_URL).get(`${listsPath}/${listId}`).reply(200, { name: listName, id: listId })
+      nock(DATA_MANAGER_BASE_URL)
+        .get(`${listsPath}/${listId}`)
+        .matchHeader('login-account', 'accountTypes/DATA_PARTNER/accounts/1663649500')
+        .matchHeader('linked-account', `accountTypes/${accountType}/accounts/${advertiserId}`)
+        .reply(200, { name: listName, id: listId })
 
       const res = await testDestination.getAudience({
         settings: {},
