@@ -61,9 +61,9 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
     })
   },
 
-  extendRequest({ settings }) {
+  extendRequest({ settings, features }) {
     return {
-      headers: buildHeaders(settings.api_key)
+      headers: buildHeaders(settings.api_key, features)
     }
   },
   audienceFields: {
@@ -97,7 +97,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
 
       const response = await request(`${API_URL}/lists`, {
         method: 'POST',
-        headers: buildHeaders(apiKey),
+        headers: buildHeaders(apiKey, createAudienceInput.features),
         json: {
           data: { type: 'list', attributes: { name: audienceName } }
         }
@@ -119,7 +119,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
 
       const response = await request(`${API_URL}/lists/${listId}`, {
         method: 'GET',
-        headers: buildHeaders(apiKey),
+        headers: buildHeaders(apiKey, getAudienceInput.features),
         throwHttpErrors: false
       })
 
