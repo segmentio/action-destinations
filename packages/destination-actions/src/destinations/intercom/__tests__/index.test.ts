@@ -25,31 +25,37 @@ describe('Intercom (actions)', () => {
   })
 
   describe('onDelete', () => {
-    it('should delete a user by searching for a user using the userId', async () => {
+    it('should search by external_id and delete the contact using its Intercom id', async () => {
       const userId = '9999'
-      const event = createTestEvent({ userId: '9999' })
-      nock(endpoint).delete(`/contacts/${userId}`).reply(200, {})
-      nock(`${endpoint}`)
-        .post(`/contacts/search`)
-        .reply(200, { total_count: 1, data: [{ id: 1 }] })
+      const intercomContactId = 'intercom-contact-1'
+      const event = createTestEvent({ userId })
+      nock(endpoint)
+        .post(`/contacts/search`, (body) => body.query.field === 'external_id' && body.query.value === userId)
+        .reply(200, { total_count: 1, data: [{ id: intercomContactId }] })
+      const deleteScope = nock(endpoint).delete(`/contacts/${intercomContactId}`).reply(200, {})
 
       if (testDestination.onDelete) {
         const response = await testDestination.onDelete(event, {})
         const resp = response as DecoratedResponse
         expect(resp.status).toBe(200)
         expect(resp.data).toMatchObject({})
+        expect(deleteScope.isDone()).toBe(true)
       }
     })
 
-    it('should throw an error when no user is found', async () => {
+    it('should not call delete when no contact is found', async () => {
       const userId = '9999'
-      const event = createTestEvent({ userId: '9999' })
-      nock(endpoint).delete(`/contacts/${userId}`).reply(200, {})
-      nock(`${endpoint}`).post(`/contacts/search`).reply(200, { total_count: 0, data: [] })
+      const event = createTestEvent({ userId })
+      const deleteScope = nock(endpoint)
+        .delete(/\/contacts\/.*/)
+        .reply(200, {})
+      nock(endpoint).post(`/contacts/search`).reply(200, { total_count: 0, data: [] })
 
       if (testDestination.onDelete) {
         await expect(testDestination.onDelete(event, {})).resolves.not.toThrow()
+        expect(deleteScope.isDone()).toBe(false)
       }
+      nock.cleanAll()
     })
   })
 })

@@ -32,14 +32,15 @@ const destination: DestinationDefinition<Settings> = {
   },
 
   /**
-   * We search for a unique contact using the userId as the exteralId and then delete. If a contact
-   * is not found, throw a 404
+   * We search for a unique contact using the userId as the external_id, then delete it by its
+   * Intercom contact id. Intercom's delete endpoint takes the Intercom contact id, not the external_id.
+   * If no unique contact is found, there is nothing to delete.
    */
   onDelete: async (request, { payload }) => {
     const external_id = payload.userId as string
     const contact = await getUniqueIntercomContact(request, { external_id })
     if (contact) {
-      return request(`https://api.intercom.io/contacts/${payload.userId}`, {
+      return request(`https://api.intercom.io/contacts/${contact.id}`, {
         method: 'DELETE'
       })
     }
