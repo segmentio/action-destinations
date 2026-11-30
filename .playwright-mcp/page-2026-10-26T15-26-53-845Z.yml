@@ -1,0 +1,119 @@
+- generic [ref=f18e3]:
+    - generic [ref=f18e5]:
+        - generic [ref=f18e7]:
+            - button "Workspace Varadarajan Testing expand" [ref=f18e8] [cursor=pointer]:
+                - generic [ref=f18e12]:
+                    - generic [ref=f18e13]: Workspace
+                    - strong [ref=f18e14]: Varadarajan Testing
+                - img "expand" [ref=f18e16]
+            - generic [ref=f18e19]:
+                - link "Guided Setup" [ref=f18e21] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f18e26]
+                - link "Home" [ref=f18e28] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f18e33] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f18e46] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f18e49] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f18e52] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f18e55] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f18e58] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f18e63] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f18e68] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f18e73] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f18e78] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f18e87] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f18e92]:
+            - status [ref=f18e93]:
+                - generic [ref=f18e94]:
+                    - img "(information)" [ref=f18e97]
+                    - generic [ref=f18e99]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f18e102] [cursor=pointer]
+            - list
+            - generic [ref=f18e108]:
+                - generic [ref=f18e109]:
+                    - link "destinations" [ref=f18e1008] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - generic [ref=f18e1009]: /
+                    - link "Extensible Webhooks" [ref=f18e1010] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations/actions-webhook-extensible/overview
+                    - button [ref=f18e1013] [cursor=pointer]
+                    - generic [ref=f18e1017]: /
+                    - link "Receiving From HTTP API8" [ref=f18e1018] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/http_api8/overview
+                    - button [ref=f18e1025] [cursor=pointer]
+                - generic [ref=f18e115]:
+                    - button [ref=f18e117] [cursor=pointer]:
+                        - img "search" [ref=f18e120]
+                    - button [ref=f18e124] [cursor=pointer]:
+                        - img "support" [ref=f18e127]
+                    - button [ref=f18e131] [cursor=pointer]:
+                        - img "notifications" [ref=f18e134]
+                    - button "S" [ref=f18e136] [cursor=pointer]:
+                        - generic "Sloth" [ref=f18e138]: S
+            - generic [ref=f18e1029]:
+                - generic [ref=f18e1032]:
+                    - img "destinationLogo" [ref=f18e1034]
+                    - generic [ref=f18e1035]:
+                        - heading "OAuth refresh hardening test" [level=1] [ref=f18e1036]
+                        - generic [ref=f18e1039]:
+                            - paragraph [ref=f18e1040]: receiving from
+                            - paragraph [ref=f18e1041]: HTTP API8
+                            - img "disabled" [ref=f18e1044]
+                            - paragraph [ref=f18e1046]: Disabled
+                            - generic [ref=f18e1048]:
+                                - img "new destination" [ref=f18e1050]
+                                - text: No recent data
+                - tablist [ref=f18e1054]:
+                    - tab "Delivery Overview" [ref=f18e1055] [cursor=pointer]
+                    - tab "Filters" [ref=f18e1056] [cursor=pointer]
+                    - tab "Mappings" [ref=f18e1057] [cursor=pointer]
+                    - tab "Event Tester" [ref=f18e1058] [cursor=pointer]
+                    - tab "Alerts" [ref=f18e1059] [cursor=pointer]
+                    - tab "Event Delivery" [ref=f18e1060] [cursor=pointer]
+                    - tab "Functions" [ref=f18e1061] [cursor=pointer]
+                    - tab "Settings" [selected] [ref=f18e1062] [cursor=pointer]
+                - generic [ref=f18e1073]:
+                    - tablist [ref=f18e1074]:
+                        - tab "Basic Settings" [ref=f18e1075] [cursor=pointer]
+                        - tab "Authorization Settings" [selected] [ref=f18e1076] [cursor=pointer]
+                    - generic [ref=f18e1141]:
+                        - heading "Authorization settings" [level=2] [ref=f18e1142]
+                        - generic [ref=f18e1143]:
+                            - group "Authorization method" [ref=f18e1144]:
+                                - generic [ref=f18e1149]:
+                                    - generic [ref=f18e1151]:
+                                        - radio "No auth"
+                                        - generic [ref=f18e1152] [cursor=pointer]: No auth
+                                    - generic [ref=f18e1162]:
+                                        - radio "Bearer token"
+                                        - generic [ref=f18e1163] [cursor=pointer]: Bearer token
+                                    - generic [ref=f18e1170]:
+                                        - radio "OAuth 2.0" [checked] [active]
+                                        - generic [ref=f18e1171] [cursor=pointer]: OAuth 2.0
+                            - group "Select OAuth type" [ref=f18e1185]:
+                                - generic [ref=f18e1190]:
+                                    - generic [ref=f18e1192]:
+                                        - radio "Use authorization code"
+                                        - generic [ref=f18e1193] [cursor=pointer]: Use authorization code
+                                        - generic [ref=f18e1199]: Use authorization code
+                                    - generic [ref=f18e1201]:
+                                        - radio "Use client credential"
+                                        - generic [ref=f18e1202] [cursor=pointer]: Use client credential
+                                        - generic [ref=f18e1208]: Use client credentials
+    - generic [ref=f18e290]:
+        - generic [ref=f18e291]:
+            - strong [ref=f18e292]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f18e293] [cursor=pointer]

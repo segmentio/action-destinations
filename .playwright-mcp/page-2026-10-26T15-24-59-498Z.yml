@@ -1,0 +1,237 @@
+- generic [active] [ref=f18e1]:
+    - generic [ref=f18e3]:
+        - generic [ref=f18e5]:
+            - generic [ref=f18e7]:
+                - button "Workspace Varadarajan Testing expand" [ref=f18e8] [cursor=pointer]:
+                    - generic [ref=f18e12]:
+                        - generic [ref=f18e13]: Workspace
+                        - strong [ref=f18e14]: Varadarajan Testing
+                    - img "expand" [ref=f18e16]
+                - generic [ref=f18e19]:
+                    - link "Guided Setup" [ref=f18e21] [cursor=pointer]:
+                        - /url: /varadarajan-testing/guided-setup
+                    - separator [ref=f18e26]
+                    - link "Home" [ref=f18e28] [cursor=pointer]:
+                        - /url: /varadarajan-testing/home
+                    - link "Connections" [ref=f18e33] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - link "Sources" [ref=f18e46] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources
+                    - link "Destinations" [ref=f18e49] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - link "Health" [ref=f18e52] [cursor=pointer]:
+                        - /url: /varadarajan-testing/integration-health
+                    - link "Catalog" [ref=f18e55] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/catalog
+                    - link "Privacy" [ref=f18e58] [cursor=pointer]:
+                        - /url: /varadarajan-testing/privacy/welcome
+                    - link "Monitor" [ref=f18e63] [cursor=pointer]:
+                        - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                    - link "Protocols" [ref=f18e68] [cursor=pointer]:
+                        - /url: /varadarajan-testing/protocols
+                    - link "Unify" [ref=f18e73] [cursor=pointer]:
+                        - /url: /varadarajan-testing/unify
+                    - link "Engage" [ref=f18e78] [cursor=pointer]:
+                        - /url: /varadarajan-testing/engage
+                    - link "Settings" [ref=f18e87] [cursor=pointer]:
+                        - /url: /varadarajan-testing/settings/basic
+            - generic [ref=f18e92]:
+                - status [ref=f18e93]:
+                    - generic [ref=f18e94]:
+                        - img "(information)" [ref=f18e97]
+                        - generic [ref=f18e99]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                        - button "Dismiss alert" [ref=f18e102] [cursor=pointer]
+                - list
+                - generic [ref=f18e108]:
+                    - generic [ref=f18e109]:
+                        - link "Connections" [ref=f18e110] [cursor=pointer]:
+                            - /url: /varadarajan-testing/overview
+                        - generic [ref=f18e111]: /
+                        - link "Catalog" [ref=f18e112] [cursor=pointer]:
+                            - /url: /varadarajan-testing/destinations/catalog
+                        - generic [ref=f18e113]: /
+                        - link "Extensible Webhooks" [ref=f18e114] [cursor=pointer]:
+                            - /url: /varadarajan-testing
+                    - generic [ref=f18e115]:
+                        - button [ref=f18e117] [cursor=pointer]:
+                            - img "search" [ref=f18e120]
+                        - button [ref=f18e124] [cursor=pointer]:
+                            - img "support" [ref=f18e127]
+                        - button [ref=f18e131] [cursor=pointer]:
+                            - img "notifications" [ref=f18e134]
+                        - button "S" [ref=f18e136] [cursor=pointer]:
+                            - generic "Sloth" [ref=f18e138]: S
+        - generic [ref=f18e290]:
+            - generic [ref=f18e291]:
+                - strong [ref=f18e292]: 'Environment:'
+                - text: stage
+            - button "Expand admin bar" [ref=f18e293] [cursor=pointer]
+    - generic [ref=f18e297]:
+        - generic [ref=f18e299]:
+            - heading "Connect Source to Extensible Webhooks" [level=2] [ref=f18e301]
+            - generic [ref=f18e303]:
+                - generic [ref=f18e304] [cursor=pointer]:
+                    - generic [ref=f18e305]: '1'
+                    - generic [ref=f18e307]: Select data source
+                - generic [ref=f18e308]:
+                    - generic [ref=f18e309]: '2'
+                    - generic [ref=f18e311]: Setup
+            - button "Cancel" [ref=f18e313] [cursor=pointer]
+        - generic [ref=f18e316]:
+            - generic [ref=f18e317]:
+                - heading "Select data source" [level=2] [ref=f18e318]
+                - generic [ref=f18e319]: Only showing data sources that are supported by Extensible Webhooks
+                - generic [ref=f18e321]:
+                    - generic [ref=f18e323]:
+                        - generic [ref=f18e324] [cursor=pointer]: Search for a source
+                        - generic [ref=f18e327]:
+                            - img "Search" [ref=f18e330]
+                            - textbox [ref=f18e332]
+                    - generic [ref=f18e334]:
+                        - generic [ref=f18e335] [cursor=pointer]: Connection type
+                        - combobox "Connection type" [ref=f18e340] [cursor=pointer]:
+                            - option "All" [selected]
+                            - option "Space"
+                            - option "Event streams"
+                            - option "Reverse ETL"
+                            - option "Cloud app objects"
+                - generic [ref=f18e342]:
+                    - generic [ref=f18e343]:
+                        - generic [ref=f18e345]: Source name
+                        - generic [ref=f18e347]: Connection Type
+                        - generic [ref=f18e349]: Category
+                        - generic [ref=f18e351]: Status
+                        - generic [ref=f18e353]: Destinations
+                    - generic [ref=f18e357]:
+                        - generic [ref=f18e358] [cursor=pointer]:
+                            - radio [ref=f18e361]
+                            - generic [ref=f18e365]: Batch Keys Testing
+                            - generic "Event streams" [ref=f18e370]
+                            - generic "Server" [ref=f18e372]
+                            - generic [ref=f18e373]: No Recent Data
+                            - generic [ref=f18e380]:
+                                - generic "Batch Keys Webook 1" [ref=f18e381]
+                                - generic "Webhook Actions 2 - Batch key testing" [ref=f18e383]
+                                - generic "AC1" [ref=f18e385]
+                                - generic [ref=f18e387]: '+10'
+                        - generic [ref=f18e389] [cursor=pointer]:
+                            - radio [ref=f18e392]
+                            - generic [ref=f18e396]: Braze Prod Space
+                            - generic "Space" [ref=f18e405]
+                            - generic "Space" [ref=f18e407]
+                            - generic [ref=f18e408]: No Recent Data
+                            - generic [ref=f18e415]:
+                                - generic "Facebook Offline Conversions" [ref=f18e416]
+                                - generic "Personas Display & Video 360" [ref=f18e418]
+                                - generic "Braze Cohorts" [ref=f18e420]
+                                - generic [ref=f18e422]: '+3'
+                        - generic [ref=f18e424] [cursor=pointer]:
+                            - radio [ref=f18e427]
+                            - generic [ref=f18e431]: Braze Test Space 1
+                            - generic "Space" [ref=f18e440]
+                            - generic "Space" [ref=f18e442]
+                            - generic [ref=f18e443]: No Recent Data
+                            - generic [ref=f18e450]:
+                                - generic "Braze Cloud Mode (Actions)" [ref=f18e451]
+                                - generic "Braze - Segment Inc Employees" [ref=f18e453]
+                                - generic "AdWords Remarketing Lists - Spec V1" [ref=f18e455]
+                                - generic [ref=f18e457]: '+1'
+                        - generic [ref=f18e459] [cursor=pointer]:
+                            - radio [ref=f18e462]
+                            - generic [ref=f18e466]: Facebook Lead Ads
+                            - generic "Event streams" [ref=f18e471]
+                            - generic "Email Marketing" [ref=f18e473]
+                            - generic [ref=f18e474]: No Recent Data
+                            - generic [ref=f18e479]: No destinations
+                        - generic [ref=f18e481] [cursor=pointer]:
+                            - radio [ref=f18e484]
+                            - generic [ref=f18e488]: Facebook Lead Ads 2
+                            - generic "Event streams" [ref=f18e493]
+                            - generic "Email Marketing" [ref=f18e495]
+                            - generic [ref=f18e496]: Disabled
+                            - generic [ref=f18e501]: No destinations
+                        - generic [ref=f18e503] [cursor=pointer]:
+                            - radio [ref=f18e506]
+                            - generic [ref=f18e510]: HTTP API2
+                            - generic "Event streams" [ref=f18e515]
+                            - generic "Server" [ref=f18e517]
+                            - generic [ref=f18e518]: No Recent Data
+                            - generic [ref=f18e525]:
+                                - generic "IC1" [ref=f18e526]
+                                - generic "GEC1" [ref=f18e528]
+                                - generic "BE1" [ref=f18e530]
+                                - generic [ref=f18e532]: '+26'
+                        - generic [ref=f18e534] [cursor=pointer]:
+                            - radio [ref=f18e537]
+                            - generic [ref=f18e541]: HTTP API8
+                            - generic "Event streams" [ref=f18e546]
+                            - generic "Server" [ref=f18e548]
+                            - generic [ref=f18e549]: Disabled
+                            - generic [ref=f18e554]: No destinations
+                        - generic [ref=f18e556] [cursor=pointer]:
+                            - radio [ref=f18e559]
+                            - generic [ref=f18e563]: HTTP Repeater
+                            - generic "Event streams" [ref=f18e568]
+                            - generic "Server" [ref=f18e570]
+                            - generic [ref=f18e571]: No Recent Data
+                            - generic [ref=f18e578]:
+                                - generic "WA2" [ref=f18e579]
+                                - generic "TAI 1" [ref=f18e581]
+                                - generic "Slack 1" [ref=f18e583]
+                                - generic [ref=f18e585]: '+1'
+                        - generic [ref=f18e587] [cursor=pointer]:
+                            - radio [ref=f18e590]
+                            - generic [ref=f18e594]: HTTP Repeater 2
+                            - generic "Event streams" [ref=f18e599]
+                            - generic "Server" [ref=f18e601]
+                            - generic [ref=f18e602]: Enabled
+                            - generic [ref=f18e609]:
+                                - generic "WA2" [ref=f18e610]
+                                - generic "AEI 1" [ref=f18e612]
+                                - generic "SAI1" [ref=f18e614]
+                                - generic [ref=f18e616]: '+2'
+                        - generic [ref=f18e618] [cursor=pointer]:
+                            - radio [ref=f18e621]
+                            - generic [ref=f18e625]: Http Source 1
+                            - generic "Event streams" [ref=f18e630]
+                            - generic "Server" [ref=f18e632]
+                            - generic [ref=f18e633]: No Recent Data
+                            - generic [ref=f18e640]:
+                                - generic "Amplitude Instance 1" [ref=f18e641]
+                                - generic "Amplitude Test Instance" [ref=f18e643]
+                                - generic "GA1" [ref=f18e645]
+                                - generic [ref=f18e647]: '+13'
+                        - generic [ref=f18e649] [cursor=pointer]:
+                            - radio [ref=f18e652]
+                            - generic [ref=f18e656]: JS to Adwords
+                            - generic "Event streams" [ref=f18e661]
+                            - generic "Website" [ref=f18e663]
+                            - generic [ref=f18e664]: No Recent Data
+                            - generic [ref=f18e671]:
+                                - generic "AA - Streaming" [ref=f18e672]
+                                - generic "Adwords Remarketing - Streaming" [ref=f18e674]
+                                - generic "Webhooks - Streaming 2.0 test" [ref=f18e676]
+                                - generic [ref=f18e678]: '+2'
+                        - generic [ref=f18e680] [cursor=pointer]:
+                            - radio [ref=f18e683]
+                            - generic [ref=f18e687]: Javascript
+                            - generic "Event streams" [ref=f18e692]
+                            - generic "Website" [ref=f18e694]
+                            - generic [ref=f18e695]: No Recent Data
+                            - generic [ref=f18e702]:
+                                - generic "Friendbuy" [ref=f18e703]
+                                - generic "HSWeb" [ref=f18e705]
+                                - generic "Braze Cohorts" [ref=f18e707]
+                                - generic [ref=f18e709]: '+15'
+                        - generic [ref=f18e711] [cursor=pointer]:
+                            - radio [ref=f18e714]
+                            - generic [ref=f18e718]: Javascript 2
+                            - generic "Event streams" [ref=f18e723]
+                            - generic "Website" [ref=f18e725]
+                            - generic [ref=f18e726]: No Recent Data
+                            - generic [ref=f18e733]:
+                                - generic "AAI1" [ref=f18e734]
+                                - generic "mixpanel" [ref=f18e736]
+                                - generic "Sendgrid" [ref=f18e738]
+                                - generic [ref=f18e740]: '+2'
+            - button "Next" [disabled] [ref=f18e744]

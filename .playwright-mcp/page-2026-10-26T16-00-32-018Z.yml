@@ -1,0 +1,369 @@
+- generic [ref=f97e1]:
+    - generic [ref=f97e3]:
+        - generic [ref=f97e4]:
+            - generic [ref=f97e6]:
+                - button "Workspace Varadarajan Testing expand" [ref=f97e7] [cursor=pointer]:
+                    - generic [ref=f97e11]:
+                        - generic [ref=f97e12]: Workspace
+                        - strong [ref=f97e13]: Varadarajan Testing
+                    - img "expand" [ref=f97e15]
+                - generic [ref=f97e18]:
+                    - link "Guided Setup" [ref=f97e20] [cursor=pointer]:
+                        - /url: /varadarajan-testing/guided-setup
+                    - separator [ref=f97e25]
+                    - link "Home" [ref=f97e27] [cursor=pointer]:
+                        - /url: /varadarajan-testing/home
+                    - link "Connections" [ref=f97e32] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - link "Sources" [ref=f97e45] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources
+                    - link "Destinations" [ref=f97e48] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - link "Health" [ref=f97e51] [cursor=pointer]:
+                        - /url: /varadarajan-testing/integration-health
+                    - link "Catalog" [ref=f97e54] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/catalog
+                    - link "Privacy" [ref=f97e57] [cursor=pointer]:
+                        - /url: /varadarajan-testing/privacy/welcome
+                    - link "Monitor" [ref=f97e62] [cursor=pointer]:
+                        - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                    - link "Protocols" [ref=f97e67] [cursor=pointer]:
+                        - /url: /varadarajan-testing/protocols
+                    - link "Unify" [ref=f97e72] [cursor=pointer]:
+                        - /url: /varadarajan-testing/unify
+                    - link "Engage" [ref=f97e77] [cursor=pointer]:
+                        - /url: /varadarajan-testing/engage
+                    - link "Settings" [ref=f97e86] [cursor=pointer]:
+                        - /url: /varadarajan-testing/settings/basic
+            - generic [ref=f97e91]:
+                - status [ref=f97e92]:
+                    - generic [ref=f97e93]:
+                        - img "(information)" [ref=f97e96]
+                        - generic [ref=f97e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                        - button "Dismiss alert" [ref=f97e101] [cursor=pointer]
+                - list
+                - generic [ref=f97e107]:
+                    - generic [ref=f97e108]:
+                        - link "destinations" [ref=f97e109] [cursor=pointer]:
+                            - /url: /varadarajan-testing/destinations
+                        - generic [ref=f97e110]: /
+                        - link "Extensible Webhooks" [ref=f97e111] [cursor=pointer]:
+                            - /url: /varadarajan-testing/destinations/actions-webhook-extensible/overview
+                        - button [ref=f97e114] [cursor=pointer]
+                        - generic [ref=f97e118]: /
+                        - link "Receiving From HTTP API8" [ref=f97e119] [cursor=pointer]:
+                            - /url: /varadarajan-testing/sources/http_api8/overview
+                        - button [ref=f97e122] [cursor=pointer]
+                    - generic [ref=f97e126]:
+                        - button [ref=f97e128] [cursor=pointer]:
+                            - img "search" [ref=f97e131]
+                        - button [ref=f97e135] [cursor=pointer]:
+                            - img "support" [ref=f97e138]
+                        - button [ref=f97e142] [cursor=pointer]:
+                            - img "notifications" [ref=f97e145]
+                        - button "S" [ref=f97e147] [cursor=pointer]:
+                            - generic "Sloth" [ref=f97e149]: S
+                - generic [ref=f97e155]:
+                    - generic [ref=f97e158]:
+                        - img "destinationLogo" [ref=f97e160]
+                        - generic [ref=f97e161]:
+                            - heading "OAuth refresh hardening test" [level=1] [ref=f97e162]
+                            - generic [ref=f97e165]:
+                                - paragraph [ref=f97e166]: receiving from
+                                - paragraph [ref=f97e167]: HTTP API8
+                                - img "disabled" [ref=f97e170]
+                                - paragraph [ref=f97e172]: Disabled
+                                - generic [ref=f97e174]:
+                                    - img "new destination" [ref=f97e176]
+                                    - text: No recent data
+                    - tablist [ref=f97e180]:
+                        - tab "Delivery Overview" [ref=f97e181] [cursor=pointer]
+                        - tab "Filters" [ref=f97e182] [cursor=pointer]
+                        - tab "Mappings" [selected] [ref=f97e183] [cursor=pointer]
+                        - tab "Event Tester" [ref=f97e184] [cursor=pointer]
+                        - tab "Alerts" [ref=f97e185] [cursor=pointer]
+                        - tab "Event Delivery" [ref=f97e186] [cursor=pointer]
+                        - tab "Functions" [ref=f97e187] [cursor=pointer]
+                        - tab "Settings" [ref=f97e188] [cursor=pointer]
+                    - generic [ref=f97e192]:
+                        - generic [ref=f97e193]:
+                            - heading "Mappings" [level=2] [ref=f97e195]
+                            - paragraph [ref=f97e196]: Configure the data mapping from HTTP API8 to Extensible Webhooks
+                        - generic [ref=f97e197]:
+                            - generic [ref=f97e198]:
+                                - generic [ref=f97e199]: NAME
+                                - generic [ref=f97e201]: TRIGGER
+                                - generic [ref=f97e203]: ACTION
+                                - generic [ref=f97e205]: STATUS
+                            - generic [ref=f97e209]:
+                                - figure [aria-hidden] [ref=f97e210]
+                                - generic [ref=f97e213]:
+                                    - generic [ref=f97e214]: Looks like you don't have any mappings!
+                                    - generic [ref=f97e215]: Get started by clicking the button below, or take a moment to learn more about mappings before you dive in.
+                                    - generic [ref=f97e216]:
+                                        - button [ref=f97e217] [cursor=pointer]
+                                        - link "Learn more" [ref=f97e221] [cursor=pointer]:
+                                            - /url: https://segment.com/docs/connections/destinations/catalog/actions-webhook-extensible
+        - generic [ref=f97e223]:
+            - generic [ref=f97e224]:
+                - strong [ref=f97e225]: 'Environment:'
+                - text: stage
+            - button "Expand admin bar" [ref=f97e226] [cursor=pointer]
+    - generic [ref=f97e230]:
+        - generic [ref=f97e232]:
+            - heading "Activate data" [level=2] [ref=f97e234]
+            - list [ref=f97e237]:
+                - listitem [ref=f97e238]:
+                    - generic "Step 1" [ref=f97e239]:
+                        - img "Current" [ref=f97e242]
+                        - generic [ref=f97e244]: Set up mapping
+                - listitem [ref=f97e245]:
+                    - generic "Step 2" [ref=f97e246]:
+                        - img "Incomplete" [ref=f97e249]
+                        - generic [ref=f97e251]: Finalize settings
+            - button "Close" [ref=f97e253] [cursor=pointer]
+        - generic [ref=f97e255]:
+            - generic [ref=f97e257]:
+                - heading "Set up mapping" [level=1] [ref=f97e259]
+                - generic [ref=f97e260]:
+                    - generic [ref=f97e261]:
+                        - generic [ref=f97e263]:
+                            - generic [ref=f97e264]: '1'
+                            - generic [ref=f97e266]:
+                                - generic [ref=f97e267]:
+                                    - heading "Define streaming behavior" [level=2] [ref=f97e269]
+                                    - generic [ref=f97e270]: Get started by selecting a pre-built mapping or Action
+                                - generic [ref=f97e271]:
+                                    - generic [ref=f97e272]: Which Action would you like to use?
+                                    - group [ref=f97e276]:
+                                        - generic [ref=f97e281] [cursor=pointer]:
+                                            - radio "Select Action Radio Boxes" [checked] [active]
+                                            - generic [ref=f97e282]: Select Action Radio Boxes
+                                            - generic [ref=f97e290]:
+                                                - img "destination logo" [ref=f97e292]
+                                                - generic [ref=f97e293]:
+                                                    - generic [ref=f97e294]: Send
+                                                    - paragraph [ref=f97e295]: Send an HTTP request.
+                        - separator [ref=f97e351]
+                        - generic [ref=f97e353]:
+                            - generic [ref=f97e354]: '2'
+                            - generic [ref=f97e356]:
+                                - generic [ref=f97e357]:
+                                    - heading "Define event trigger" [level=2] [ref=f97e359]
+                                    - generic [ref=f97e360]: 'When an event happens on HTTP API8, send it to Extensible Webhooks if the following conditions are true:'
+                                - generic [ref=f97e363]:
+                                    - generic [ref=f97e367]:
+                                        - generic [ref=f97e371]:
+                                            - button [ref=f97e372] [cursor=pointer]
+                                            - button [ref=f97e376] [cursor=pointer]
+                                            - combobox [ref=f97e381]:
+                                                - textbox "Enter the event..." [ref=f97e382]
+                                            - button [ref=f97e383] [cursor=pointer]
+                                        - button [ref=f97e389] [cursor=pointer]
+                                    - generic [ref=f97e394]:
+                                        - generic [ref=f97e395]:
+                                            - button "Load event from source" [ref=f97e396] [cursor=pointer]
+                                            - button "Generate sample event" [ref=f97e397] [cursor=pointer]
+                                        - paragraph [ref=f97e399]: Load a test event or enter JSON that matches the content from a typical event sent from your source
+                                        - generic [ref=f97e400]:
+                                            - textbox [ref=f97e401]
+                                            - generic [aria-hidden] [ref=f97e404]: '1'
+                        - separator [ref=f97e407]
+                        - generic [ref=f97e409]:
+                            - generic [ref=f97e410]: '3'
+                            - generic [ref=f97e412]:
+                                - generic [ref=f97e413]:
+                                    - generic [ref=f97e414]:
+                                        - 'heading "Linked Events: enrich event stream with entities" [level=2] [ref=f97e415]'
+                                        - paragraph [ref=f97e416]: (optional)
+                                        - button [ref=f97e417] [cursor=pointer]:
+                                            - img "Open popover" [ref=f97e419]
+                                            - text: New
+                                    - generic [ref=f97e422]:
+                                        - text: Enrich events with data from your warehouse. Entities are defined in Unify spaces using the Data Graph.
+                                        - link [ref=f97e423] [cursor=pointer]:
+                                            - /url: https://segment.com/docs/unify/data-graph/linked-events/
+                                            - generic [ref=f97e424]:
+                                                - text: Learn more about Linked Events
+                                                - img "(link takes you to an external page)" [ref=f97e427]
+                                - generic [ref=f97e440]:
+                                    - heading "No enrichment entities setup yet" [level=3] [ref=f97e442]
+                                    - paragraph [ref=f97e444]: To enrich your events with data from your warehouse, create a Data Graph and add entities first.
+                                    - button "Add an enrichment entity in Data Graph" [ref=f97e448] [cursor=pointer]
+                        - separator [ref=f97e453]
+                        - generic [ref=f97e454]:
+                            - generic [ref=f97e455]:
+                                - generic [ref=f97e456]:
+                                    - generic [ref=f97e457]: '4'
+                                    - heading "Map fields" [level=2] [ref=f97e462]
+                                - generic [ref=f97e463]:
+                                    - generic [ref=f97e464]:
+                                        - switch "Show preview value"
+                                        - generic [ref=f97e465] [cursor=pointer]: Show preview value
+                                    - button [ref=f97e480] [cursor=pointer]
+                            - generic [ref=f97e485]:
+                                - button "Suggest Mappings" [ref=f97e487] [cursor=pointer]
+                                - generic [ref=f97e493]:
+                                    - generic [ref=f97e494]:
+                                        - img "product icon" [ref=f97e496]
+                                        - paragraph [ref=f97e497]: HTTP API8
+                                    - generic [ref=f97e498]:
+                                        - img "product icon" [ref=f97e500]
+                                        - paragraph [ref=f97e501]: Extensible Webhooks
+                                - generic [ref=f97e504]:
+                                    - combobox [ref=f97e506]:
+                                        - generic [ref=f97e509]:
+                                            - textbox [ref=f97e510]:
+                                                - paragraph [ref=f97e511]
+                                            - generic: Select event variable
+                                        - listbox
+                                    - textbox [disabled] [ref=f97e516]: URL *
+                                - generic [ref=f97e521]:
+                                    - combobox [ref=f97e523]:
+                                        - textbox [ref=f97e527]:
+                                            - paragraph [ref=f97e528]: POST
+                                        - listbox
+                                    - textbox [disabled] [ref=f97e533]: Method *
+                                - generic [ref=f97e538]:
+                                    - combobox [ref=f97e540]:
+                                        - generic [ref=f97e543]:
+                                            - textbox [ref=f97e544]:
+                                                - paragraph [ref=f97e545]
+                                            - generic: Select event variable
+                                        - listbox
+                                    - textbox [disabled] [ref=f97e550]: Batch Size
+                                - generic [ref=f97e557]:
+                                    - textbox [disabled] [ref=f97e565]: Headers
+                                    - generic [ref=f97e569]:
+                                        - generic [ref=f97e570]:
+                                            - combobox [ref=f97e571]:
+                                                - generic [ref=f97e574]:
+                                                    - textbox [ref=f97e575]:
+                                                        - paragraph [ref=f97e576]
+                                                    - generic: Select event variable
+                                                - listbox
+                                            - textbox "Enter key name" [ref=f97e580]
+                                            - button [ref=f97e582] [cursor=pointer]
+                                        - button [ref=f97e588] [cursor=pointer]
+                                - generic [ref=f97e600]:
+                                    - generic [ref=f97e602]:
+                                        - group [ref=f97e604]:
+                                            - button "Select Object" [ref=f97e605] [cursor=pointer]
+                                            - button "Edit Object" [ref=f97e606] [cursor=pointer]
+                                        - combobox [ref=f97e608]:
+                                            - generic [ref=f97e610] [cursor=pointer]:
+                                                - textbox [ref=f97e612]:
+                                                    - paragraph [ref=f97e613]:
+                                                        - option "$event" [ref=f97e617]:
+                                                            - generic "$event" [ref=f97e624]
+                                                - button [ref=f97e630]
+                                            - listbox
+                                    - textbox [disabled] [ref=f97e638]: Data
+                                - generic [ref=f97e644]:
+                                    - combobox [ref=f97e646]:
+                                        - generic [ref=f97e648] [cursor=pointer]:
+                                            - generic [ref=f97e649]:
+                                                - textbox [ref=f97e650]:
+                                                    - paragraph [ref=f97e651]
+                                                - generic: Select event variable
+                                            - button [ref=f97e652]
+                                        - listbox
+                                    - textbox [disabled] [ref=f97e660]: Enable Batching?
+                    - article [ref=f97e298]:
+                        - generic [ref=f97e299]:
+                            - generic [ref=f97e663]:
+                                - heading "Read our docs" [level=4] [ref=f97e669]
+                                - separator [ref=f97e670]
+                                - paragraph [ref=f97e671]:
+                                    - text: Not sure about which Action to choose from or need help with field mappings?
+                                    - link [ref=f97e672] [cursor=pointer]:
+                                        - /url: https://segment.com/docs/connections/destinations/catalog/actions-webhook-extensible
+                                        - generic [ref=f97e673]:
+                                            - text: Check out the doc
+                                            - img "(link takes you to an external page)" [ref=f97e676]
+                            - generic [ref=f97e678]:
+                                - heading "Invite teammate" [level=4] [ref=f97e684]
+                                - separator [ref=f97e685]
+                                - paragraph [ref=f97e686]:
+                                    - text: If you need help setting up this sync,
+                                    - link "invite a teammate" [ref=f97e687] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/settings/access-management/users/invite
+                                    - text: to join you in this Segment workspace.
+                            - generic [ref=f97e688]:
+                                - heading "Contact support" [level=4] [ref=f97e694]
+                                - separator [ref=f97e695]
+                                - paragraph [ref=f97e696]:
+                                    - text: We are here to help!
+                                    - link "Submit a ticket" [ref=f97e697] [cursor=pointer]:
+                                        - /url: '#'
+                                    - text: if you feel stuck or have any questions.
+                - separator [ref=f97e698]
+                - generic [ref=f97e699]:
+                    - generic [ref=f97e700]:
+                        - generic [ref=f97e701]: '5'
+                        - generic [ref=f97e704]:
+                            - generic [ref=f97e705]:
+                                - heading "Send test record" [level=2] [ref=f97e706]
+                                - paragraph [ref=f97e707]: (optional)
+                            - generic [ref=f97e708]: Send a test record from HTTP API8. This test record will be along side with your production data.
+                    - generic [ref=f97e712]:
+                        - generic [ref=f97e714]:
+                            - heading "Send test" [level=3] [ref=f97e716]
+                            - button [ref=f97e718] [cursor=pointer]:
+                                - generic [ref=f97e719]:
+                                    - img "refresh data" [ref=f97e721]
+                                    - text: Refresh preview events
+                            - generic [ref=f97e723]:
+                                - generic [ref=f97e724]:
+                                    - generic [ref=f97e725]:
+                                        - generic [ref=f97e727]:
+                                            - generic [ref=f97e728]: (information)
+                                            - paragraph [ref=f97e734]:
+                                                - strong [ref=f97e735]: No test event configured.
+                                                - text: Add an event in the Event Trigger step to test the mapping with your destination.
+                                        - heading "Test event" [level=5] [ref=f97e736]
+                                    - generic [ref=f97e742]:
+                                        - paragraph [ref=f97e744]: No test event selected
+                                        - paragraph [ref=f97e746]:
+                                            - link "Add test event" [ref=f97e747] [cursor=pointer]:
+                                                - /url: '#'
+                                    - generic [ref=f97e748]:
+                                        - heading "Field mapping overview" [level=4] [ref=f97e749]
+                                        - paragraph [ref=f97e750]: The table below displays how data from your test event are mapped to the corresponding fields in the destination.
+                                        - group [ref=f97e751]:
+                                            - generic [ref=f97e752]:
+                                                - generic [ref=f97e753]:
+                                                    - radio "Pretty mapped view" [checked]
+                                                    - generic [ref=f97e754] [cursor=pointer]: Pretty mapped view
+                                                - generic [ref=f97e756]:
+                                                    - radio "Raw mapped view"
+                                                    - generic [ref=f97e757] [cursor=pointer]: Raw mapped view
+                                        - table [ref=f97e762]:
+                                            - rowgroup [ref=f97e763]:
+                                                - columnheader "Destination field" [ref=f97e764]
+                                                - columnheader "Value" [ref=f97e765]
+                                            - rowgroup [ref=f97e766]:
+                                                - row [ref=f97e767]:
+                                                    - cell "URL" [ref=f97e768]
+                                                    - cell [ref=f97e769]:
+                                                        - paragraph [ref=f97e770]: Empty
+                                                - row [ref=f97e771]:
+                                                    - cell "Method" [ref=f97e772]
+                                                    - cell [ref=f97e773]:
+                                                        - paragraph [ref=f97e774]: POST
+                                                - row [ref=f97e775]:
+                                                    - cell "Data" [ref=f97e776]
+                                                    - 'cell "{}" [ref=f97e777]':
+                                                        - paragraph [ref=f97e778]:
+                                                            - generic [ref=f97e779]: '{}'
+                                - button "Send test event" [disabled] [ref=f97e781]
+                        - generic [ref=f97e784]:
+                            - heading "View test outcome" [level=3] [ref=f97e787]
+                            - generic [ref=f97e788]:
+                                - img "send" [ref=f97e793]
+                                - paragraph [ref=f97e796]: No tests sent
+                                - paragraph [ref=f97e797]: To view test requests and responses, send a test event first, then track the destination's response here.
+            - generic [ref=f97e342]:
+                - button "Save" [ref=f97e798] [cursor=pointer]
+                - button "Next" [ref=f97e343] [cursor=pointer]
+    - status [ref=f97e800]

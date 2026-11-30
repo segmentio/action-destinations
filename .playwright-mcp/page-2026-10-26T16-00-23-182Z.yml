@@ -1,0 +1,174 @@
+- generic [ref=f97e1]:
+    - generic [ref=f97e3]:
+        - generic [ref=f97e4]:
+            - generic [ref=f97e6]:
+                - button "Workspace Varadarajan Testing expand" [ref=f97e7] [cursor=pointer]:
+                    - generic [ref=f97e11]:
+                        - generic [ref=f97e12]: Workspace
+                        - strong [ref=f97e13]: Varadarajan Testing
+                    - img "expand" [ref=f97e15]
+                - generic [ref=f97e18]:
+                    - link "Guided Setup" [ref=f97e20] [cursor=pointer]:
+                        - /url: /varadarajan-testing/guided-setup
+                    - separator [ref=f97e25]
+                    - link "Home" [ref=f97e27] [cursor=pointer]:
+                        - /url: /varadarajan-testing/home
+                    - link "Connections" [ref=f97e32] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - link "Sources" [ref=f97e45] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources
+                    - link "Destinations" [ref=f97e48] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - link "Health" [ref=f97e51] [cursor=pointer]:
+                        - /url: /varadarajan-testing/integration-health
+                    - link "Catalog" [ref=f97e54] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/catalog
+                    - link "Privacy" [ref=f97e57] [cursor=pointer]:
+                        - /url: /varadarajan-testing/privacy/welcome
+                    - link "Monitor" [ref=f97e62] [cursor=pointer]:
+                        - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                    - link "Protocols" [ref=f97e67] [cursor=pointer]:
+                        - /url: /varadarajan-testing/protocols
+                    - link "Unify" [ref=f97e72] [cursor=pointer]:
+                        - /url: /varadarajan-testing/unify
+                    - link "Engage" [ref=f97e77] [cursor=pointer]:
+                        - /url: /varadarajan-testing/engage
+                    - link "Settings" [ref=f97e86] [cursor=pointer]:
+                        - /url: /varadarajan-testing/settings/basic
+            - generic [ref=f97e91]:
+                - status [ref=f97e92]:
+                    - generic [ref=f97e93]:
+                        - img "(information)" [ref=f97e96]
+                        - generic [ref=f97e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                        - button "Dismiss alert" [ref=f97e101] [cursor=pointer]
+                - list
+                - generic [ref=f97e107]:
+                    - generic [ref=f97e108]:
+                        - link "destinations" [ref=f97e109] [cursor=pointer]:
+                            - /url: /varadarajan-testing/destinations
+                        - generic [ref=f97e110]: /
+                        - link "Extensible Webhooks" [ref=f97e111] [cursor=pointer]:
+                            - /url: /varadarajan-testing/destinations/actions-webhook-extensible/overview
+                        - button [ref=f97e114] [cursor=pointer]
+                        - generic [ref=f97e118]: /
+                        - link "Receiving From HTTP API8" [ref=f97e119] [cursor=pointer]:
+                            - /url: /varadarajan-testing/sources/http_api8/overview
+                        - button [ref=f97e122] [cursor=pointer]
+                    - generic [ref=f97e126]:
+                        - button [ref=f97e128] [cursor=pointer]:
+                            - img "search" [ref=f97e131]
+                        - button [ref=f97e135] [cursor=pointer]:
+                            - img "support" [ref=f97e138]
+                        - button [ref=f97e142] [cursor=pointer]:
+                            - img "notifications" [ref=f97e145]
+                        - button "S" [ref=f97e147] [cursor=pointer]:
+                            - generic "Sloth" [ref=f97e149]: S
+                - generic [ref=f97e155]:
+                    - generic [ref=f97e158]:
+                        - img "destinationLogo" [ref=f97e160]
+                        - generic [ref=f97e161]:
+                            - heading "OAuth refresh hardening test" [level=1] [ref=f97e162]
+                            - generic [ref=f97e165]:
+                                - paragraph [ref=f97e166]: receiving from
+                                - paragraph [ref=f97e167]: HTTP API8
+                                - img "disabled" [ref=f97e170]
+                                - paragraph [ref=f97e172]: Disabled
+                                - generic [ref=f97e174]:
+                                    - img "new destination" [ref=f97e176]
+                                    - text: No recent data
+                    - tablist [ref=f97e180]:
+                        - tab "Delivery Overview" [ref=f97e181] [cursor=pointer]
+                        - tab "Filters" [ref=f97e182] [cursor=pointer]
+                        - tab "Mappings" [selected] [ref=f97e183] [cursor=pointer]
+                        - tab "Event Tester" [ref=f97e184] [cursor=pointer]
+                        - tab "Alerts" [ref=f97e185] [cursor=pointer]
+                        - tab "Event Delivery" [ref=f97e186] [cursor=pointer]
+                        - tab "Functions" [ref=f97e187] [cursor=pointer]
+                        - tab "Settings" [ref=f97e188] [cursor=pointer]
+                    - generic [ref=f97e192]:
+                        - generic [ref=f97e193]:
+                            - heading "Mappings" [level=2] [ref=f97e195]
+                            - paragraph [ref=f97e196]: Configure the data mapping from HTTP API8 to Extensible Webhooks
+                        - generic [ref=f97e197]:
+                            - generic [ref=f97e198]:
+                                - generic [ref=f97e199]: NAME
+                                - generic [ref=f97e201]: TRIGGER
+                                - generic [ref=f97e203]: ACTION
+                                - generic [ref=f97e205]: STATUS
+                            - generic [ref=f97e209]:
+                                - figure [aria-hidden] [ref=f97e210]
+                                - generic [ref=f97e213]:
+                                    - generic [ref=f97e214]: Looks like you don't have any mappings!
+                                    - generic [ref=f97e215]: Get started by clicking the button below, or take a moment to learn more about mappings before you dive in.
+                                    - generic [ref=f97e216]:
+                                        - button [active] [ref=f97e217] [cursor=pointer]
+                                        - link "Learn more" [ref=f97e221] [cursor=pointer]:
+                                            - /url: https://segment.com/docs/connections/destinations/catalog/actions-webhook-extensible
+        - generic [ref=f97e223]:
+            - generic [ref=f97e224]:
+                - strong [ref=f97e225]: 'Environment:'
+                - text: stage
+            - button "Expand admin bar" [ref=f97e226] [cursor=pointer]
+    - generic [ref=f97e230]:
+        - generic [ref=f97e232]:
+            - heading "Activate data" [level=2] [ref=f97e234]
+            - list [ref=f97e237]:
+                - listitem [ref=f97e238]:
+                    - generic "Step 1" [ref=f97e239]:
+                        - img "Current" [ref=f97e242]
+                        - generic [ref=f97e244]: Set up mapping
+                - listitem [ref=f97e245]:
+                    - generic "Step 2" [ref=f97e246]:
+                        - img "Incomplete" [ref=f97e249]
+                        - generic [ref=f97e251]: Finalize settings
+            - button "Close" [ref=f97e253] [cursor=pointer]
+        - generic [ref=f97e255]:
+            - generic [ref=f97e257]:
+                - heading "Set up mapping" [level=1] [ref=f97e259]
+                - generic [ref=f97e260]:
+                    - generic [ref=f97e263]:
+                        - generic [ref=f97e264]: '1'
+                        - generic [ref=f97e266]:
+                            - generic [ref=f97e267]:
+                                - heading "Define streaming behavior" [level=2] [ref=f97e269]
+                                - generic [ref=f97e270]: Get started by selecting a pre-built mapping or Action
+                            - generic [ref=f97e271]:
+                                - generic [ref=f97e272]: Which Action would you like to use?
+                                - group [ref=f97e276]:
+                                    - generic [ref=f97e281]:
+                                        - radio "Select Action Radio Boxes"
+                                        - generic [ref=f97e282] [cursor=pointer]: Select Action Radio Boxes
+                                        - generic [ref=f97e290]:
+                                            - img "destination logo" [ref=f97e292]
+                                            - generic [ref=f97e293]:
+                                                - generic [ref=f97e294]: Send
+                                                - paragraph [ref=f97e295]: Send an HTTP request.
+                    - article [ref=f97e298]:
+                        - generic [ref=f97e299]:
+                            - generic [ref=f97e301]:
+                                - heading "Read our docs" [level=4] [ref=f97e307]
+                                - separator [ref=f97e308]
+                                - paragraph [ref=f97e309]:
+                                    - text: Not sure about which Action to choose from or need help with field mappings?
+                                    - link [ref=f97e310] [cursor=pointer]:
+                                        - /url: https://segment.com/docs/connections/destinations/catalog/actions-webhook-extensible
+                                        - generic [ref=f97e311]:
+                                            - text: Check out the doc
+                                            - img "(link takes you to an external page)" [ref=f97e314]
+                            - generic [ref=f97e317]:
+                                - heading "Invite teammate" [level=4] [ref=f97e323]
+                                - separator [ref=f97e324]
+                                - paragraph [ref=f97e325]:
+                                    - text: If you need help setting up this sync,
+                                    - link "invite a teammate" [ref=f97e326] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/settings/access-management/users/invite
+                                    - text: to join you in this Segment workspace.
+                            - generic [ref=f97e328]:
+                                - heading "Contact support" [level=4] [ref=f97e334]
+                                - separator [ref=f97e335]
+                                - paragraph [ref=f97e336]:
+                                    - text: We are here to help!
+                                    - link "Submit a ticket" [ref=f97e337] [cursor=pointer]:
+                                        - /url: '#'
+                                    - text: if you feel stuck or have any questions.
+            - button "Next" [disabled] [ref=f97e343]

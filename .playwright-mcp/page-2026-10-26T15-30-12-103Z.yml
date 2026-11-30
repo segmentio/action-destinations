@@ -1,0 +1,13 @@
+- generic [ref=f27e3]:
+    - generic [ref=f27e4]:
+        - heading "Not Found" [level=2] [ref=f27e6]
+        - paragraph [ref=f27e7]: Sorry, we could not find what you were looking for!
+        - generic [ref=f27e8]:
+            - link "View my workspaces" [ref=f27e9] [cursor=pointer]:
+                - /url: /workspaces
+            - button "Go back" [ref=f27e10] [cursor=pointer]
+    - generic [ref=f27e12]:
+        - generic [ref=f27e13]:
+            - strong [ref=f27e14]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f27e15] [cursor=pointer]

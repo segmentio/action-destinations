@@ -1,0 +1,1043 @@
+- generic [ref=f12e3]:
+    - generic [ref=f12e4]:
+        - generic [ref=f12e6]:
+            - button "Workspace Varadarajan Testing expand" [ref=f12e7] [cursor=pointer]:
+                - generic [ref=f12e11]:
+                    - generic [ref=f12e12]: Workspace
+                    - strong [ref=f12e13]: Varadarajan Testing
+                - img "expand" [ref=f12e15]
+            - generic [ref=f12e18]:
+                - link "Guided Setup" [ref=f12e20] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f12e25]
+                - link "Home" [ref=f12e27] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f12e32] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f12e45] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f12e48] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f12e51] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f12e54] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f12e57] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f12e62] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f12e67] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f12e72] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f12e77] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f12e86] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f12e91]:
+            - status [ref=f12e92]:
+                - generic [ref=f12e93]:
+                    - img "(information)" [ref=f12e96]
+                    - generic [ref=f12e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f12e101] [cursor=pointer]
+            - list
+            - generic [ref=f12e107]:
+                - generic [ref=f12e108]:
+                    - link "Connections" [ref=f12e109] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - generic [ref=f12e110]: /
+                    - link "Catalog" [ref=f12e111] [cursor=pointer]:
+                        - /url: /varadarajan-testing
+                - generic [ref=f12e112]:
+                    - button [ref=f12e114] [cursor=pointer]:
+                        - img "search" [ref=f12e117]
+                    - button [ref=f12e121] [cursor=pointer]:
+                        - img "support" [ref=f12e124]
+                    - button [ref=f12e128] [cursor=pointer]:
+                        - img "notifications" [ref=f12e131]
+                    - button "S" [ref=f12e133] [cursor=pointer]:
+                        - generic "Sloth" [ref=f12e135]: S
+            - generic [ref=f12e156]:
+                - generic [ref=f12e157]:
+                    - heading "Catalog" [level=1] [ref=f12e158]
+                    - generic [ref=f12e159]:
+                        - link [ref=f12e161] [cursor=pointer]:
+                            - /url: https://segment.com/docs/connections/destinations/catalog/
+                            - generic [ref=f12e162]:
+                                - text: Catalog documentation
+                                - img "(link takes you to an external page)" [ref=f12e165]
+                        - generic [ref=f12e168]:
+                            - img "Search" [ref=f12e171]
+                            - textbox "Search an integration..." [ref=f12e173]
+                - navigation "integration-catalog-type-navigation" [ref=f12e176]:
+                    - list [ref=f12e178]:
+                        - listitem [ref=f12e179]:
+                            - link "Sources" [ref=f12e180] [cursor=pointer]:
+                                - /url: /varadarajan-testing/sources/catalog?q=webhook
+                        - listitem [ref=f12e181]:
+                            - link "Destinations" [ref=f12e182] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/catalog?q=webhook
+                        - listitem [ref=f12e183]:
+                            - link "Functions" [ref=f12e184] [cursor=pointer]:
+                                - /url: /varadarajan-testing/functions/catalog?q=webhook
+                - generic [ref=f12e185]:
+                    - tablist "integration-catalog-sidebar" [ref=f12e188]:
+                        - generic [ref=f12e189]:
+                            - generic [ref=f12e190]:
+                                - heading "Featured" [level=5] [ref=f12e192]
+                                - tab "New and noteworthy" [ref=f12e193] [cursor=pointer]
+                                - tab "Popular" [ref=f12e195] [cursor=pointer]
+                                - tab "Requests" [ref=f12e197] [cursor=pointer]
+                            - generic [ref=f12e199]:
+                                - heading "Connection type" [level=5] [ref=f12e201]
+                                - tab "Event streams" [ref=f12e202] [cursor=pointer]
+                                - tab "Storage" [ref=f12e204] [cursor=pointer]
+                                - tab "Reverse ETL" [ref=f12e206] [cursor=pointer]
+                                - tab "Cloud app objects" [ref=f12e208] [cursor=pointer]
+                            - generic [ref=f12e210]:
+                                - heading "Categories" [level=5] [ref=f12e212]
+                                - tab "A/B Testing" [ref=f12e213] [cursor=pointer]
+                                - tab "Advertising" [ref=f12e215] [cursor=pointer]
+                                - tab "All" [active] [selected] [ref=f12e217] [cursor=pointer]
+                                - tab "Analytics" [ref=f12e219] [cursor=pointer]
+                                - tab "Attribution" [ref=f12e221] [cursor=pointer]
+                                - tab "CRM" [ref=f12e223] [cursor=pointer]
+                                - tab "Communications" [ref=f12e225] [cursor=pointer]
+                                - tab "Customer Success" [ref=f12e227] [cursor=pointer]
+                                - tab "Deep Linking" [ref=f12e229] [cursor=pointer]
+                                - tab "Destination Actions" [ref=f12e231] [cursor=pointer]
+                                - tab "Email" [ref=f12e233] [cursor=pointer]
+                                - tab "Email Marketing" [ref=f12e235] [cursor=pointer]
+                                - tab "Engage audiences" [ref=f12e237] [cursor=pointer]
+                                - tab "Enrichment" [ref=f12e239] [cursor=pointer]
+                                - tab "Feature Flagging" [ref=f12e241] [cursor=pointer]
+                                - tab "Heatmaps & Recordings" [ref=f12e243] [cursor=pointer]
+                                - tab "Livechat" [ref=f12e245] [cursor=pointer]
+                                - tab "Marketing Automation" [ref=f12e247] [cursor=pointer]
+                                - tab "Performance Monitoring" [ref=f12e249] [cursor=pointer]
+                                - tab "Personalization" [ref=f12e251] [cursor=pointer]
+                                - tab "Raw Data" [ref=f12e253] [cursor=pointer]
+                                - tab "Referrals" [ref=f12e255] [cursor=pointer]
+                                - tab "SMS" [ref=f12e257] [cursor=pointer]
+                                - tab "SMS & Push Notifications" [ref=f12e259] [cursor=pointer]
+                                - tab "Security & Fraud" [ref=f12e261] [cursor=pointer]
+                                - tab "Surveys" [ref=f12e263] [cursor=pointer]
+                                - tab "Tag Managers" [ref=f12e265] [cursor=pointer]
+                                - tab "Video" [ref=f12e267] [cursor=pointer]
+                            - generic [ref=f12e269]:
+                                - heading "Supported region" [level=5] [ref=f12e272]
+                                - tab "European Union" [ref=f12e275] [cursor=pointer]
+                    - generic [ref=f12e277]:
+                        - generic [ref=f12e278]:
+                            - generic [ref=f12e279]:
+                                - generic [ref=f12e280]:
+                                    - heading "Popular destinations" [level=5] [ref=f12e282]
+                                    - paragraph [ref=f12e287]: Explore the most installed destinations in Segment catalog.
+                                - link "Explore all popular destinations" [ref=f12e288] [cursor=pointer]:
+                                    - /url: /varadarajan-testing/destinations/catalog?category=Recommended
+                            - generic [ref=f12e289]:
+                                - generic [ref=f12e293]:
+                                    - paragraph [ref=f12e295]: Webhooks
+                                    - paragraph [ref=f12e297]: Raw Data
+                                - generic [ref=f12e301]:
+                                    - paragraph [ref=f12e303]: Google Universal Analytics
+                                    - paragraph [ref=f12e305]: Analytics
+                                - generic [ref=f12e309]:
+                                    - paragraph [ref=f12e311]: Blueshift
+                                    - paragraph [ref=f12e313]: SMS & Push Notifications
+                        - generic [ref=f12e314]:
+                            - generic [ref=f12e315]:
+                                - generic [ref=f12e316]:
+                                    - heading "New destinations" [level=5] [ref=f12e318]
+                                    - paragraph [ref=f12e323]: Explore recent additions to Segment catalog by popular demand.
+                                - link "Explore all new destinations" [ref=f12e324] [cursor=pointer]:
+                                    - /url: /varadarajan-testing/destinations/catalog?category=New and noteworthy
+                            - generic [ref=f12e325]:
+                                - generic [ref=f12e329] [cursor=pointer]:
+                                    - paragraph [ref=f12e331]: Mixpanel
+                                    - paragraph [ref=f12e333]: Analytics
+                                - generic [ref=f12e337] [cursor=pointer]:
+                                    - paragraph [ref=f12e339]: Twilio
+                                    - paragraph [ref=f12e341]: SMS
+                                - generic [ref=f12e345] [cursor=pointer]:
+                                    - paragraph [ref=f12e347]: AppsFlyer
+                                    - paragraph [ref=f12e349]: Attribution
+                        - generic [ref=f12e350]:
+                            - generic [ref=f12e351]:
+                                - generic [ref=f12e352]:
+                                    - heading "A/B Testing" [level=4] [ref=f12e354]
+                                    - link "View All" [ref=f12e355] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=A/B Testing
+                                - generic [ref=f12e356]:
+                                    - link "Optimizely Web A/B Testing" [ref=f12e357] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/optimizely
+                                        - generic [ref=f12e359]:
+                                            - strong [ref=f12e362]: Optimizely Web
+                                            - generic [ref=f12e363]: A/B Testing
+                                    - link "Leanplum A/B Testing" [ref=f12e364] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/leanplum
+                                        - generic [ref=f12e366]:
+                                            - strong [ref=f12e369]: Leanplum
+                                            - generic [ref=f12e370]: A/B Testing
+                                    - link "Taplytics A/B Testing" [ref=f12e371] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/taplytics
+                                        - generic [ref=f12e373]:
+                                            - strong [ref=f12e376]: Taplytics
+                                            - generic [ref=f12e377]: A/B Testing
+                                    - link "AdLearn Open Platform A/B Testing" [ref=f12e378] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adlearn-open-platform
+                                        - generic [ref=f12e380]:
+                                            - strong [ref=f12e383]: AdLearn Open Platform
+                                            - generic [ref=f12e384]: A/B Testing
+                                    - link "Evergage A/B Testing" [ref=f12e385] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/evergage
+                                        - generic [ref=f12e387]:
+                                            - strong [ref=f12e390]: Evergage
+                                            - generic [ref=f12e391]: A/B Testing
+                                    - link "Monetate A/B Testing" [ref=f12e392] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/monetate
+                                        - generic [ref=f12e394]:
+                                            - strong [ref=f12e397]: Monetate
+                                            - generic [ref=f12e398]: A/B Testing
+                            - generic [ref=f12e399]:
+                                - generic [ref=f12e400]:
+                                    - heading "Advertising" [level=4] [ref=f12e402]
+                                    - link "View All" [ref=f12e403] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Advertising
+                                - generic [ref=f12e404]:
+                                    - link "Google Ads (Classic) Advertising" [ref=f12e405] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adwords
+                                        - generic [ref=f12e407]:
+                                            - strong [ref=f12e410]: Google Ads (Classic)
+                                            - generic [ref=f12e411]: Advertising
+                                    - link "Adroll Advertising" [ref=f12e412] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adroll
+                                        - generic [ref=f12e414]:
+                                            - strong [ref=f12e417]: Adroll
+                                            - generic [ref=f12e418]: Advertising
+                                    - link "Bing Ads Advertising" [ref=f12e419] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/bing-ads
+                                        - generic [ref=f12e421]:
+                                            - strong [ref=f12e424]: Bing Ads
+                                            - generic [ref=f12e425]: Advertising
+                                    - link "Flurry Advertising" [ref=f12e426] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/flurry
+                                        - generic [ref=f12e428]:
+                                            - strong [ref=f12e431]: Flurry
+                                            - generic [ref=f12e432]: Advertising
+                                    - link "AdLearn Open Platform Advertising" [ref=f12e433] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adlearn-open-platform
+                                        - generic [ref=f12e435]:
+                                            - strong [ref=f12e438]: AdLearn Open Platform
+                                            - generic [ref=f12e439]: Advertising
+                                    - link "AppNexus Advertising" [ref=f12e440] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/appnexus
+                                        - generic [ref=f12e442]:
+                                            - strong [ref=f12e445]: AppNexus
+                                            - generic [ref=f12e446]: Advertising
+                            - generic [ref=f12e447]:
+                                - generic [ref=f12e448]:
+                                    - heading "Analytics" [level=4] [ref=f12e450]
+                                    - link "View All" [ref=f12e451] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Analytics
+                                - generic [ref=f12e452]:
+                                    - link "Clicky Analytics" [ref=f12e453] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/clicky
+                                        - generic [ref=f12e455]:
+                                            - strong [ref=f12e458]: Clicky
+                                            - generic [ref=f12e459]: Analytics
+                                    - link "Chartbeat Analytics" [ref=f12e460] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/chartbeat
+                                        - generic [ref=f12e462]:
+                                            - strong [ref=f12e465]: Chartbeat
+                                            - generic [ref=f12e466]: Analytics
+                                    - link "Alexa Analytics" [ref=f12e467] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/alexa
+                                        - generic [ref=f12e469]:
+                                            - strong [ref=f12e472]: Alexa
+                                            - generic [ref=f12e473]: Analytics
+                                    - link "Countly Analytics" [ref=f12e474] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/countly
+                                        - generic [ref=f12e476]:
+                                            - strong [ref=f12e479]: Countly
+                                            - generic [ref=f12e480]: Analytics
+                                    - link "comScore Analytics" [ref=f12e481] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/comscore
+                                        - generic [ref=f12e483]:
+                                            - strong [ref=f12e486]: comScore
+                                            - generic [ref=f12e487]: Analytics
+                                    - link "AdLearn Open Platform Analytics" [ref=f12e488] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adlearn-open-platform
+                                        - generic [ref=f12e490]:
+                                            - strong [ref=f12e493]: AdLearn Open Platform
+                                            - generic [ref=f12e494]: Analytics
+                            - generic [ref=f12e495]:
+                                - generic [ref=f12e496]:
+                                    - heading "Attribution" [level=4] [ref=f12e498]
+                                    - link "View All" [ref=f12e499] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Attribution
+                                - generic [ref=f12e500]:
+                                    - link "Attribution Attribution" [ref=f12e501] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/attribution
+                                        - generic [ref=f12e503]:
+                                            - strong [ref=f12e506]: Attribution
+                                            - generic [ref=f12e507]: Attribution
+                                    - link "Localytics Attribution" [ref=f12e508] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/localytics
+                                        - generic [ref=f12e510]:
+                                            - strong [ref=f12e513]: Localytics
+                                            - generic [ref=f12e514]: Attribution
+                                    - link "AppsFlyer Attribution" [ref=f12e515] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/appsflyer
+                                        - generic [ref=f12e517]:
+                                            - strong [ref=f12e520]: AppsFlyer
+                                            - generic [ref=f12e521]: Attribution
+                                    - link "TUNE Attribution" [ref=f12e522] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/tune
+                                        - generic [ref=f12e524]:
+                                            - strong [ref=f12e527]: TUNE
+                                            - generic [ref=f12e528]: Attribution
+                                    - link "Improvely Attribution" [ref=f12e529] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/improvely
+                                        - generic [ref=f12e531]:
+                                            - strong [ref=f12e534]: Improvely
+                                            - generic [ref=f12e535]: Attribution
+                                    - link "Convertro Attribution" [ref=f12e536] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/convertro
+                                        - generic [ref=f12e538]:
+                                            - strong [ref=f12e541]: Convertro
+                                            - generic [ref=f12e542]: Attribution
+                            - generic [ref=f12e543]:
+                                - generic [ref=f12e544]:
+                                    - heading "CRM" [level=4] [ref=f12e546]
+                                    - link "View All" [ref=f12e547] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=CRM
+                                - generic [ref=f12e548]:
+                                    - link "HubSpot CRM" [ref=f12e549] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/hubspot
+                                        - generic [ref=f12e551]:
+                                            - strong [ref=f12e554]: HubSpot
+                                            - generic [ref=f12e555]: CRM
+                                    - link "GoSquared CRM" [ref=f12e556] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/gosquared
+                                        - generic [ref=f12e558]:
+                                            - strong [ref=f12e561]: GoSquared
+                                            - generic [ref=f12e562]: CRM
+                                    - link "Salesforce CRM" [ref=f12e563] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/salesforce
+                                        - generic [ref=f12e565]:
+                                            - strong [ref=f12e568]: Salesforce
+                                            - generic [ref=f12e569]: CRM
+                                    - link "WebEngage CRM" [ref=f12e570] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/webengage
+                                        - generic [ref=f12e572]:
+                                            - strong [ref=f12e575]: WebEngage
+                                            - generic [ref=f12e576]: CRM
+                                    - link "Whale Alerts CRM" [ref=f12e577] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/whale-alerts
+                                        - generic [ref=f12e579]:
+                                            - strong [ref=f12e582]: Whale Alerts
+                                            - generic [ref=f12e583]: CRM
+                                    - link "Wigzo CRM" [ref=f12e584] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/wigzo
+                                        - generic [ref=f12e586]:
+                                            - strong [ref=f12e589]: Wigzo
+                                            - generic [ref=f12e590]: CRM
+                            - generic [ref=f12e591]:
+                                - heading "Communications" [level=4] [ref=f12e594]
+                                - link "Twilio Communications" [ref=f12e596] [cursor=pointer]:
+                                    - /url: /varadarajan-testing/destinations/catalog/twilio
+                                    - generic [ref=f12e598]:
+                                        - strong [ref=f12e601]: Twilio
+                                        - generic [ref=f12e602]: Communications
+                            - generic [ref=f12e603]:
+                                - generic [ref=f12e604]:
+                                    - heading "Customer Success" [level=4] [ref=f12e606]
+                                    - link "View All" [ref=f12e607] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Customer Success
+                                - generic [ref=f12e608]:
+                                    - link "Intercom Customer Success" [ref=f12e609] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/intercom
+                                        - generic [ref=f12e611]:
+                                            - strong [ref=f12e614]: Intercom
+                                            - generic [ref=f12e615]: Customer Success
+                                    - link "Zendesk Customer Success" [ref=f12e616] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/zendesk
+                                        - generic [ref=f12e618]:
+                                            - strong [ref=f12e621]: Zendesk
+                                            - generic [ref=f12e622]: Customer Success
+                                    - link "Help Scout Customer Success" [ref=f12e623] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/help-scout
+                                        - generic [ref=f12e625]:
+                                            - strong [ref=f12e628]: Help Scout
+                                            - generic [ref=f12e629]: Customer Success
+                                    - link "UserVoice Customer Success" [ref=f12e630] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/uservoice
+                                        - generic [ref=f12e632]:
+                                            - strong [ref=f12e635]: UserVoice
+                                            - generic [ref=f12e636]: Customer Success
+                                    - link "Gainsight Customer Success" [ref=f12e637] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/gainsight
+                                        - generic [ref=f12e639]:
+                                            - strong [ref=f12e642]: Gainsight
+                                            - generic [ref=f12e643]: Customer Success
+                                    - link "Totango Customer Success" [ref=f12e644] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/totango
+                                        - generic [ref=f12e646]:
+                                            - strong [ref=f12e649]: Totango
+                                            - generic [ref=f12e650]: Customer Success
+                            - generic [ref=f12e651]:
+                                - heading "Deep Linking" [level=4] [ref=f12e654]
+                                - generic [ref=f12e655]:
+                                    - link "AppsFlyer Deep Linking" [ref=f12e656] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/appsflyer
+                                        - generic [ref=f12e658]:
+                                            - strong [ref=f12e661]: AppsFlyer
+                                            - generic [ref=f12e662]: Deep Linking
+                                    - link "Branch Metrics Deep Linking" [ref=f12e663] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/branch-metrics
+                                        - generic [ref=f12e665]:
+                                            - strong [ref=f12e668]: Branch Metrics
+                                            - generic [ref=f12e669]: Deep Linking
+                                    - link "Adjust Deep Linking" [ref=f12e670] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adjust
+                                        - generic [ref=f12e672]:
+                                            - strong [ref=f12e675]: Adjust
+                                            - generic [ref=f12e676]: Deep Linking
+                                    - link "Singular Beta Deep Linking" [ref=f12e677] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/singular
+                                        - generic [ref=f12e679]:
+                                            - generic [ref=f12e680]:
+                                                - strong [ref=f12e682]: Singular
+                                                - generic [ref=f12e683]: Beta
+                                            - generic [ref=f12e685]: Deep Linking
+                                    - link "EMMA Beta Deep Linking" [ref=f12e686] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/emma
+                                        - generic [ref=f12e688]:
+                                            - generic [ref=f12e689]:
+                                                - strong [ref=f12e691]: EMMA
+                                                - generic [ref=f12e692]: Beta
+                                            - generic [ref=f12e694]: Deep Linking
+                            - generic [ref=f12e695]:
+                                - generic [ref=f12e696]:
+                                    - heading "Destination Actions" [level=4] [ref=f12e698]
+                                    - link "View All" [ref=f12e699] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Destination Actions
+                                - generic [ref=f12e700]:
+                                    - link "Braze Email Marketing" [ref=f12e701] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-braze
+                                        - generic [ref=f12e703]:
+                                            - strong [ref=f12e706]: Braze
+                                            - generic [ref=f12e707]: Email Marketing
+                                    - link "Mixpanel Analytics" [ref=f12e708] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-mixpanel
+                                        - generic [ref=f12e710]:
+                                            - strong [ref=f12e713]: Mixpanel
+                                            - generic [ref=f12e714]: Analytics
+                                    - link "Customer.io Email Marketing" [ref=f12e715] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-customerio
+                                        - generic [ref=f12e717]:
+                                            - strong [ref=f12e720]: Customer.io
+                                            - generic [ref=f12e721]: Email Marketing
+                                    - link "Amplitude Analytics" [ref=f12e722] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-amplitude
+                                        - generic [ref=f12e724]:
+                                            - strong [ref=f12e727]: Amplitude
+                                            - generic [ref=f12e728]: Analytics
+                                    - link "Fullstory Analytics" [ref=f12e729] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-fullstory
+                                        - generic [ref=f12e731]:
+                                            - strong [ref=f12e734]: Fullstory
+                                            - generic [ref=f12e735]: Analytics
+                                    - link "Slack Customer Success" [ref=f12e736] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/vendor-slack
+                                        - generic [ref=f12e738]:
+                                            - strong [ref=f12e741]: Slack
+                                            - generic [ref=f12e742]: Customer Success
+                            - generic [ref=f12e743]:
+                                - heading "Email" [level=4] [ref=f12e746]
+                                - link "User.com Beta Email" [ref=f12e748] [cursor=pointer]:
+                                    - /url: /varadarajan-testing/destinations/catalog/userengage
+                                    - generic [ref=f12e750]:
+                                        - generic [ref=f12e751]:
+                                            - strong [ref=f12e753]: User.com
+                                            - generic [ref=f12e754]: Beta
+                                        - generic [ref=f12e756]: Email
+                            - generic [ref=f12e757]:
+                                - generic [ref=f12e758]:
+                                    - heading "Email Marketing" [level=4] [ref=f12e760]
+                                    - link "View All" [ref=f12e761] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Email Marketing
+                                - generic [ref=f12e762]:
+                                    - link "HubSpot Email Marketing" [ref=f12e763] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/hubspot
+                                        - generic [ref=f12e765]:
+                                            - strong [ref=f12e768]: HubSpot
+                                            - generic [ref=f12e769]: Email Marketing
+                                    - link "Drip Email Marketing" [ref=f12e770] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/drip
+                                        - generic [ref=f12e772]:
+                                            - strong [ref=f12e775]: Drip
+                                            - generic [ref=f12e776]: Email Marketing
+                                    - link "Eloqua Email Marketing" [ref=f12e777] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/eloqua
+                                        - generic [ref=f12e779]:
+                                            - strong [ref=f12e782]: Eloqua
+                                            - generic [ref=f12e783]: Email Marketing
+                                    - link "Bronto Email Marketing" [ref=f12e784] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/bronto
+                                        - generic [ref=f12e786]:
+                                            - strong [ref=f12e789]: Bronto
+                                            - generic [ref=f12e790]: Email Marketing
+                                    - link "Evergage Email Marketing" [ref=f12e791] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/evergage
+                                        - generic [ref=f12e793]:
+                                            - strong [ref=f12e796]: Evergage
+                                            - generic [ref=f12e797]: Email Marketing
+                                    - link "Email Aptitude Email Marketing" [ref=f12e798] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/email-aptitude
+                                        - generic [ref=f12e800]:
+                                            - strong [ref=f12e803]: Email Aptitude
+                                            - generic [ref=f12e804]: Email Marketing
+                            - generic [ref=f12e805]:
+                                - generic [ref=f12e806]:
+                                    - heading "Enrichment" [level=4] [ref=f12e808]
+                                    - link "View All" [ref=f12e809] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Enrichment
+                                - generic [ref=f12e810]:
+                                    - link "Clearbit Enrichment Enrichment" [ref=f12e811] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/clearbit-enrichment
+                                        - generic [ref=f12e813]:
+                                            - strong [ref=f12e816]: Clearbit Enrichment
+                                            - generic [ref=f12e817]: Enrichment
+                                    - link "Clearbit Reveal Enrichment" [ref=f12e818] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/clearbit-reveal
+                                        - generic [ref=f12e820]:
+                                            - strong [ref=f12e823]: Clearbit Reveal
+                                            - generic [ref=f12e824]: Enrichment
+                                    - link "Madkudu Enrichment" [ref=f12e825] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/madkudu
+                                        - generic [ref=f12e827]:
+                                            - strong [ref=f12e830]: Madkudu
+                                            - generic [ref=f12e831]: Enrichment
+                                    - link "Hull Enrichment" [ref=f12e832] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/hull
+                                        - generic [ref=f12e834]:
+                                            - strong [ref=f12e837]: Hull
+                                            - generic [ref=f12e838]: Enrichment
+                                    - link "AdLearn Open Platform Enrichment" [ref=f12e839] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adlearn-open-platform
+                                        - generic [ref=f12e841]:
+                                            - strong [ref=f12e844]: AdLearn Open Platform
+                                            - generic [ref=f12e845]: Enrichment
+                                    - link "Cruncher Beta Enrichment" [ref=f12e846] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/cruncher
+                                        - generic [ref=f12e848]:
+                                            - generic [ref=f12e849]:
+                                                - strong [ref=f12e851]: Cruncher
+                                                - generic [ref=f12e852]: Beta
+                                            - generic [ref=f12e854]: Enrichment
+                            - generic [ref=f12e855]:
+                                - heading "Feature Flagging" [level=4] [ref=f12e858]
+                                - generic [ref=f12e859]:
+                                    - link "Optimizely Web Feature Flagging" [ref=f12e860] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/optimizely
+                                        - generic [ref=f12e862]:
+                                            - strong [ref=f12e865]: Optimizely Web
+                                            - generic [ref=f12e866]: Feature Flagging
+                                    - link "Apptimize Feature Flagging" [ref=f12e867] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/apptimize
+                                        - generic [ref=f12e869]:
+                                            - strong [ref=f12e872]: Apptimize
+                                            - generic [ref=f12e873]: Feature Flagging
+                                    - link "Optimizely Full Stack Beta Feature Flagging" [ref=f12e874] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/optimizelyx
+                                        - generic [ref=f12e876]:
+                                            - generic [ref=f12e877]:
+                                                - strong [ref=f12e879]: Optimizely Full Stack
+                                                - generic [ref=f12e880]: Beta
+                                            - generic [ref=f12e882]: Feature Flagging
+                                    - link "Split Beta Feature Flagging" [ref=f12e883] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/split
+                                        - generic [ref=f12e885]:
+                                            - generic [ref=f12e886]:
+                                                - strong [ref=f12e888]: Split
+                                                - generic [ref=f12e889]: Beta
+                                            - generic [ref=f12e891]: Feature Flagging
+                                    - link "LaunchDarkly Events Beta Feature Flagging" [ref=f12e892] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/launchdarkly-events
+                                        - generic [ref=f12e894]:
+                                            - generic [ref=f12e895]:
+                                                - strong [ref=f12e897]: LaunchDarkly Events
+                                                - generic [ref=f12e898]: Beta
+                                            - generic [ref=f12e900]: Feature Flagging
+                                    - link "LaunchDarkly Audiences Beta Feature Flagging" [ref=f12e901] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/actions-launchdarkly-audiences
+                                        - generic [ref=f12e903]:
+                                            - generic [ref=f12e904]:
+                                                - strong [ref=f12e906]: LaunchDarkly Audiences
+                                                - generic [ref=f12e907]: Beta
+                                            - generic [ref=f12e909]: Feature Flagging
+                            - generic [ref=f12e910]:
+                                - generic [ref=f12e911]:
+                                    - heading "Heatmaps & Recordings" [level=4] [ref=f12e913]
+                                    - link "View All" [ref=f12e914] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Heatmaps & Recordings
+                                - generic [ref=f12e915]:
+                                    - link "Inspectlet Heatmaps & Recordings" [ref=f12e916] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/inspectlet
+                                        - generic [ref=f12e918]:
+                                            - strong [ref=f12e921]: Inspectlet
+                                            - generic [ref=f12e922]: Heatmaps & Recordings
+                                    - link "Crazy Egg Heatmaps & Recordings" [ref=f12e923] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/crazy-egg
+                                        - generic [ref=f12e925]:
+                                            - strong [ref=f12e928]: Crazy Egg
+                                            - generic [ref=f12e929]: Heatmaps & Recordings
+                                    - link "Mouseflow Heatmaps & Recordings" [ref=f12e930] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/mouseflow
+                                        - generic [ref=f12e932]:
+                                            - strong [ref=f12e935]: Mouseflow
+                                            - generic [ref=f12e936]: Heatmaps & Recordings
+                                    - link "Lucky Orange Heatmaps & Recordings" [ref=f12e937] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/lucky-orange
+                                        - generic [ref=f12e939]:
+                                            - strong [ref=f12e942]: Lucky Orange
+                                            - generic [ref=f12e943]: Heatmaps & Recordings
+                                    - link "MouseStats Heatmaps & Recordings" [ref=f12e944] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/mousestats
+                                        - generic [ref=f12e946]:
+                                            - strong [ref=f12e949]: MouseStats
+                                            - generic [ref=f12e950]: Heatmaps & Recordings
+                                    - link "Navilytics Heatmaps & Recordings" [ref=f12e951] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/navilytics
+                                        - generic [ref=f12e953]:
+                                            - strong [ref=f12e956]: Navilytics
+                                            - generic [ref=f12e957]: Heatmaps & Recordings
+                            - generic [ref=f12e958]:
+                                - generic [ref=f12e959]:
+                                    - heading "Livechat" [level=4] [ref=f12e961]
+                                    - link "View All" [ref=f12e962] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Livechat
+                                - generic [ref=f12e963]:
+                                    - link "Intercom Livechat" [ref=f12e964] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/intercom
+                                        - generic [ref=f12e966]:
+                                            - strong [ref=f12e969]: Intercom
+                                            - generic [ref=f12e970]: Livechat
+                                    - link "GoSquared Livechat" [ref=f12e971] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/gosquared
+                                        - generic [ref=f12e973]:
+                                            - strong [ref=f12e976]: GoSquared
+                                            - generic [ref=f12e977]: Livechat
+                                    - link "Olark Livechat" [ref=f12e978] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/olark
+                                        - generic [ref=f12e980]:
+                                            - strong [ref=f12e983]: Olark
+                                            - generic [ref=f12e984]: Livechat
+                                    - link "Lucky Orange Livechat" [ref=f12e985] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/lucky-orange
+                                        - generic [ref=f12e987]:
+                                            - strong [ref=f12e990]: Lucky Orange
+                                            - generic [ref=f12e991]: Livechat
+                                    - link "LiveChat Livechat" [ref=f12e992] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/livechat
+                                        - generic [ref=f12e994]:
+                                            - strong [ref=f12e997]: LiveChat
+                                            - generic [ref=f12e998]: Livechat
+                                    - link "SnapEngage Livechat" [ref=f12e999] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/snapengage
+                                        - generic [ref=f12e1001]:
+                                            - strong [ref=f12e1004]: SnapEngage
+                                            - generic [ref=f12e1005]: Livechat
+                            - generic [ref=f12e1006]:
+                                - generic [ref=f12e1007]:
+                                    - heading "Marketing Automation" [level=4] [ref=f12e1009]
+                                    - link "View All" [ref=f12e1010] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Marketing Automation
+                                - generic [ref=f12e1011]:
+                                    - link "WebEngage Marketing Automation" [ref=f12e1012] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/webengage
+                                        - generic [ref=f12e1014]:
+                                            - strong [ref=f12e1017]: WebEngage
+                                            - generic [ref=f12e1018]: Marketing Automation
+                                    - link "Emarsys Beta Marketing Automation" [ref=f12e1019] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/emarsys
+                                        - generic [ref=f12e1021]:
+                                            - generic [ref=f12e1022]:
+                                                - strong [ref=f12e1024]: Emarsys
+                                                - generic [ref=f12e1025]: Beta
+                                            - generic [ref=f12e1027]: Marketing Automation
+                                    - link "ClearBrain Marketing Automation" [ref=f12e1028] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/clearbrain
+                                        - generic [ref=f12e1030]:
+                                            - strong [ref=f12e1033]: ClearBrain
+                                            - generic [ref=f12e1034]: Marketing Automation
+                                    - link "Proof Experiences Beta Marketing Automation" [ref=f12e1035] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/proof
+                                        - generic [ref=f12e1037]:
+                                            - generic [ref=f12e1038]:
+                                                - strong [ref=f12e1040]: Proof Experiences
+                                                - generic [ref=f12e1041]: Beta
+                                            - generic [ref=f12e1043]: Marketing Automation
+                                    - link "Upcall Beta Marketing Automation" [ref=f12e1044] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/upcall
+                                        - generic [ref=f12e1046]:
+                                            - generic [ref=f12e1047]:
+                                                - strong [ref=f12e1049]: Upcall
+                                                - generic [ref=f12e1050]: Beta
+                                            - generic [ref=f12e1052]: Marketing Automation
+                                    - link "EPICA Beta Marketing Automation" [ref=f12e1053] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/epica
+                                        - generic [ref=f12e1055]:
+                                            - generic [ref=f12e1056]:
+                                                - strong [ref=f12e1058]: EPICA
+                                                - generic [ref=f12e1059]: Beta
+                                            - generic [ref=f12e1061]: Marketing Automation
+                            - generic [ref=f12e1062]:
+                                - generic [ref=f12e1063]:
+                                    - heading "Performance Monitoring" [level=4] [ref=f12e1065]
+                                    - link "View All" [ref=f12e1066] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Performance Monitoring
+                                - generic [ref=f12e1067]:
+                                    - link "Keen Performance Monitoring" [ref=f12e1068] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/keen-io
+                                        - generic [ref=f12e1070]:
+                                            - strong [ref=f12e1073]: Keen
+                                            - generic [ref=f12e1074]: Performance Monitoring
+                                    - link "Bugsnag Performance Monitoring" [ref=f12e1075] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/bugsnag
+                                        - generic [ref=f12e1077]:
+                                            - strong [ref=f12e1080]: Bugsnag
+                                            - generic [ref=f12e1081]: Performance Monitoring
+                                    - link "New Relic Performance Monitoring" [ref=f12e1082] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/new-relic
+                                        - generic [ref=f12e1084]:
+                                            - strong [ref=f12e1087]: New Relic
+                                            - generic [ref=f12e1088]: Performance Monitoring
+                                    - link "Errorception Performance Monitoring" [ref=f12e1089] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/errorception
+                                        - generic [ref=f12e1091]:
+                                            - strong [ref=f12e1094]: Errorception
+                                            - generic [ref=f12e1095]: Performance Monitoring
+                                    - link "Crittercism Performance Monitoring" [ref=f12e1096] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/crittercism
+                                        - generic [ref=f12e1098]:
+                                            - strong [ref=f12e1101]: Crittercism
+                                            - generic [ref=f12e1102]: Performance Monitoring
+                                    - link "BugHerd Performance Monitoring" [ref=f12e1103] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/bugherd
+                                        - generic [ref=f12e1105]:
+                                            - strong [ref=f12e1108]: BugHerd
+                                            - generic [ref=f12e1109]: Performance Monitoring
+                            - generic [ref=f12e1110]:
+                                - generic [ref=f12e1111]:
+                                    - heading "Personalization" [level=4] [ref=f12e1113]
+                                    - link "View All" [ref=f12e1114] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Personalization
+                                - generic [ref=f12e1115]:
+                                    - link "Optimizely Web Personalization" [ref=f12e1116] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/optimizely
+                                        - generic [ref=f12e1118]:
+                                            - strong [ref=f12e1121]: Optimizely Web
+                                            - generic [ref=f12e1122]: Personalization
+                                    - link "Hello Bar Personalization" [ref=f12e1123] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/hello-bar
+                                        - generic [ref=f12e1125]:
+                                            - strong [ref=f12e1128]: Hello Bar
+                                            - generic [ref=f12e1129]: Personalization
+                                    - link "Leanplum Personalization" [ref=f12e1130] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/leanplum
+                                        - generic [ref=f12e1132]:
+                                            - strong [ref=f12e1135]: Leanplum
+                                            - generic [ref=f12e1136]: Personalization
+                                    - link "Lytics Personalization" [ref=f12e1137] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/lytics
+                                        - generic [ref=f12e1139]:
+                                            - strong [ref=f12e1142]: Lytics
+                                            - generic [ref=f12e1143]: Personalization
+                                    - link "Evergage Personalization" [ref=f12e1144] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/evergage
+                                        - generic [ref=f12e1146]:
+                                            - strong [ref=f12e1149]: Evergage
+                                            - generic [ref=f12e1150]: Personalization
+                                    - link "Monetate Personalization" [ref=f12e1151] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/monetate
+                                        - generic [ref=f12e1153]:
+                                            - strong [ref=f12e1156]: Monetate
+                                            - generic [ref=f12e1157]: Personalization
+                            - generic [ref=f12e1158]:
+                                - generic [ref=f12e1159]:
+                                    - heading "Raw Data" [level=4] [ref=f12e1161]
+                                    - link "View All" [ref=f12e1162] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Raw Data
+                                - generic [ref=f12e1163]:
+                                    - link "Webhooks Raw Data" [ref=f12e1164] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/webhooks
+                                        - generic [ref=f12e1166]:
+                                            - strong [ref=f12e1169]: Webhooks
+                                            - generic [ref=f12e1170]: Raw Data
+                                    - link "Keen Raw Data" [ref=f12e1171] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/keen-io
+                                        - generic [ref=f12e1173]:
+                                            - strong [ref=f12e1176]: Keen
+                                            - generic [ref=f12e1177]: Raw Data
+                                    - link "tray.io Raw Data" [ref=f12e1178] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/tray.io
+                                        - generic [ref=f12e1180]:
+                                            - strong [ref=f12e1183]: tray.io
+                                            - generic [ref=f12e1184]: Raw Data
+                                    - link "Iron.io Raw Data" [ref=f12e1185] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/iron.io
+                                        - generic [ref=f12e1187]:
+                                            - strong [ref=f12e1190]: Iron.io
+                                            - generic [ref=f12e1191]: Raw Data
+                                    - link "Treasure Data Raw Data" [ref=f12e1192] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/treasure-data
+                                        - generic [ref=f12e1194]:
+                                            - strong [ref=f12e1197]: Treasure Data
+                                            - generic [ref=f12e1198]: Raw Data
+                                    - link "Xplenty Raw Data" [ref=f12e1199] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/xplenty
+                                        - generic [ref=f12e1201]:
+                                            - strong [ref=f12e1204]: Xplenty
+                                            - generic [ref=f12e1205]: Raw Data
+                            - generic [ref=f12e1206]:
+                                - generic [ref=f12e1207]:
+                                    - heading "Referrals" [level=4] [ref=f12e1209]
+                                    - link "View All" [ref=f12e1210] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Referrals
+                                - generic [ref=f12e1211]:
+                                    - link "SaaSquatch Referrals" [ref=f12e1212] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/saasquatch
+                                        - generic [ref=f12e1214]:
+                                            - strong [ref=f12e1217]: SaaSquatch
+                                            - generic [ref=f12e1218]: Referrals
+                                    - link "Ambassador Referrals" [ref=f12e1219] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/ambassador
+                                        - generic [ref=f12e1221]:
+                                            - strong [ref=f12e1224]: Ambassador
+                                            - generic [ref=f12e1225]: Referrals
+                                    - link "Talkable Referrals" [ref=f12e1226] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/curebit
+                                        - generic [ref=f12e1228]:
+                                            - strong [ref=f12e1231]: Talkable
+                                            - generic [ref=f12e1232]: Referrals
+                                    - link "Friendbuy (Legacy) Referrals" [ref=f12e1233] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/friendbuy
+                                        - generic [ref=f12e1235]:
+                                            - strong [ref=f12e1238]: Friendbuy (Legacy)
+                                            - generic [ref=f12e1239]: Referrals
+                                    - link "Impact Beta Referrals" [ref=f12e1240] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/impact-radius
+                                        - generic [ref=f12e1242]:
+                                            - generic [ref=f12e1243]:
+                                                - strong [ref=f12e1245]: Impact
+                                                - generic [ref=f12e1246]: Beta
+                                            - generic [ref=f12e1248]: Referrals
+                                    - link "Trustpilot Beta Referrals" [ref=f12e1249] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/trustpilot
+                                        - generic [ref=f12e1251]:
+                                            - generic [ref=f12e1252]:
+                                                - strong [ref=f12e1254]: Trustpilot
+                                                - generic [ref=f12e1255]: Beta
+                                            - generic [ref=f12e1257]: Referrals
+                            - generic [ref=f12e1258]:
+                                - heading "SMS" [level=4] [ref=f12e1261]
+                                - link "Twilio SMS" [ref=f12e1263] [cursor=pointer]:
+                                    - /url: /varadarajan-testing/destinations/catalog/twilio
+                                    - generic [ref=f12e1265]:
+                                        - strong [ref=f12e1268]: Twilio
+                                        - generic [ref=f12e1269]: SMS
+                            - generic [ref=f12e1270]:
+                                - generic [ref=f12e1271]:
+                                    - heading "SMS & Push Notifications" [level=4] [ref=f12e1273]
+                                    - link "View All" [ref=f12e1274] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=SMS & Push Notifications
+                                - generic [ref=f12e1275]:
+                                    - link "Flurry SMS & Push Notifications" [ref=f12e1276] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/flurry
+                                        - generic [ref=f12e1278]:
+                                            - strong [ref=f12e1281]: Flurry
+                                            - generic [ref=f12e1282]: SMS & Push Notifications
+                                    - link "Localytics SMS & Push Notifications" [ref=f12e1283] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/localytics
+                                        - generic [ref=f12e1285]:
+                                            - strong [ref=f12e1288]: Localytics
+                                            - generic [ref=f12e1289]: SMS & Push Notifications
+                                    - link "Zendesk Connect SMS & Push Notifications" [ref=f12e1290] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/outbound
+                                        - generic [ref=f12e1292]:
+                                            - strong [ref=f12e1295]: Zendesk Connect
+                                            - generic [ref=f12e1296]: SMS & Push Notifications
+                                    - link "Iterable SMS & Push Notifications" [ref=f12e1297] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/iterable
+                                        - generic [ref=f12e1299]:
+                                            - strong [ref=f12e1302]: Iterable
+                                            - generic [ref=f12e1303]: SMS & Push Notifications
+                                    - link "WebEngage SMS & Push Notifications" [ref=f12e1304] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/webengage
+                                        - generic [ref=f12e1306]:
+                                            - strong [ref=f12e1309]: WebEngage
+                                            - generic [ref=f12e1310]: SMS & Push Notifications
+                                    - link "Leanplum SMS & Push Notifications" [ref=f12e1311] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/leanplum
+                                        - generic [ref=f12e1313]:
+                                            - strong [ref=f12e1316]: Leanplum
+                                            - generic [ref=f12e1317]: SMS & Push Notifications
+                            - generic [ref=f12e1318]:
+                                - heading "Security & Fraud" [level=4] [ref=f12e1321]
+                                - generic [ref=f12e1322]:
+                                    - link "Castle Security & Fraud" [ref=f12e1323] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/castle
+                                        - generic [ref=f12e1325]:
+                                            - strong [ref=f12e1328]: Castle
+                                            - generic [ref=f12e1329]: Security & Fraud
+                                    - link "TrafficGuard Beta Security & Fraud" [ref=f12e1330] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/trafficguard
+                                        - generic [ref=f12e1332]:
+                                            - generic [ref=f12e1333]:
+                                                - strong [ref=f12e1335]: TrafficGuard
+                                                - generic [ref=f12e1336]: Beta
+                                            - generic [ref=f12e1338]: Security & Fraud
+                                    - link "Singular Beta Security & Fraud" [ref=f12e1339] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/singular
+                                        - generic [ref=f12e1341]:
+                                            - generic [ref=f12e1342]:
+                                                - strong [ref=f12e1344]: Singular
+                                                - generic [ref=f12e1345]: Beta
+                                            - generic [ref=f12e1347]: Security & Fraud
+                                    - link "Moesif API Analytics Security & Fraud" [ref=f12e1348] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/moesif-api-analytics
+                                        - generic [ref=f12e1350]:
+                                            - strong [ref=f12e1353]: Moesif API Analytics
+                                            - generic [ref=f12e1354]: Security & Fraud
+                            - generic [ref=f12e1355]:
+                                - generic [ref=f12e1356]:
+                                    - heading "Surveys" [level=4] [ref=f12e1358]
+                                    - link "View All" [ref=f12e1359] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Surveys
+                                - generic [ref=f12e1360]:
+                                    - link "Lucky Orange Surveys" [ref=f12e1361] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/lucky-orange
+                                        - generic [ref=f12e1363]:
+                                            - strong [ref=f12e1366]: Lucky Orange
+                                            - generic [ref=f12e1367]: Surveys
+                                    - link "SatisMeter Surveys" [ref=f12e1368] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/satismeter
+                                        - generic [ref=f12e1370]:
+                                            - strong [ref=f12e1373]: SatisMeter
+                                            - generic [ref=f12e1374]: Surveys
+                                    - link "Qualaroo Surveys" [ref=f12e1375] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/qualaroo
+                                        - generic [ref=f12e1377]:
+                                            - strong [ref=f12e1380]: Qualaroo
+                                            - generic [ref=f12e1381]: Surveys
+                                    - link "UserVoice Surveys" [ref=f12e1382] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/uservoice
+                                        - generic [ref=f12e1384]:
+                                            - strong [ref=f12e1387]: UserVoice
+                                            - generic [ref=f12e1388]: Surveys
+                                    - link "WebEngage Surveys" [ref=f12e1389] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/webengage
+                                        - generic [ref=f12e1391]:
+                                            - strong [ref=f12e1394]: WebEngage
+                                            - generic [ref=f12e1395]: Surveys
+                                    - link "Gainsight Surveys" [ref=f12e1396] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/gainsight
+                                        - generic [ref=f12e1398]:
+                                            - strong [ref=f12e1401]: Gainsight
+                                            - generic [ref=f12e1402]: Surveys
+                            - generic [ref=f12e1403]:
+                                - heading "Tag Managers" [level=4] [ref=f12e1406]
+                                - generic [ref=f12e1407]:
+                                    - link "Google Tag Manager Tag Managers" [ref=f12e1408] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/google-tag-manager
+                                        - generic [ref=f12e1410]:
+                                            - strong [ref=f12e1413]: Google Tag Manager
+                                            - generic [ref=f12e1414]: Tag Managers
+                                    - link "FunnelEnvy Beta Tag Managers" [ref=f12e1415] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/funnelenvy
+                                        - generic [ref=f12e1417]:
+                                            - generic [ref=f12e1418]:
+                                                - strong [ref=f12e1420]: FunnelEnvy
+                                                - generic [ref=f12e1421]: Beta
+                                            - generic [ref=f12e1423]: Tag Managers
+                            - generic [ref=f12e1424]:
+                                - heading "Video" [level=4] [ref=f12e1427]
+                                - generic [ref=f12e1428]:
+                                    - link "Chartbeat Video" [ref=f12e1429] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/chartbeat
+                                        - generic [ref=f12e1431]:
+                                            - strong [ref=f12e1434]: Chartbeat
+                                            - generic [ref=f12e1435]: Video
+                                    - link "comScore Video" [ref=f12e1436] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/comscore
+                                        - generic [ref=f12e1438]:
+                                            - strong [ref=f12e1441]: comScore
+                                            - generic [ref=f12e1442]: Video
+                                    - link "Adobe Analytics Video" [ref=f12e1443] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/adobe-analytics
+                                        - generic [ref=f12e1445]:
+                                            - strong [ref=f12e1448]: Adobe Analytics
+                                            - generic [ref=f12e1449]: Video
+                                    - link "Parsely Video" [ref=f12e1450] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/parsely
+                                        - generic [ref=f12e1452]:
+                                            - strong [ref=f12e1455]: Parsely
+                                            - generic [ref=f12e1456]: Video
+                                    - link "Nielsen DCR Beta Video" [ref=f12e1457] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/nielsen-dcr
+                                        - generic [ref=f12e1459]:
+                                            - generic [ref=f12e1460]:
+                                                - strong [ref=f12e1462]: Nielsen DCR
+                                                - generic [ref=f12e1463]: Beta
+                                            - generic [ref=f12e1465]: Video
+                                    - link "Youbora Beta Video" [ref=f12e1466] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog/youbora
+                                        - generic [ref=f12e1468]:
+                                            - generic [ref=f12e1469]:
+                                                - strong [ref=f12e1471]: Youbora
+                                                - generic [ref=f12e1472]: Beta
+                                            - generic [ref=f12e1474]: Video
+                            - generic [ref=f12e1475]:
+                                - generic [ref=f12e1476]:
+                                    - generic [ref=f12e1477]:
+                                        - heading "Storage" [level=4] [ref=f12e1478]
+                                        - paragraph [ref=f12e1479]:
+                                            - text: Sync to warehouses that are a central repository for data from multiple sources.
+                                            - link "Learn more" [ref=f12e1480] [cursor=pointer]:
+                                                - /url: https://segment.com/docs/connections/storage/
+                                    - link "View All" [ref=f12e1481] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/catalog?category=Storage
+                                - generic [ref=f12e1482]:
+                                    - link "Postgres Storage" [ref=f12e1483] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/warehouses/postgres
+                                        - generic [ref=f12e1485]:
+                                            - strong [ref=f12e1488]: Postgres
+                                            - generic [ref=f12e1489]: Storage
+                                    - link "BigQuery Storage" [ref=f12e1490] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/warehouses/bigquery
+                                        - generic [ref=f12e1492]:
+                                            - strong [ref=f12e1495]: BigQuery
+                                            - generic [ref=f12e1496]: Storage
+                                    - link "Azure SQL Data Warehouse Storage" [ref=f12e1497] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/warehouses/azuresqldw
+                                        - generic [ref=f12e1499]:
+                                            - strong [ref=f12e1502]: Azure SQL Data Warehouse
+                                            - generic [ref=f12e1503]: Storage
+                                    - link "Databricks Storage" [ref=f12e1504] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/warehouses/databricks
+                                        - generic [ref=f12e1506]:
+                                            - strong [ref=f12e1509]: Databricks
+                                            - generic [ref=f12e1510]: Storage
+                                    - link "IBM Db2 Warehouse Storage" [ref=f12e1511] [cursor=pointer]:
+                                        - /url: /varadarajan-testing/destinations/warehouses/db2
+                                        - generic [ref=f12e1513]:
+                                            - strong [ref=f12e1516]: IBM Db2 Warehouse
+                                            - generic [ref=f12e1517]: Storage
+    - generic [ref=f12e149]:
+        - generic [ref=f12e150]:
+            - strong [ref=f12e151]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f12e152] [cursor=pointer]

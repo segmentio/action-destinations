@@ -1,0 +1,252 @@
+- generic [active] [ref=f3e1]:
+    - navigation [ref=f3e2]:
+        - generic [ref=f3e3]:
+            - link [ref=f3e5] [cursor=pointer]:
+                - /url: https://beeceptor.com/
+                - img "Beeceptor" [ref=f3e6]
+            - generic [ref=f3e7]:
+                - list [ref=f3e8]:
+                    - listitem [ref=f3e9]:
+                        - button "Service Virtualization" [ref=f3e10] [cursor=pointer]
+                    - listitem [ref=f3e11]:
+                        - button "Mock Servers" [ref=f3e12] [cursor=pointer]
+                    - listitem [ref=f3e13]:
+                        - button "Tools" [ref=f3e14] [cursor=pointer]
+                - list [ref=f3e15]:
+                    - listitem [ref=f3e16]:
+                        - link "Features" [ref=f3e17] [cursor=pointer]:
+                            - /url: https://beeceptor.com/use-cases/
+                    - listitem [ref=f3e18]:
+                        - button "Docs" [ref=f3e19] [cursor=pointer]
+                    - listitem [ref=f3e20]:
+                        - link "Pricing" [ref=f3e21] [cursor=pointer]:
+                            - /url: https://beeceptor.com/pricing/
+                    - listitem [ref=f3e22]:
+                        - link "Sign In / Sign Up" [ref=f3e23] [cursor=pointer]:
+                            - /url: /login
+    - main [ref=f3e24]:
+        - generic [ref=f3e25]:
+            - alert [ref=f3e27]:
+                - generic [ref=f3e28]:
+                    - generic [ref=f3e29]: 'Keep #wx-oauth-refresh-test-4115 longer.'
+                    - generic [ref=f3e30]: Sign in to claim this endpoint and extend retention from 30 days to 90 days.
+                - generic [ref=f3e31]:
+                    - link "Login" [ref=f3e32] [cursor=pointer]:
+                        - /url: /login?ref=claim-login
+                    - link "Sign up & Claim" [ref=f3e33] [cursor=pointer]:
+                        - /url: /signup?ref=claim-signup
+            - generic [ref=f3e34]:
+                - generic [ref=f3e35]:
+                    - heading "#wx-oauth-refresh-test-4115" [level=2] [ref=f3e36]
+                    - generic [ref=f3e38]:
+                        - text: https://wx-oauth-refresh-test-4115.free.beeceptor.com
+                        - generic "Forward requests to" [ref=f3e39]: 
+                        - text: '{nowhere}'
+                    - generic [ref=f3e41] [cursor=pointer]:
+                        - status [ref=f3e42]:
+                            - generic [ref=f3e43]: Loading...
+                        - text: Loading configuration...
+                - generic [ref=f3e45]:
+                    - generic [ref=f3e47]:
+                        - heading "Looks Awesome!" [level=2] [ref=f3e48]
+                        - paragraph [ref=f3e49]: Your server’s ready! Copy the URL below and drop it into your app as the base URL. Create mock rules to design your API paths and responses just the way you need!
+                        - generic [ref=f3e50]:
+                            - code [ref=f3e51]: https://wx-oauth-refresh-test-4115.free.beeceptor.com
+                            - button "Click to copy!" [ref=f3e52] [cursor=pointer]:
+                                - generic [ref=f3e53]: 
+                    - generic [ref=f3e54]:
+                        - generic [ref=f3e60]:
+                            - text: Ready and waiting!
+                            - generic [ref=f3e61]: 
+                            - text: Fire off your HTTPs or API requests.
+                        - generic [ref=f3e63]:
+                            - generic [ref=f3e67] [cursor=pointer]:
+                                - generic [ref=f3e68]:
+                                    - generic [ref=f3e69]: 
+                                    - 'heading "Watch: How Beeceptor Works" [level=6] [ref=f3e70]'
+                                - paragraph [ref=f3e72]: Quick video guide on creating mock rules, simulating APIs, and inspecting requests — perfect if you’re new here or need a refresher.
+                            - generic [ref=f3e76] [cursor=pointer]:
+                                - generic [ref=f3e77]:
+                                    - generic [ref=f3e78]: 
+                                    - heading "Send a Sample GET Request" [level=6] [ref=f3e79]
+                                - paragraph [ref=f3e81]: Trigger a GET call and inspect request headers and response payload in real-time. Great way to test and debug your endpoint setup.
+                            - generic [ref=f3e85] [cursor=pointer]:
+                                - generic [ref=f3e86]:
+                                    - generic [ref=f3e87]: 
+                                    - heading "Design Your API" [level=6] [ref=f3e88]
+                                - paragraph [ref=f3e90]: Match incoming requests and craft the perfect response — success, failure, chaos, or dynamic data. Set up powerful mock rules in just a few clicks.
+                - paragraph [ref=f3e93]:
+                    - link " Upgrade Now" [ref=f3e94] [cursor=pointer]:
+                        - /url: https://beeceptor.com/pricing/?ref=console
+                        - generic [ref=f3e95]: 
+                        - text: Upgrade Now
+                    - text: This endpoint is public and shared. Claim it to extend retention from 30 days to 90 days, or upgrade to keep it permanently.
+                - text:                   
+            - generic:    
+            - generic:
+                - generic:
+                    - generic: Get started with Beeceptor
+                    - button "Minimize getting started" [expanded]:
+                        - generic: 
+                - generic:
+                    - generic:
+                        - generic:
+                            - generic:
+                                - generic:
+                                    - heading "Create a Mock API" [level=4]
+                                    - paragraph: Create a mock rule to specify API responses and behavior.
+                                - generic: 
+                            - generic:
+                                - button "Add A Mock Rule"
+                        - generic:
+                            - generic:
+                                - generic:
+                                    - heading "Test Your API" [level=4]
+                                    - paragraph: Trigger a call to check your mock endpoint.
+                                - generic: 
+                            - generic:
+                                - button "Copy Endpoint URL"
+                        - generic:
+                            - generic:
+                                - generic:
+                                    - heading "Inspect Requests" [level=4]
+                                    - paragraph: Monitor and view API requests in real-time.
+                                - generic: 
+                            - generic:
+                                - button "Review Incoming Requests"
+                        - generic:
+                            - generic:
+                                - generic:
+                                    - heading "Generate Dummy Data" [level=4]
+                                    - paragraph: Use template variables to create mock data.
+                                - generic: 
+                            - generic:
+                                - button "Generate Fake Data"
+                    - generic:
+                        - button "Skip onboarding and hide getting started":
+                            - generic: I'll explore myself!
+                            - generic [aria-hidden]: 
+            - text:    
+    - generic [ref=f3e97]:
+        - paragraph [ref=f3e98]:
+            - text: 🍪 We use cookies to offer you a better product experience and analyze site traffic. If you continue to use this site, you consent to our use of cookies. Refer
+            - link "privacy policy" [ref=f3e99] [cursor=pointer]:
+                - /url: https://beeceptor.com/pages/privacy/
+            - text: .
+        - generic [ref=f3e100]:
+            - button "Accept" [ref=f3e101] [cursor=pointer]
+            - button "Deny" [ref=f3e102] [cursor=pointer]
+    - contentinfo [ref=f3e103]:
+        - generic [ref=f3e104]:
+            - generic [ref=f3e105]:
+                - generic [ref=f3e106]:
+                    - generic [ref=f3e107]:
+                        - img "Beeceptor" [ref=f3e108]
+                        - paragraph [ref=f3e109]: Use mock servers to increase developer productivity and ship software faster.
+                    - generic [ref=f3e110]:
+                        - link "Twitter" [ref=f3e111] [cursor=pointer]:
+                            - /url: https://x.com/beeceptor
+                            - generic [ref=f3e112]: 
+                        - link "GitHub" [ref=f3e113] [cursor=pointer]:
+                            - /url: https://github.com/beeceptor
+                            - generic [ref=f3e114]: 
+                        - link "LinkedIn" [ref=f3e115] [cursor=pointer]:
+                            - /url: https://www.linkedin.com/company/beeceptor
+                            - generic [ref=f3e116]: 
+                        - link "YouTube" [ref=f3e117] [cursor=pointer]:
+                            - /url: https://www.youtube.com/@beeceptor
+                            - generic [ref=f3e118]: 
+                - generic [ref=f3e119]:
+                    - heading "Tutorials" [level=6] [ref=f3e120]
+                    - list [ref=f3e121]:
+                        - listitem [ref=f3e122]:
+                            - link "OpenAPI Mock Server" [ref=f3e123] [cursor=pointer]:
+                                - /url: https://beeceptor.com/openapi-mock-server/
+                        - listitem [ref=f3e124]:
+                            - link "Service Virtualization" [ref=f3e125] [cursor=pointer]:
+                                - /url: https://beeceptor.com/service-virtualization/
+                        - listitem [ref=f3e126]:
+                            - link "Performance Testing" [ref=f3e127] [cursor=pointer]:
+                                - /url: https://beeceptor.com/performance-testing-service-virtualization/
+                        - listitem [ref=f3e128]:
+                            - link "Stateful Mocks" [ref=f3e129] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/template-stateful-mocks/
+                        - listitem [ref=f3e130]:
+                            - link "Test API rate limits" [ref=f3e131] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/rate-limits-for-apis/
+                        - listitem [ref=f3e132]:
+                            - link "Webhooks" [ref=f3e133] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/webhook-feature-design/
+                        - listitem [ref=f3e134]:
+                            - link "mTLS Mocks" [ref=f3e135] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/mutual-tls-mtls/
+                - generic [ref=f3e136]:
+                    - heading "Resources" [level=6] [ref=f3e137]
+                    - list [ref=f3e138]:
+                        - listitem [ref=f3e139]:
+                            - link "Documentation" [ref=f3e140] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/beeceptor-features/
+                        - listitem [ref=f3e141]:
+                            - link "FAQ" [ref=f3e142] [cursor=pointer]:
+                                - /url: https://beeceptor.com/faq/
+                        - listitem [ref=f3e143]:
+                            - link "Data Generator" [ref=f3e144] [cursor=pointer]:
+                                - /url: https://beeceptor.com/resources/test-data-generator/
+                        - listitem [ref=f3e145]:
+                            - link "HTTP Echo" [ref=f3e146] [cursor=pointer]:
+                                - /url: https://beeceptor.com/resources/http-echo/
+                        - listitem [ref=f3e147]:
+                            - link "Forward Proxy" [ref=f3e148] [cursor=pointer]:
+                                - /url: https://beeceptor.com/forward-proxy/
+                - generic [ref=f3e149]:
+                    - heading "Compare" [level=6] [ref=f3e150]
+                    - list [ref=f3e151]:
+                        - listitem [ref=f3e152]:
+                            - link "vs Broadcom DevTest" [ref=f3e153] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-devtest/
+                        - listitem [ref=f3e154]:
+                            - link "vs WireMock" [ref=f3e155] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-wiremock/
+                        - listitem [ref=f3e156]:
+                            - link "vs Mockbin" [ref=f3e157] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-mockbin/
+                        - listitem [ref=f3e158]:
+                            - link "vs Apidog" [ref=f3e159] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-apidog/
+                        - listitem [ref=f3e160]:
+                            - link "vs Postman" [ref=f3e161] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-postman/
+                - generic [ref=f3e162]:
+                    - heading "Company" [level=6] [ref=f3e163]
+                    - list [ref=f3e164]:
+                        - listitem [ref=f3e165]:
+                            - link " About Us" [ref=f3e166] [cursor=pointer]:
+                                - /url: https://beeceptor.com/about-us/
+                                - generic [ref=f3e167]: 
+                                - text: About Us
+                        - listitem [ref=f3e168]:
+                            - link " Contact" [ref=f3e169] [cursor=pointer]:
+                                - /url: https://app.beeceptor.com/contact
+                                - generic [ref=f3e170]: 
+                                - text: Contact
+                        - listitem [ref=f3e171]:
+                            - link " Change Log" [ref=f3e172] [cursor=pointer]:
+                                - /url: https://beeceptor.com/changelog/
+                                - generic [ref=f3e173]: 
+                                - text: Change Log
+                        - listitem [ref=f3e174]:
+                            - link " Trust Center" [ref=f3e175] [cursor=pointer]:
+                                - /url: https://beeceptor.com/security-and-compliance/
+                                - generic [ref=f3e176]: 
+                                - text: Trust Center
+            - generic [ref=f3e178]:
+                - paragraph [ref=f3e179]: © 2026 Beeceptor. All rights reserved.
+                - paragraph [ref=f3e180]:
+                    - link "All systems operational" [ref=f3e181] [cursor=pointer]:
+                        - /url: https://status.beeceptor.com/
+                - paragraph [ref=f3e183]:
+                    - link "Terms" [ref=f3e184] [cursor=pointer]:
+                        - /url: https://beeceptor.com/pages/terms-of-service/
+                    - text: ·
+                    - link "Privacy" [ref=f3e185] [cursor=pointer]:
+                        - /url: https://beeceptor.com/pages/privacy/

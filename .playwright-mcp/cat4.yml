@@ -1,0 +1,155 @@
+- generic [ref=f18e3]:
+    - generic [ref=f18e5]:
+        - generic [ref=f18e7]:
+            - button "Workspace Varadarajan Testing expand" [ref=f18e8] [cursor=pointer]:
+                - generic [ref=f18e12]:
+                    - generic [ref=f18e13]: Workspace
+                    - strong [ref=f18e14]: Varadarajan Testing
+                - img "expand" [ref=f18e16]
+            - generic [ref=f18e19]:
+                - link "Guided Setup" [ref=f18e21] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f18e26]
+                - link "Home" [ref=f18e28] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f18e33] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f18e46] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f18e49] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f18e52] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f18e55] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f18e58] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f18e63] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f18e68] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f18e73] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f18e78] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f18e87] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f18e92]:
+            - status [ref=f18e93]:
+                - generic [ref=f18e94]:
+                    - img "(information)" [ref=f18e97]
+                    - generic [ref=f18e99]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f18e102] [cursor=pointer]
+            - list
+            - generic [ref=f18e108]:
+                - generic [ref=f18e109]:
+                    - link "Connections" [ref=f18e110] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - generic [ref=f18e111]: /
+                    - link "Catalog" [ref=f18e112] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations/catalog
+                    - generic [ref=f18e113]: /
+                    - link "Extensible Webhooks" [ref=f18e114] [cursor=pointer]:
+                        - /url: /varadarajan-testing
+                - generic [ref=f18e115]:
+                    - button [ref=f18e117] [cursor=pointer]:
+                        - img "search" [ref=f18e120]
+                    - button [ref=f18e124] [cursor=pointer]:
+                        - img "support" [ref=f18e127]
+                    - button [ref=f18e131] [cursor=pointer]:
+                        - img "notifications" [ref=f18e134]
+                    - button "S" [ref=f18e136] [cursor=pointer]:
+                        - generic "Sloth" [ref=f18e138]: S
+            - generic [ref=f18e144]:
+                - generic [ref=f18e150]:
+                    - generic [ref=f18e152]:
+                        - heading "Extensible Webhooks" [level=1] [ref=f18e153]
+                        - generic [ref=f18e154]:
+                            - generic [ref=f18e155]: Destination
+                            - generic [ref=f18e157]: Action Supported
+                            - generic [ref=f18e161]: Beta
+                    - button [ref=f18e167] [cursor=pointer]
+                - generic [ref=f18e173]:
+                    - generic [ref=f18e175]:
+                        - generic [ref=f18e176]:
+                            - heading "Destination details" [level=5] [ref=f18e178]
+                            - generic [ref=f18e179]:
+                                - generic [ref=f18e180]: Provider
+                                - link [ref=f18e181] [cursor=pointer]:
+                                    - /url: http://www.segment.com?utm_source=segment&utm_medium=integrations-page&utm_campaign=partners
+                                    - generic [ref=f18e182]:
+                                        - text: Extensible Webhooks
+                                        - img "(link takes you to an external page)" [ref=f18e185]
+                            - generic [ref=f18e187]:
+                                - generic [ref=f18e188]: Number of installs
+                                - paragraph [ref=f18e189]: 100+ installs
+                            - generic [ref=f18e190]:
+                                - generic [ref=f18e191]: Destination type
+                                - paragraph [ref=f18e192]:
+                                    - link "Event stream" [ref=f18e193] [cursor=pointer]:
+                                        - /url: https://segment.com/docs/connections/destinations/#event-streams-destinations
+                        - generic [ref=f18e194]:
+                            - generic [ref=f18e195]:
+                                - img "Resources icon" [ref=f18e198]
+                                - heading "Resources" [level=5] [ref=f18e200]
+                            - link [ref=f18e203] [cursor=pointer]:
+                                - /url: https://segment.com/docs/connections/destinations/catalog/actions-webhook-extensible
+                                - generic [ref=f18e204]:
+                                    - text: Segment documentation
+                                    - img "(link takes you to an external page)" [ref=f18e207]
+                        - generic [ref=f18e209]:
+                            - generic [ref=f18e210]:
+                                - img "Support icon" [ref=f18e213]
+                                - heading "Support" [level=5] [ref=f18e215]
+                            - link "Submit support form" [ref=f18e216] [cursor=pointer]:
+                                - /url: '#'
+                    - generic [ref=f18e218]:
+                        - article [ref=f18e220]:
+                            - generic [ref=f18e222]:
+                                - heading "Compatible source types" [level=3] [ref=f18e224]
+                                - generic [ref=f18e225]:
+                                    - generic [ref=f18e226]:
+                                        - heading "Website" [level=5] [ref=f18e232]
+                                        - paragraph [ref=f18e234]:
+                                            - text: Analytics.js library.
+                                            - link "Learn more" [ref=f18e235] [cursor=pointer]:
+                                                - /url: https://segment.com/docs/connections/sources/#website-libraries
+                                    - generic [ref=f18e236]:
+                                        - heading "Server" [level=5] [ref=f18e242]
+                                        - paragraph [ref=f18e244]:
+                                            - text: Libraries like Node, Go and PHP.
+                                            - link "Learn more" [ref=f18e245] [cursor=pointer]:
+                                                - /url: https://segment.com/docs/connections/sources/#server
+                                    - generic [ref=f18e246]:
+                                        - heading "Reverse ETL" [level=5] [ref=f18e253]
+                                        - paragraph [ref=f18e255]:
+                                            - text: Storage sources like Snowflake and BigQuery.
+                                            - link "Learn more" [ref=f18e256] [cursor=pointer]:
+                                                - /url: https://segment.com/docs/reverse-etl/
+                        - generic [ref=f18e261]:
+                            - heading "Overview" [level=3] [ref=f18e263]
+                            - paragraph [ref=f18e265]: Use Extensible Webhooks (Actions) to publish events
+                            - generic [ref=f18e266]:
+                                - list [ref=f18e267]:
+                                    - listitem [ref=f18e268]:
+                                        - paragraph [ref=f18e269]: Supports advanced authorization methods like OAuth 2.0
+                                    - listitem [ref=f18e270]:
+                                        - paragraph [ref=f18e271]: Submits real-time user data whenever a user’s action is tracked with track() method or their traits are tracked with identify() method so teams can record data and analyze it in their own analytics tools
+                                    - listitem [ref=f18e272]:
+                                        - paragraph [ref=f18e273]: Supports unlimited custom HTTP endpoints
+                                - paragraph
+                        - generic [ref=f18e275]:
+                            - heading "Take action in Extensible Webhooks with Segment data" [level=2] [ref=f18e276]
+                            - list [ref=f18e277]:
+                                - listitem [ref=f18e278]: Send
+                        - generic [ref=f18e281]:
+                            - heading "How Extensible Webhooks Works" [level=2] [ref=f18e282]
+                            - paragraph [ref=f18e283]: A Webhook is an HTTP callback, a simple event-notification via HTTP POST. The Extensible Webhooks destination will POST / PATCH / PUT a message to a URL based on trigger conditions that you can define.
+                        - generic [ref=f18e286]:
+                            - heading "Get more out of Extensible Webhooks with Segment" [level=2] [ref=f18e287]
+                            - paragraph [ref=f18e288]: If you’ve already got Segment installed, you have all the code you need to start using Extensible Webhooks. Any data you collected with Segment can be sent onwards to Webhook destinations of your choice. This takes full advantage of your existing code and means that you don’t need to make modifications to start using publishing to your Webhooks immediately.
+    - generic [ref=f18e290]:
+        - generic [ref=f18e291]:
+            - strong [ref=f18e292]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f18e293] [cursor=pointer]

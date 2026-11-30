@@ -1,0 +1,5 @@
+- generic [ref=f43e5]:
+    - generic [ref=f43e6]:
+        - strong [ref=f43e7]: 'Environment:'
+        - text: stage
+    - button "Expand admin bar" [ref=f43e8] [cursor=pointer]

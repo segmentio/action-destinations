@@ -1,0 +1,237 @@
+- generic [ref=f18e3]:
+    - generic [ref=f18e5]:
+        - generic [ref=f18e7]:
+            - button "Workspace Varadarajan Testing expand" [ref=f18e8] [cursor=pointer]:
+                - generic [ref=f18e12]:
+                    - generic [ref=f18e13]: Workspace
+                    - strong [ref=f18e14]: Varadarajan Testing
+                - img "expand" [ref=f18e16]
+            - generic [ref=f18e19]:
+                - link "Guided Setup" [ref=f18e21] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f18e26]
+                - link "Home" [ref=f18e28] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f18e33] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f18e46] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f18e49] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f18e52] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f18e55] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f18e58] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f18e63] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f18e68] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f18e73] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f18e78] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f18e87] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f18e92]:
+            - status [ref=f18e93]:
+                - generic [ref=f18e94]:
+                    - img "(information)" [ref=f18e97]
+                    - generic [ref=f18e99]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f18e102] [cursor=pointer]
+            - list
+            - generic [ref=f18e108]:
+                - generic [ref=f18e109]:
+                    - link "destinations" [ref=f18e1008] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - generic [ref=f18e1009]: /
+                    - link "Extensible Webhooks" [ref=f18e1010] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations/actions-webhook-extensible/overview
+                    - button [ref=f18e1013] [cursor=pointer]
+                    - generic [ref=f18e1017]: /
+                    - link "Receiving From HTTP API8" [ref=f18e1018] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/http_api8/overview
+                    - button [ref=f18e1025] [cursor=pointer]
+                - generic [ref=f18e115]:
+                    - button [ref=f18e117] [cursor=pointer]:
+                        - img "search" [ref=f18e120]
+                    - button [ref=f18e124] [cursor=pointer]:
+                        - img "support" [ref=f18e127]
+                    - button [ref=f18e131] [cursor=pointer]:
+                        - img "notifications" [ref=f18e134]
+                    - button "S" [ref=f18e136] [cursor=pointer]:
+                        - generic "Sloth" [ref=f18e138]: S
+            - generic [ref=f18e1029]:
+                - generic [ref=f18e1032]:
+                    - img "destinationLogo" [ref=f18e1034]
+                    - generic [ref=f18e1035]:
+                        - heading "OAuth refresh hardening test" [level=1] [ref=f18e1036]
+                        - generic [ref=f18e1039]:
+                            - paragraph [ref=f18e1040]: receiving from
+                            - paragraph [ref=f18e1041]: HTTP API8
+                            - img "disabled" [ref=f18e1044]
+                            - paragraph [ref=f18e1046]: Disabled
+                            - generic [ref=f18e1048]:
+                                - img "new destination" [ref=f18e1050]
+                                - text: No recent data
+                - tablist [ref=f18e1054]:
+                    - tab "Delivery Overview" [ref=f18e1055] [cursor=pointer]
+                    - tab "Filters" [ref=f18e1056] [cursor=pointer]
+                    - tab "Mappings" [ref=f18e1057] [cursor=pointer]
+                    - tab "Event Tester" [ref=f18e1058] [cursor=pointer]
+                    - tab "Alerts" [ref=f18e1059] [cursor=pointer]
+                    - tab "Event Delivery" [ref=f18e1060] [cursor=pointer]
+                    - tab "Functions" [ref=f18e1061] [cursor=pointer]
+                    - tab "Settings" [selected] [ref=f18e1062] [cursor=pointer]
+                - generic [ref=f18e1073]:
+                    - tablist [ref=f18e1074]:
+                        - tab "Basic Settings" [ref=f18e1075] [cursor=pointer]
+                        - tab "Authorization Settings" [selected] [ref=f18e1076] [cursor=pointer]
+                    - generic [ref=f18e1141]:
+                        - heading "Authorization settings" [level=2] [ref=f18e1142]
+                        - generic [ref=f18e1143]:
+                            - group "Authorization method" [ref=f18e1144]:
+                                - generic [ref=f18e1149]:
+                                    - generic [ref=f18e1151]:
+                                        - radio "No auth"
+                                        - generic [ref=f18e1152] [cursor=pointer]: No auth
+                                    - generic [ref=f18e1162]:
+                                        - radio "Bearer token"
+                                        - generic [ref=f18e1163] [cursor=pointer]: Bearer token
+                                    - generic [ref=f18e1170]:
+                                        - radio "OAuth 2.0" [checked]
+                                        - generic [ref=f18e1171] [cursor=pointer]: OAuth 2.0
+                            - generic [ref=f18e1177]:
+                                - group "Select OAuth type" [ref=f18e1185]:
+                                    - generic [ref=f18e1190]:
+                                        - generic [ref=f18e1192]:
+                                            - radio "Use authorization code"
+                                            - generic [ref=f18e1193] [cursor=pointer]: Use authorization code
+                                            - generic [ref=f18e1199]: Use authorization code
+                                        - generic [ref=f18e1201]:
+                                            - radio "Use client credential" [checked]
+                                            - generic [ref=f18e1202] [cursor=pointer]: Use client credential
+                                            - generic [ref=f18e1208]: Use client credentials
+                                - generic [ref=f18e1213]:
+                                    - generic [ref=f18e1214]:
+                                        - generic [ref=f18e1215]: Access Token Server URL *
+                                        - paragraph [ref=f18e1216]: The URL of the access token server.
+                                    - textbox "Access Token Server URL *" [ref=f18e1217]:
+                                        - /placeholder: Enter your access token server url...
+                                        - text: https://wx-oauth-access-4115.free.beeceptor.com/access
+                                - generic [ref=f18e1219]:
+                                    - generic [ref=f18e1220]:
+                                        - generic [ref=f18e1221]: Refresh Token Server URL *
+                                        - paragraph [ref=f18e1222]: The URL of the refresh token server.
+                                    - textbox "Refresh Token Server URL *" [ref=f18e1223]:
+                                        - /placeholder: Enter your refresh token server url...
+                                        - text: https://wx-oauth-refresh-test-4115.free.beeceptor.com/refresh
+                                - generic [ref=f18e1225]:
+                                    - generic [ref=f18e1226]:
+                                        - generic [ref=f18e1227]: Scopes *
+                                        - paragraph [ref=f18e1228]: The scopes required for the API as CSV
+                                    - textbox "Scopes *" [ref=f18e1229]:
+                                        - /placeholder: Enter your scopes...
+                                        - text: read
+                                - generic [ref=f18e1231]:
+                                    - generic [ref=f18e1232]:
+                                        - generic [ref=f18e1233]: Client ID *
+                                        - paragraph [ref=f18e1234]: The client ID for the OAuth client.
+                                    - textbox "Client ID *" [ref=f18e1235]:
+                                        - /placeholder: Enter your client id...
+                                        - text: test-client
+                                - generic [ref=f18e1237]:
+                                    - generic [ref=f18e1238]:
+                                        - generic [ref=f18e1239]: Client Secret *
+                                        - paragraph [ref=f18e1240]: The client secret for the OAuth client.
+                                    - generic [ref=f18e1241]:
+                                        - textbox "Client Secret *" [ref=f18e1242]:
+                                            - /placeholder: Enter your client secret...
+                                            - text: test-secret
+                                        - button [ref=f18e1243] [cursor=pointer]
+                                - generic [ref=f18e1248]:
+                                    - generic [ref=f18e1250] [cursor=pointer]:
+                                        - button "Toggle Advanced Options" [expanded] [ref=f18e1251]
+                                        - button [ref=f18e1258]:
+                                            - paragraph [ref=f18e1260]: Advanced Options
+                                    - generic [ref=f18e1267]:
+                                        - paragraph [ref=f18e1268]: You can add more customizations to your OAuth flow with custom auth, token, and refresh requests.
+                                        - generic [ref=f18e1269]:
+                                            - heading "Header Prefix" [level=3] [ref=f18e1270]
+                                            - textbox [ref=f18e1272]: Bearer
+                                        - separator [ref=f18e1273]
+                                        - generic [ref=f18e1274]:
+                                            - heading "Auth request" [level=3] [ref=f18e1275]
+                                            - generic [ref=f18e1276]:
+                                                - generic [ref=f18e1278]:
+                                                    - generic [ref=f18e1279]:
+                                                        - generic [ref=f18e1280] [cursor=pointer]: Key
+                                                        - textbox [ref=f18e1284]
+                                                    - generic [ref=f18e1285]:
+                                                        - generic [ref=f18e1286] [cursor=pointer]: Value
+                                                        - textbox [ref=f18e1290]
+                                                - button [ref=f18e1291] [cursor=pointer]:
+                                                    - generic [ref=f18e1292]:
+                                                        - img "Add another" [ref=f18e1294]
+                                                        - text: Add another
+                                        - separator [ref=f18e1296]
+                                        - generic [ref=f18e1297]:
+                                            - heading "Token request" [level=3] [ref=f18e1298]
+                                            - generic [ref=f18e1299]:
+                                                - generic [ref=f18e1301]:
+                                                    - generic [ref=f18e1302]:
+                                                        - generic [ref=f18e1303] [cursor=pointer]: Key
+                                                        - textbox [ref=f18e1307]
+                                                    - generic [ref=f18e1308]:
+                                                        - generic [ref=f18e1309] [cursor=pointer]: Value
+                                                        - textbox [ref=f18e1313]
+                                                    - generic [ref=f18e1314]:
+                                                        - generic [ref=f18e1315] [cursor=pointer]: Send in
+                                                        - combobox [ref=f18e1320] [cursor=pointer]:
+                                                            - option "Query" [selected]
+                                                            - option "Header"
+                                                            - option "Body"
+                                                - button [ref=f18e1321] [cursor=pointer]:
+                                                    - generic [ref=f18e1322]:
+                                                        - img "Add another" [ref=f18e1324]
+                                                        - text: Add another
+                                        - separator [ref=f18e1326]
+                                        - generic [ref=f18e1327]:
+                                            - heading "Refresh request" [level=3] [ref=f18e1328]
+                                            - generic [ref=f18e1329]:
+                                                - generic [ref=f18e1331]:
+                                                    - generic [ref=f18e1332]:
+                                                        - generic [ref=f18e1333] [cursor=pointer]: Key
+                                                        - textbox [ref=f18e1337]: x-custom
+                                                    - generic [ref=f18e1338]:
+                                                        - generic [ref=f18e1339] [cursor=pointer]: Value
+                                                        - textbox [ref=f18e1343]: h1
+                                                    - generic [ref=f18e1344]:
+                                                        - generic [ref=f18e1345] [cursor=pointer]: Send in
+                                                        - combobox [ref=f18e1350] [cursor=pointer]:
+                                                            - option "Query"
+                                                            - option "Header" [selected]
+                                                            - option "Body"
+                                                - generic [ref=f18e1356]:
+                                                    - generic [ref=f18e1357]:
+                                                        - textbox [ref=f18e1360]
+                                                        - textbox [ref=f18e1363]
+                                                        - combobox [ref=f18e1367] [cursor=pointer]:
+                                                            - option "Query" [selected]
+                                                            - option "Header"
+                                                            - option "Body"
+                                                    - button [ref=f18e1370] [cursor=pointer]:
+                                                        - img "Remove" [ref=f18e1373]
+                                                - button [active] [ref=f18e1351] [cursor=pointer]:
+                                                    - generic [ref=f18e1352]:
+                                                        - img "Add another" [ref=f18e1354]
+                                                        - text: Add another
+                                - generic [ref=f18e1261]:
+                                    - button "Save and Connect" [ref=f18e1262] [cursor=pointer]
+                                    - button "Discard changes" [ref=f18e1264] [cursor=pointer]
+    - generic [ref=f18e290]:
+        - generic [ref=f18e291]:
+            - strong [ref=f18e292]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f18e293] [cursor=pointer]

@@ -1,0 +1,320 @@
+- generic [ref=f5e1]:
+    - navigation [ref=f5e2]:
+        - generic [ref=f5e3]:
+            - link [ref=f5e5] [cursor=pointer]:
+                - /url: https://beeceptor.com/
+                - img "Beeceptor" [ref=f5e6]
+            - generic [ref=f5e7]:
+                - list [ref=f5e8]:
+                    - listitem [ref=f5e9]:
+                        - button "Service Virtualization" [ref=f5e10] [cursor=pointer]
+                    - listitem [ref=f5e11]:
+                        - button "Mock Servers" [ref=f5e12] [cursor=pointer]
+                    - listitem [ref=f5e13]:
+                        - button "Tools" [ref=f5e14] [cursor=pointer]
+                - list [ref=f5e15]:
+                    - listitem [ref=f5e16]:
+                        - link "Features" [ref=f5e17] [cursor=pointer]:
+                            - /url: https://beeceptor.com/use-cases/
+                    - listitem [ref=f5e18]:
+                        - button "Docs" [ref=f5e19] [cursor=pointer]
+                    - listitem [ref=f5e20]:
+                        - link "Pricing" [ref=f5e21] [cursor=pointer]:
+                            - /url: https://beeceptor.com/pricing/
+                    - listitem [ref=f5e22]:
+                        - link "Sign In / Sign Up" [ref=f5e23] [cursor=pointer]:
+                            - /url: https://app.beeceptor.com/login
+    - main [ref=f5e24]:
+        - generic [ref=f5e27]:
+            - generic [ref=f5e28]:
+                - link "OpenAPI OpenAPI Spec to Live Mock Server " [ref=f5e29] [cursor=pointer]:
+                    - /url: /openapi-mock-server/?ref=new-launch
+                    - img "OpenAPI" [ref=f5e30]
+                    - generic [ref=f5e31]: OpenAPI Spec to Live Mock Server
+                    - generic [ref=f5e32]: 
+                - heading "AI-Powered Mock Servers in Seconds" [level=1] [ref=f5e33]
+                - heading "Build REST, GraphQL, SOAP, and gRPC servers in a few seconds." [level=3] [ref=f5e34]
+                - paragraph [ref=f5e35]: Create realistic mock behavior using AI, no-code, APIs, or real-traffic. Eliminate guesswork and fast-track integrations and demos without backend dependencies.
+                - link " Watch to get started" [ref=f5e37] [cursor=pointer]:
+                    - /url: '#'
+                    - generic [ref=f5e38]: 
+                    - text: Watch to get started
+            - generic [ref=f5e41]:
+                - heading "Unblock your day" [level=5] [ref=f5e42]
+                - generic [ref=f5e43]:
+                    - generic [ref=f5e44]:
+                        - textbox "payments-api" [active] [ref=f5e45]
+                        - combobox "Endpoint region" [ref=f5e46]:
+                            - option ".free.beeceptor.com" [selected]
+                            - option ".free-au.beeceptor.com"
+                    - paragraph [ref=f5e47]: Launch a mock server on a unique subdomain and simulate API behavior instantly.
+                    - button " Create Mock Server" [ref=f5e48] [cursor=pointer]:
+                        - generic [ref=f5e49]: 
+                        - text: Create Mock Server
+                    - generic [ref=f5e51]:
+                        - text: 'Open recent:'
+                        - link "#wx-oauth-refresh-test-4115" [ref=f5e52] [cursor=pointer]:
+                            - /url: https://app.beeceptor.com/console/wx-oauth-refresh-test-4115
+        - generic [ref=f5e55]:
+            - img "SnapsheetClaims.com" [ref=f5e57]
+            - img "shopify" [ref=f5e59]
+            - img "Intercom" [ref=f5e61]
+            - img "Oracle" [ref=f5e63]
+            - img "Gupshup" [ref=f5e65]
+            - img "Amazon Pay" [ref=f5e67]
+            - img "mastercard" [ref=f5e69]
+            - img "salesforce" [ref=f5e71]
+            - img "Marqeta" [ref=f5e73]
+            - img "auth0" [ref=f5e75]
+        - generic [ref=f5e78]:
+            - button " Build with AI Agents" [ref=f5e79] [cursor=pointer]:
+                - generic [ref=f5e80]: 
+                - text: Build with AI Agents
+            - button " Build with No-Code" [ref=f5e81] [cursor=pointer]:
+                - generic [ref=f5e82]: 
+                - text: Build with No-Code
+        - generic [ref=f5e91]:
+            - generic [ref=f5e92]:
+                - heading "Build Stateful, High-Performance Mock Servers in Minutes" [level=2] [ref=f5e93]
+                - paragraph [ref=f5e94]: Create reliable, production-like APIs for development, testing, CI pipelines, and customer demos. Beeceptor turns your API specifications and ideas into stateful mock servers. Upload OpenAPI/ Swagger GraphQL, gRPC, or SOAP definitions to get fully functional mock servers with realistic test data.
+                - img "Rest, SOAP, GraphQL, Binary, JSON, XML" [ref=f5e96]
+            - generic [ref=f5e97]:
+                - generic [ref=f5e99]:
+                    - generic [ref=f5e100]:
+                        - generic [ref=f5e101]: 
+                        - heading "No Code Mocking" [level=3] [ref=f5e103]
+                    - paragraph [ref=f5e104]: Set up mock servers instantly without writing code. Create behavior using matching rules and customize responses through an intuitive UI.
+                - generic [ref=f5e106]:
+                    - generic [ref=f5e107]:
+                        - generic [ref=f5e108]: 
+                        - heading "Request Inspection" [level=3] [ref=f5e110]
+                    - paragraph [ref=f5e111]: View request payloads, headers, and details in real-time. Debug webhooks and callbacks effortlessly.
+                - generic [ref=f5e113]:
+                    - generic [ref=f5e114]:
+                        - generic [ref=f5e115]: 
+                        - heading "Contextual Dynamic Responses" [level=3] [ref=f5e117]
+                    - paragraph [ref=f5e118]: Generate dynamic test data by reusing request payloads, headers, and query parameters. Build context-aware responses that adapt to inputs and accurately simulate real API behavior.
+                - generic [ref=f5e120]:
+                    - generic [ref=f5e121]:
+                        - generic [ref=f5e122]: 
+                        - heading "OpenAPI Import" [level=3] [ref=f5e124]
+                    - paragraph [ref=f5e125]: Upload your OpenAPI (Swagger) spec and instantly get a fully populated mock server with AI-generated data.
+                - generic [ref=f5e127]:
+                    - generic [ref=f5e128]:
+                        - generic [ref=f5e129]: 
+                        - heading "Proxy & Record" [level=3] [ref=f5e131]
+                    - paragraph [ref=f5e132]: Proxy requests to a live backend and record them. Switch to mock mode when the backend is down.
+                - generic [ref=f5e134]:
+                    - generic [ref=f5e135]:
+                        - generic [ref=f5e136]: 
+                        - heading "Delays & Timeouts" [level=3] [ref=f5e138]
+                    - paragraph [ref=f5e139]: Simulate network latency, timeouts, and errors to test how your app handles failure scenarios.
+                - generic [ref=f5e141]:
+                    - generic [ref=f5e142]:
+                        - img "CRUD API icon" [ref=f5e144]
+                        - heading "CRUD Routes" [level=3] [ref=f5e145]
+                    - paragraph [ref=f5e146]: Create GET, POST, PUT, PATCH, and DELETE routes for any JSON Rest API. Backed by a schema-less database, giving you the flexibility to store and retrieve objects.
+                - generic [ref=f5e148]:
+                    - generic [ref=f5e149]:
+                        - generic [ref=f5e150]: 
+                        - heading "Stateful Mock Servers" [level=3] [ref=f5e152]
+                    - paragraph [ref=f5e153]: Simulate network latency, timeouts, and errors to test how your app handles failure scenarios.
+                - generic [ref=f5e155]:
+                    - generic [ref=f5e156]:
+                        - generic [ref=f5e157]: 
+                        - heading "Local Tunnel" [level=3] [ref=f5e159]
+                    - paragraph [ref=f5e160]: Route third-party event payloads directly to your development machine on specific port. Skip the deployment cycles, and iterate faster.
+        - generic [ref=f5e163]:
+            - generic [ref=f5e167]:
+                - generic [ref=f5e168]:
+                    - generic [ref=f5e169]: “A game changer to API based companies”
+                    - generic [ref=f5e170]: The ease of using the tool makes the experience incredible! As the person responsible for my company's API product, I can say that beeceptor is a game changer.
+                - generic [ref=f5e171]:
+                    - generic [ref=f5e172]: Head Of DEV-X
+                    - generic [ref=f5e173]: Banking, United States
+                    - link "Read Review " [ref=f5e174] [cursor=pointer]:
+                        - /url: https://www.gartner.com/reviews/market/application-development/vendor/beeceptor/product/beeceptor-275460680/reviews
+                        - text: Read Review
+                        - generic [ref=f5e175]: 
+            - generic [ref=f5e176]:
+                - generic [ref=f5e177]:
+                    - heading "Loved by Everyone" [level=2] [ref=f5e178]
+                    - paragraph [ref=f5e179]: See what others are saying about Beeceptor.
+                - generic [ref=f5e180]:
+                    - generic [ref=f5e182]:
+                        - generic [ref=f5e183]:
+                            - generic [ref=f5e184]: 
+                            - generic [ref=f5e185]: 
+                            - generic [ref=f5e186]: 
+                            - generic [ref=f5e187]: 
+                            - generic [ref=f5e188]: 
+                        - paragraph [ref=f5e189]: '"Fastest Mock REST API I have ever done! Beeceptor made that 2min task!"'
+                        - generic [ref=f5e190]:
+                            - img "Juergen" [ref=f5e191]
+                            - generic [ref=f5e192]:
+                                - heading "Juergen S." [level=4] [ref=f5e193]
+                                - text: Software Architect
+                    - generic [ref=f5e195]:
+                        - generic [ref=f5e196]:
+                            - generic [ref=f5e197]: 
+                            - generic [ref=f5e198]: 
+                            - generic [ref=f5e199]: 
+                            - generic [ref=f5e200]: 
+                            - generic [ref=f5e201]: 
+                        - paragraph [ref=f5e202]: '"Having Beeceptor as a man-in-the-middle ... is a fantastic tool for working with semi-live data."'
+                        - generic [ref=f5e203]:
+                            - img "Tim" [ref=f5e204]
+                            - generic [ref=f5e205]:
+                                - heading "Tim S." [level=6] [ref=f5e206]
+                                - text: Web Developer
+                    - generic [ref=f5e208]:
+                        - generic [ref=f5e209]:
+                            - generic [ref=f5e210]: 
+                            - generic [ref=f5e211]: 
+                            - generic [ref=f5e212]: 
+                            - generic [ref=f5e213]: 
+                            - generic [ref=f5e214]: 
+                        - paragraph [ref=f5e215]: '"Ease of use is the main thing about it. It''s also quite flexible too."'
+                        - generic [ref=f5e216]:
+                            - img "Andre" [ref=f5e217]
+                            - generic [ref=f5e218]:
+                                - heading "André P." [level=6] [ref=f5e219]
+                                - text: Software Architect
+        - generic [ref=f5e222]:
+            - generic [ref=f5e223]: Tested at Scale, Every Day
+            - generic [ref=f5e225]:
+                - generic [ref=f5e226]:
+                    - strong [ref=f5e227]: 10M+ requests/day
+                    - generic [ref=f5e228]: across global teams
+                - generic [ref=f5e229]:
+                    - strong [ref=f5e230]: 1,000+ mock servers
+                    - generic [ref=f5e231]: launched daily
+                - generic [ref=f5e232]:
+                    - strong [ref=f5e233]: 99.9% uptime
+                    - generic [ref=f5e234]: proven over time
+            - generic [ref=f5e235]:
+                - generic "Live mock requests around the world received by Beeceptor"
+    - generic [ref=f5e237]:
+        - paragraph [ref=f5e238]:
+            - text: 🍪 We use cookies to offer you a better product experience and analyze site traffic. If you continue to use this site, you consent to our use of cookies. Refer
+            - link "privacy policy" [ref=f5e239] [cursor=pointer]:
+                - /url: https://beeceptor.com/pages/privacy/
+            - text: .
+        - generic [ref=f5e240]:
+            - button "Accept" [ref=f5e241] [cursor=pointer]
+            - button "Deny" [ref=f5e242] [cursor=pointer]
+    - contentinfo [ref=f5e243]:
+        - generic [ref=f5e244]:
+            - generic [ref=f5e245]:
+                - generic [ref=f5e246]:
+                    - generic [ref=f5e247]:
+                        - img "Beeceptor" [ref=f5e248]
+                        - paragraph [ref=f5e249]: Use mock servers to increase developer productivity and ship software faster.
+                    - generic [ref=f5e250]:
+                        - link "Twitter" [ref=f5e251] [cursor=pointer]:
+                            - /url: https://x.com/beeceptor
+                            - generic [ref=f5e252]: 
+                        - link "GitHub" [ref=f5e253] [cursor=pointer]:
+                            - /url: https://github.com/beeceptor
+                            - generic [ref=f5e254]: 
+                        - link "LinkedIn" [ref=f5e255] [cursor=pointer]:
+                            - /url: https://www.linkedin.com/company/beeceptor
+                            - generic [ref=f5e256]: 
+                        - link "YouTube" [ref=f5e257] [cursor=pointer]:
+                            - /url: https://www.youtube.com/@beeceptor
+                            - generic [ref=f5e258]: 
+                - generic [ref=f5e259]:
+                    - heading "Tutorials" [level=6] [ref=f5e260]
+                    - list [ref=f5e261]:
+                        - listitem [ref=f5e262]:
+                            - link "OpenAPI Mock Server" [ref=f5e263] [cursor=pointer]:
+                                - /url: https://beeceptor.com/openapi-mock-server/
+                        - listitem [ref=f5e264]:
+                            - link "Service Virtualization" [ref=f5e265] [cursor=pointer]:
+                                - /url: https://beeceptor.com/service-virtualization/
+                        - listitem [ref=f5e266]:
+                            - link "Performance Testing" [ref=f5e267] [cursor=pointer]:
+                                - /url: https://beeceptor.com/performance-testing-service-virtualization/
+                        - listitem [ref=f5e268]:
+                            - link "Stateful Mocks" [ref=f5e269] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/template-stateful-mocks/
+                        - listitem [ref=f5e270]:
+                            - link "Test API rate limits" [ref=f5e271] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/rate-limits-for-apis/
+                        - listitem [ref=f5e272]:
+                            - link "Webhooks" [ref=f5e273] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/webhook-feature-design/
+                        - listitem [ref=f5e274]:
+                            - link "mTLS Mocks" [ref=f5e275] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/mutual-tls-mtls/
+                - generic [ref=f5e276]:
+                    - heading "Resources" [level=6] [ref=f5e277]
+                    - list [ref=f5e278]:
+                        - listitem [ref=f5e279]:
+                            - link "Documentation" [ref=f5e280] [cursor=pointer]:
+                                - /url: https://beeceptor.com/docs/beeceptor-features/
+                        - listitem [ref=f5e281]:
+                            - link "FAQ" [ref=f5e282] [cursor=pointer]:
+                                - /url: https://beeceptor.com/faq/
+                        - listitem [ref=f5e283]:
+                            - link "Data Generator" [ref=f5e284] [cursor=pointer]:
+                                - /url: https://beeceptor.com/resources/test-data-generator/
+                        - listitem [ref=f5e285]:
+                            - link "HTTP Echo" [ref=f5e286] [cursor=pointer]:
+                                - /url: https://beeceptor.com/resources/http-echo/
+                        - listitem [ref=f5e287]:
+                            - link "Forward Proxy" [ref=f5e288] [cursor=pointer]:
+                                - /url: https://beeceptor.com/forward-proxy/
+                - generic [ref=f5e289]:
+                    - heading "Compare" [level=6] [ref=f5e290]
+                    - list [ref=f5e291]:
+                        - listitem [ref=f5e292]:
+                            - link "vs Broadcom DevTest" [ref=f5e293] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-devtest/
+                        - listitem [ref=f5e294]:
+                            - link "vs WireMock" [ref=f5e295] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-wiremock/
+                        - listitem [ref=f5e296]:
+                            - link "vs Mockbin" [ref=f5e297] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-mockbin/
+                        - listitem [ref=f5e298]:
+                            - link "vs Apidog" [ref=f5e299] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-apidog/
+                        - listitem [ref=f5e300]:
+                            - link "vs Postman" [ref=f5e301] [cursor=pointer]:
+                                - /url: https://beeceptor.com/compare/beeceptor-vs-postman/
+                - generic [ref=f5e302]:
+                    - heading "Company" [level=6] [ref=f5e303]
+                    - list [ref=f5e304]:
+                        - listitem [ref=f5e305]:
+                            - link " About Us" [ref=f5e306] [cursor=pointer]:
+                                - /url: https://beeceptor.com/about-us/
+                                - generic [ref=f5e307]: 
+                                - text: About Us
+                        - listitem [ref=f5e308]:
+                            - link " Contact" [ref=f5e309] [cursor=pointer]:
+                                - /url: https://app.beeceptor.com/contact
+                                - generic [ref=f5e310]: 
+                                - text: Contact
+                        - listitem [ref=f5e311]:
+                            - link " Change Log" [ref=f5e312] [cursor=pointer]:
+                                - /url: https://beeceptor.com/changelog/
+                                - generic [ref=f5e313]: 
+                                - text: Change Log
+                        - listitem [ref=f5e314]:
+                            - link " Trust Center" [ref=f5e315] [cursor=pointer]:
+                                - /url: https://beeceptor.com/security-and-compliance/
+                                - generic [ref=f5e316]: 
+                                - text: Trust Center
+            - generic [ref=f5e318]:
+                - paragraph [ref=f5e319]: © 2026 Beeceptor. All rights reserved.
+                - paragraph [ref=f5e320]:
+                    - link "All systems operational" [ref=f5e321] [cursor=pointer]:
+                        - /url: https://status.beeceptor.com/
+                - paragraph [ref=f5e323]:
+                    - link "Terms" [ref=f5e324] [cursor=pointer]:
+                        - /url: https://beeceptor.com/pages/terms-of-service/
+                    - text: ·
+                    - link "Privacy" [ref=f5e325] [cursor=pointer]:
+                        - /url: https://beeceptor.com/pages/privacy/
+    - button "Open chat" [ref=f5e326] [cursor=pointer]

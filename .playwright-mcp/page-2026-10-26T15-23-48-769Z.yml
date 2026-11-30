@@ -1,0 +1,65 @@
+- generic [ref=f12e3]:
+    - generic [ref=f12e4]:
+        - generic [ref=f12e6]:
+            - button "Workspace Varadarajan Testing expand" [ref=f12e7] [cursor=pointer]:
+                - generic [ref=f12e11]:
+                    - generic [ref=f12e12]: Workspace
+                    - strong [ref=f12e13]: Varadarajan Testing
+                - img "expand" [ref=f12e15]
+            - generic [ref=f12e18]:
+                - link "Guided Setup" [ref=f12e20] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f12e25]
+                - link "Home" [ref=f12e27] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f12e32] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f12e45] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f12e48] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f12e51] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f12e54] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f12e57] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f12e62] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f12e67] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f12e72] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f12e77] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f12e86] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f12e91]:
+            - status [ref=f12e92]:
+                - generic [ref=f12e93]:
+                    - img "(information)" [ref=f12e96]
+                    - generic [ref=f12e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f12e101] [cursor=pointer]
+            - list
+            - generic [ref=f12e107]:
+                - generic [ref=f12e108]:
+                    - link "Connections" [ref=f12e109] [cursor=pointer]:
+                        - /url: /varadarajan-testing/overview
+                    - generic [ref=f12e110]: /
+                    - link "Catalog" [ref=f12e111] [cursor=pointer]:
+                        - /url: /varadarajan-testing
+                - generic [ref=f12e112]:
+                    - button [ref=f12e114] [cursor=pointer]:
+                        - img "search" [ref=f12e117]
+                    - button [ref=f12e121] [cursor=pointer]:
+                        - img "support" [ref=f12e124]
+                    - button [ref=f12e128] [cursor=pointer]:
+                        - img "notifications" [ref=f12e131]
+                    - button "S" [ref=f12e133] [cursor=pointer]:
+                        - generic "Sloth" [ref=f12e135]: S
+            - img "Loading" [ref=f12e144]
+    - generic [ref=f12e149]:
+        - generic [ref=f12e150]:
+            - strong [ref=f12e151]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f12e152] [cursor=pointer]

@@ -1,0 +1,1000 @@
+- generic [ref=f9e3]:
+    - generic [ref=f9e4]:
+        - generic [ref=f9e6]:
+            - button "Workspace Varadarajan Testing expand" [ref=f9e7] [cursor=pointer]:
+                - generic [ref=f9e11]:
+                    - generic [ref=f9e12]: Workspace
+                    - strong [ref=f9e13]: Varadarajan Testing
+                - img "expand" [ref=f9e15]
+            - generic [ref=f9e18]:
+                - link "Guided Setup" [ref=f9e20] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f9e25]
+                - link "Home" [ref=f9e27] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f9e32] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f9e45] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [active] [ref=f9e48] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f9e51] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f9e54] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f9e57] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f9e62] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f9e67] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f9e72] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f9e77] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f9e86] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f9e91]:
+            - status [ref=f9e92]:
+                - generic [ref=f9e93]:
+                    - img "(information)" [ref=f9e96]
+                    - generic [ref=f9e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f9e101] [cursor=pointer]
+            - list
+            - generic [ref=f9e107]:
+                - heading "Destinations" [level=1] [ref=f9e110]
+                - generic [ref=f9e111]:
+                    - button [ref=f9e113] [cursor=pointer]:
+                        - img "search" [ref=f9e116]
+                    - button [ref=f9e120] [cursor=pointer]:
+                        - img "support" [ref=f9e123]
+                    - button [ref=f9e127] [cursor=pointer]:
+                        - img "notifications" [ref=f9e130]
+                    - button "S" [ref=f9e132] [cursor=pointer]:
+                        - generic "Sloth" [ref=f9e134]: S
+            - generic [ref=f9e140]:
+                - navigation "get started" [ref=f9e142]:
+                    - list [ref=f9e144]:
+                        - listitem [ref=f9e145]:
+                            - link "My destinations" [ref=f9e146] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations
+                        - listitem [ref=f9e147]:
+                            - link "Reverse ETL sync overview" [ref=f9e148] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/reverse-etl-sync-overview
+                        - separator
+                - generic [ref=f9e149]:
+                    - generic [ref=f9e150]:
+                        - heading "My destinations" [level=2] [ref=f9e151]
+                        - generic [ref=f9e152]:
+                            - generic [ref=f9e153]:
+                                - tab "All" [selected] [ref=f9e154] [cursor=pointer]
+                                - tab "Event streams" [ref=f9e155] [cursor=pointer]
+                                - tab "Storage" [ref=f9e156] [cursor=pointer]
+                                - tab "Reverse ETL" [ref=f9e157] [cursor=pointer]
+                                - tab "Cloud App Object" [ref=f9e158] [cursor=pointer]
+                            - generic [ref=f9e159]:
+                                - searchbox "Search for destinations by name" [ref=f9e162]
+                                - button [ref=f9e163] [cursor=pointer]
+                    - generic [ref=f9e167]:
+                        - generic [ref=f9e168]:
+                            - button "Name" [ref=f9e170] [cursor=pointer]
+                            - generic [ref=f9e174]: Connection Type
+                            - button "Sources" [ref=f9e178] [cursor=pointer]
+                            - generic [ref=f9e182]: Status
+                            - generic [ref=f9e185]: Latest sync status
+                            - button [ref=f9e189] [cursor=pointer]
+                        - generic [ref=f9e191]:
+                            - link "AA - Streaming for JS to Adwords source Event streams Enabled Not applicable" [ref=f9e192] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adobe-analytics/sources/js_to_adwords/instances/6650a113561c4c94fee64ce4/delivery-overview
+                                - generic [ref=f9e195]:
+                                    - text: AA - Streaming
+                                    - generic [ref=f9e196]: for JS to Adwords source
+                                - generic [ref=f9e197]: Event streams
+                                - generic "JS to Adwords" [ref=f9e203]
+                                - generic [ref=f9e205]: Enabled
+                                - generic [ref=f9e209]: Not applicable
+                            - link "AA1 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e212] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adobe-analytics/sources/http_api2/instances/65ca54f45f8970ca6d9e541b/delivery-overview
+                                - generic [ref=f9e215]:
+                                    - text: AA1
+                                    - generic [ref=f9e216]: for HTTP API2 source
+                                - generic [ref=f9e217]: Event streams
+                                - generic "HTTP API2" [ref=f9e223]
+                                - generic [ref=f9e225]: Enabled
+                                - generic [ref=f9e229]: Not applicable
+                            - link "AAI1 for Javascript 2 source Event streams Disabled Not applicable" [ref=f9e232] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adobe-analytics/sources/javascript_2/instances/65e832c82be9f01f4925eedb/delivery-overview
+                                - generic [ref=f9e235]:
+                                    - text: AAI1
+                                    - generic [ref=f9e236]: for Javascript 2 source
+                                - generic [ref=f9e237]: Event streams
+                                - generic "Javascript 2" [ref=f9e243]
+                                - generic [ref=f9e245]: Disabled
+                                - generic [ref=f9e249]: Not applicable
+                            - link "AC1 for Batch Keys Testing source Event streams Disabled Not applicable" [ref=f9e252] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amazon-conversions-api/sources/batch_keys_testing/instances/684c2b6aad64349dec759f9c/delivery-overview
+                                - generic [ref=f9e255]:
+                                    - text: AC1
+                                    - generic [ref=f9e256]: for Batch Keys Testing source
+                                - generic [ref=f9e257]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e263]
+                                - generic [ref=f9e265]: Disabled
+                                - generic [ref=f9e269]: Not applicable
+                            - link "actions-amazon-eventbridge for Batch Keys Testing source Event streams Enabled Not applicable" [ref=f9e272] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amazon-eventbridge/sources/batch_keys_testing/instances/68ca89154b02e7e07c4d481e/delivery-overview
+                                - generic [ref=f9e275]:
+                                    - text: actions-amazon-eventbridge
+                                    - generic [ref=f9e276]: for Batch Keys Testing source
+                                - generic [ref=f9e277]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e283]
+                                - generic [ref=f9e285]: Enabled
+                                - generic [ref=f9e289]: Not applicable
+                            - link "Adwords Remarketing - Streaming for JS to Adwords source Event streams Disabled Not applicable" [ref=f9e292] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adwords-remarketing-lists/sources/js_to_adwords/instances/666171854c59ef2eca67e120/delivery-overview
+                                - generic [ref=f9e295]:
+                                    - text: Adwords Remarketing - Streaming
+                                    - generic [ref=f9e296]: for JS to Adwords source
+                                - generic [ref=f9e297]: Event streams
+                                - generic "JS to Adwords" [ref=f9e303]
+                                - generic [ref=f9e305]: Disabled
+                                - generic [ref=f9e309]: Not applicable
+                            - link "AdWords Remarketing Lists for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e312] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adwords-remarketing-lists/sources/personas_braze_test_space2/instances/640851f21d75ecb0607a0b90/delivery-overview
+                                - generic [ref=f9e315]:
+                                    - text: AdWords Remarketing Lists
+                                    - generic [ref=f9e316]: for Braze Test Space 1 space
+                                - generic [ref=f9e317]: Event streams
+                                - generic "Personas (2)" [ref=f9e323]
+                                - generic [ref=f9e325]: Disabled
+                                - generic [ref=f9e329]: Not applicable
+                            - link "AdWords Remarketing Lists - Spec V1 for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e332] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adwords-remarketing-lists/sources/personas_braze-test-space/instances/65d5dc1c5e00cb5666747a87/delivery-overview
+                                - generic [ref=f9e335]:
+                                    - text: AdWords Remarketing Lists - Spec V1
+                                    - generic [ref=f9e336]: for Braze Test Space 1 space
+                                - generic [ref=f9e337]: Event streams
+                                - generic "Personas Braze Test Space" [ref=f9e343]
+                                - generic [ref=f9e345]: Enabled
+                                - generic [ref=f9e349]: Not applicable
+                            - link "AdWords Remarketing Lists - DIFN for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e352] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adwords-remarketing-lists/sources/personas_braze_test_space4/instances/660134cdb965b2243b87de13/delivery-overview
+                                - generic [ref=f9e355]:
+                                    - text: AdWords Remarketing Lists - DIFN
+                                    - generic [ref=f9e356]: for Braze Test Space 1 space
+                                - generic [ref=f9e357]: Event streams
+                                - generic "Personas (4)" [ref=f9e363]
+                                - generic [ref=f9e365]: Enabled
+                                - generic [ref=f9e369]: Not applicable
+                            - link "AdWords Remarketing Lists - Multistatus V2 Test for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e372] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/adwords-remarketing-lists/sources/personas_braze_test_space3/instances/6644f3ce538e0f7727594b35/delivery-overview
+                                - generic [ref=f9e375]:
+                                    - text: AdWords Remarketing Lists - Multistatus V2 Test
+                                    - generic [ref=f9e376]: for Braze Test Space 1 space
+                                - generic [ref=f9e377]: Event streams
+                                - generic "Personas (3)" [ref=f9e383]
+                                - generic [ref=f9e385]: Enabled
+                                - generic [ref=f9e389]: Not applicable
+                            - link "AE1 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e392] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amazon-eventbridge/sources/http_api2/instances/67c16e77cfc1f9ef40ddcacd/delivery-overview
+                                - generic [ref=f9e395]:
+                                    - text: AE1
+                                    - generic [ref=f9e396]: for HTTP API2 source
+                                - generic [ref=f9e397]: Event streams
+                                - generic "HTTP API2" [ref=f9e403]
+                                - generic [ref=f9e405]: Disabled
+                                - generic [ref=f9e409]: Not applicable
+                            - link "AEI 1 for HTTP Repeater 2 source Event streams Enabled Not applicable" [ref=f9e412] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/amazon-eventbridge/sources/http_repeater_2/instances/6554a3dd24cfc0513c751c95/delivery-overview
+                                - generic [ref=f9e415]:
+                                    - text: AEI 1
+                                    - generic [ref=f9e416]: for HTTP Repeater 2 source
+                                - generic [ref=f9e417]: Event streams
+                                - generic "HTTP Repeater 2" [ref=f9e423]
+                                - generic [ref=f9e425]: Enabled
+                                - generic [ref=f9e429]: Not applicable
+                            - link "AK1 for Javascript source Event streams Enabled Not applicable" [ref=f9e432] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/amazon-kinesis/sources/javascript/instances/64b7a64b08e3657e1e6c43ca/delivery-overview
+                                - generic [ref=f9e435]:
+                                    - text: AK1
+                                    - generic [ref=f9e436]: for Javascript source
+                                - generic [ref=f9e437]: Event streams
+                                - generic "Javascript" [ref=f9e443]
+                                - generic [ref=f9e445]: Enabled
+                                - generic [ref=f9e449]: Not applicable
+                            - link "Amazon AMC (Actions) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e452] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amazon-amc/sources/personas_braze_test_space4/instances/6668238a5f04ca6d51b0e02f/delivery-overview
+                                - generic [ref=f9e455]:
+                                    - text: Amazon AMC (Actions)
+                                    - generic [ref=f9e456]: for Braze Test Space 1 space
+                                - generic [ref=f9e457]: Event streams
+                                - generic "Personas (4)" [ref=f9e463]
+                                - generic [ref=f9e465]: Disabled
+                                - generic [ref=f9e469]: Not applicable
+                            - link "AMC Test for Javascript source Event streams Disabled Not applicable" [ref=f9e472] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amazon-amc/sources/javascript/instances/6759531e297ba4b1fe523b68/delivery-overview
+                                - generic [ref=f9e475]:
+                                    - text: AMC Test
+                                    - generic [ref=f9e476]: for Javascript source
+                                - generic [ref=f9e477]: Event streams
+                                - generic "Javascript" [ref=f9e483]
+                                - generic [ref=f9e485]: Disabled
+                                - generic [ref=f9e489]: Not applicable
+                            - link "Amplitude 2 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e492] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amplitude/sources/http_api2/instances/6675847febd2371ab2569e91/delivery-overview
+                                - generic [ref=f9e495]:
+                                    - text: Amplitude 2
+                                    - generic [ref=f9e496]: for HTTP API2 source
+                                - generic [ref=f9e497]: Event streams
+                                - generic "HTTP API2" [ref=f9e503]
+                                - generic [ref=f9e505]: Enabled
+                                - generic [ref=f9e509]: Not applicable
+                            - link "Amplitude Instance 1 for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e512] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amplitude/sources/http-source-1/instances/636cd09c3fb4c7e25d1049ca/delivery-overview
+                                - generic [ref=f9e515]:
+                                    - text: Amplitude Instance 1
+                                    - generic [ref=f9e516]: for Http Source 1 source
+                                - generic [ref=f9e517]: Event streams
+                                - generic "Http Source 1" [ref=f9e523]
+                                - generic [ref=f9e525]: Disabled
+                                - generic [ref=f9e529]: Not applicable
+                            - link "Amplitude Test Instance for Http Source 1 source Event streams Enabled Not applicable" [ref=f9e532] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-amplitude/sources/http-source-1/instances/6372578b41ee7438f11e3d5b/delivery-overview
+                                - generic [ref=f9e535]:
+                                    - text: Amplitude Test Instance
+                                    - generic [ref=f9e536]: for Http Source 1 source
+                                - generic [ref=f9e537]: Event streams
+                                - generic "Http Source 1" [ref=f9e543]
+                                - generic [ref=f9e545]: Enabled
+                                - generic [ref=f9e549]: Not applicable
+                            - link "ampretl for Snowflake source Reverse ETL No mappings -" [ref=f9e552] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-amplitude/sources/snowflake/instances/6944ec9ae0b3b6f0481a4d83/mappings
+                                - generic [ref=f9e555]:
+                                    - text: ampretl
+                                    - generic [ref=f9e556]: for Snowflake source
+                                - generic [ref=f9e557]: Reverse ETL
+                                - generic "Snowflake" [ref=f9e563]
+                                - generic [ref=f9e565]: No mappings
+                                - generic [ref=f9e569]: '-'
+                            - link "B2 for Batch Keys Testing source Event streams Disabled Not applicable" [ref=f9e572] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/batch_keys_testing/instances/69aa95836142052069d40612/delivery-overview
+                                - generic [ref=f9e575]:
+                                    - text: B2
+                                    - generic [ref=f9e576]: for Batch Keys Testing source
+                                - generic [ref=f9e577]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e583]
+                                - generic [ref=f9e585]: Disabled
+                                - generic [ref=f9e589]: Not applicable
+                            - link "Batch Keys Webook 1 for Batch Keys Testing source Event streams Enabled Not applicable" [ref=f9e592] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-webhook/sources/batch_keys_testing/instances/68185093aa2ea30d43562bcd/delivery-overview
+                                - generic [ref=f9e595]:
+                                    - text: Batch Keys Webook 1
+                                    - generic [ref=f9e596]: for Batch Keys Testing source
+                                - generic [ref=f9e597]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e603]
+                                - generic [ref=f9e605]: Enabled
+                                - generic [ref=f9e609]: Not applicable
+                            - link "BE1 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e612] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-blackbaud-raisers-edge-nxt/sources/http_api2/instances/64587def2466077e0e73cafa/delivery-overview
+                                - generic [ref=f9e615]:
+                                    - text: BE1
+                                    - generic [ref=f9e616]: for HTTP API2 source
+                                - generic [ref=f9e617]: Event streams
+                                - generic "HTTP API2" [ref=f9e623]
+                                - generic [ref=f9e625]: Disabled
+                                - generic [ref=f9e629]: Not applicable
+                            - link "Braze for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e632] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/appboy/sources/personas_braze_test_space2/instances/6380e132db72a576c8906c4d/delivery-overview
+                                - generic [ref=f9e635]:
+                                    - text: Braze
+                                    - generic [ref=f9e636]: for Braze Test Space 1 space
+                                - generic [ref=f9e637]: Event streams
+                                - generic "Personas (2)" [ref=f9e643]
+                                - generic [ref=f9e645]: Disabled
+                                - generic [ref=f9e649]: Not applicable
+                            - link "Braze - Demo for Javascript source Event streams Disabled Not applicable" [ref=f9e652] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/javascript/instances/67fe155492e7000b691a1081/delivery-overview
+                                - generic [ref=f9e655]:
+                                    - text: Braze - Demo
+                                    - generic [ref=f9e656]: for Javascript source
+                                - generic [ref=f9e657]: Event streams
+                                - generic "Javascript" [ref=f9e663]
+                                - generic [ref=f9e665]: Disabled
+                                - generic [ref=f9e669]: Not applicable
+                            - link "Braze - Segment Inc Employees for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e672] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/personas_braze-test-space/instances/63a2a94ccf91ad579e022166/delivery-overview
+                                - generic [ref=f9e675]:
+                                    - text: Braze - Segment Inc Employees
+                                    - generic [ref=f9e676]: for Braze Test Space 1 space
+                                - generic [ref=f9e677]: Event streams
+                                - generic "Personas Braze Test Space" [ref=f9e683]
+                                - generic [ref=f9e685]: Enabled
+                                - generic [ref=f9e689]: Not applicable
+                            - link "Braze Cloud Mode (Actions) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e692] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/personas_braze-test-space/instances/636cf696903856fc9f584b20/delivery-overview
+                                - generic [ref=f9e695]:
+                                    - text: Braze Cloud Mode (Actions)
+                                    - generic [ref=f9e696]: for Braze Test Space 1 space
+                                - generic [ref=f9e697]: Event streams
+                                - generic "Personas Braze Test Space" [ref=f9e703]
+                                - generic [ref=f9e705]: Enabled
+                                - generic [ref=f9e709]: Not applicable
+                            - link "Braze Cloud Mode (Actions) (2) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e712] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/personas_braze_test_space2/instances/637b9a708606bcb2cabff24e/delivery-overview
+                                - generic [ref=f9e715]:
+                                    - text: Braze Cloud Mode (Actions) (2)
+                                    - generic [ref=f9e716]: for Braze Test Space 1 space
+                                - generic [ref=f9e717]: Event streams
+                                - generic "Personas (2)" [ref=f9e723]
+                                - generic [ref=f9e725]: Disabled
+                                - generic [ref=f9e729]: Not applicable
+                            - link "Braze Cloud Mode (Actions) (3) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e732] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/personas_braze_test_space4/instances/693bc1408d37f555397e2f64/delivery-overview
+                                - generic [ref=f9e735]:
+                                    - text: Braze Cloud Mode (Actions) (3)
+                                    - generic [ref=f9e736]: for Braze Test Space 1 space
+                                - generic [ref=f9e737]: Event streams
+                                - generic "Personas (4)" [ref=f9e743]
+                                - generic [ref=f9e745]: Disabled
+                                - generic [ref=f9e749]: Not applicable
+                            - link "Braze Cloud Mode (Actions) (4) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e752] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/personas_braze_test_space3/instances/69a12704c540f8441c41f077/delivery-overview
+                                - generic [ref=f9e755]:
+                                    - text: Braze Cloud Mode (Actions) (4)
+                                    - generic [ref=f9e756]: for Braze Test Space 1 space
+                                - generic [ref=f9e757]: Event streams
+                                - generic "Personas (3)" [ref=f9e763]
+                                - generic [ref=f9e765]: Disabled
+                                - generic [ref=f9e769]: Not applicable
+                            - link "Braze Cohorts for Batch Keys Testing source Event streams Enabled Not applicable" [ref=f9e772] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/batch_keys_testing/instances/684c39f56060e27d24d41f70/delivery-overview
+                                - generic [ref=f9e775]:
+                                    - text: Braze Cohorts
+                                    - generic [ref=f9e776]: for Batch Keys Testing source
+                                - generic [ref=f9e777]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e783]
+                                - generic [ref=f9e785]: Enabled
+                                - generic [ref=f9e789]: Not applicable
+                            - link "Braze Cohorts for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e792] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/personas_braze_test_space2/instances/63a2a5358485752dc5de9c76/delivery-overview
+                                - generic [ref=f9e795]:
+                                    - text: Braze Cohorts
+                                    - generic [ref=f9e796]: for Braze Test Space 1 space
+                                - generic [ref=f9e797]: Event streams
+                                - generic "Personas (2)" [ref=f9e803]
+                                - generic [ref=f9e805]: Enabled
+                                - generic [ref=f9e809]: Not applicable
+                            - link "Braze Cohorts for Braze Prod Space space Event streams Disabled Not applicable" [ref=f9e812] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/personas_braze-prod-space/instances/6787c7a8de1e9f0a75c476f6/delivery-overview
+                                - generic [ref=f9e815]:
+                                    - text: Braze Cohorts
+                                    - generic [ref=f9e816]: for Braze Prod Space space
+                                - generic [ref=f9e817]: Event streams
+                                - generic "Personas Braze Prod Space" [ref=f9e823]
+                                - generic [ref=f9e825]: Disabled
+                                - generic [ref=f9e829]: Not applicable
+                            - link "Braze Cohorts for Javascript source Event streams Disabled Not applicable" [ref=f9e832] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/javascript/instances/6391ef2163bae009a0b11511/delivery-overview
+                                - generic [ref=f9e835]:
+                                    - text: Braze Cohorts
+                                    - generic [ref=f9e836]: for Javascript source
+                                - generic [ref=f9e837]: Event streams
+                                - generic "Javascript" [ref=f9e843]
+                                - generic [ref=f9e845]: Disabled
+                                - generic [ref=f9e849]: Not applicable
+                            - link "Braze Cohorts (3) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e852] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/personas_braze_test_space4/instances/67877ea9520fab81cab76cc2/delivery-overview
+                                - generic [ref=f9e855]:
+                                    - text: Braze Cohorts (3)
+                                    - generic [ref=f9e856]: for Braze Test Space 1 space
+                                - generic [ref=f9e857]: Event streams
+                                - generic "Personas (4)" [ref=f9e863]
+                                - generic [ref=f9e865]: Disabled
+                                - generic [ref=f9e869]: Not applicable
+                            - link "Braze Cohorts (4) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e872] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cohorts/sources/personas_braze_test_space3/instances/686f56e50383af8b6d425feb/delivery-overview
+                                - generic [ref=f9e875]:
+                                    - text: Braze Cohorts (4)
+                                    - generic [ref=f9e876]: for Braze Test Space 1 space
+                                - generic [ref=f9e877]: Event streams
+                                - generic "Personas (3)" [ref=f9e883]
+                                - generic [ref=f9e885]: Enabled
+                                - generic [ref=f9e889]: Not applicable
+                            - link "Braze Coud Actions for Snowflake source Reverse ETL No mappings -" [ref=f9e892] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-braze-cloud/sources/snowflake/instances/6617c75e03dbbb3a79dde174/mappings
+                                - generic [ref=f9e895]:
+                                    - text: Braze Coud Actions
+                                    - generic [ref=f9e896]: for Snowflake source
+                                - generic [ref=f9e897]: Reverse ETL
+                                - generic "Snowflake" [ref=f9e903]
+                                - generic [ref=f9e905]: No mappings
+                                - generic [ref=f9e909]: '-'
+                            - link "Braze Device mode for Shopify (by Littledata) source Event streams Disabled Not applicable" [ref=f9e912] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-web/sources/shopify_littledata/instances/637e22a2f15a4c623b6e1818/delivery-overview
+                                - generic [ref=f9e915]:
+                                    - text: Braze Device mode
+                                    - generic [ref=f9e916]: for Shopify (by Littledata) source
+                                - generic [ref=f9e917]: Event streams
+                                - generic "Shopify (by Littledata)" [ref=f9e923]
+                                - generic [ref=f9e925]: Disabled
+                                - generic [ref=f9e929]: Not applicable
+                            - link "Braze Instance 1 for Javascript 2 source Event streams Disabled Not applicable" [ref=f9e932] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/javascript_2/instances/681e0b1ef5f96478ae3722c7/delivery-overview
+                                - generic [ref=f9e935]:
+                                    - text: Braze Instance 1
+                                    - generic [ref=f9e936]: for Javascript 2 source
+                                - generic [ref=f9e937]: Event streams
+                                - generic "Javascript 2" [ref=f9e943]
+                                - generic [ref=f9e945]: Disabled
+                                - generic [ref=f9e949]: Not applicable
+                            - link "Braze Instance 1 for Trace Test source Event streams Disabled Not applicable" [ref=f9e952] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/trace_test/instances/697c4d32a7eccb8f440a5e6a/delivery-overview
+                                - generic [ref=f9e955]:
+                                    - text: Braze Instance 1
+                                    - generic [ref=f9e956]: for Trace Test source
+                                - generic [ref=f9e957]: Event streams
+                                - generic "Trace Test" [ref=f9e963]
+                                - generic [ref=f9e965]: Disabled
+                                - generic [ref=f9e969]: Not applicable
+                            - link "Braze Instance 2 for Javascript source Event streams Disabled Not applicable" [ref=f9e972] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/appboy/sources/javascript/instances/6396f318b230496ce9614091/delivery-overview
+                                - generic [ref=f9e975]:
+                                    - text: Braze Instance 2
+                                    - generic [ref=f9e976]: for Javascript source
+                                - generic [ref=f9e977]: Event streams
+                                - generic "Javascript" [ref=f9e983]
+                                - generic [ref=f9e985]: Disabled
+                                - generic [ref=f9e989]: Not applicable
+                            - link "Braze Instance 2 for Shopify (by Littledata) source Event streams Disabled Not applicable" [ref=f9e992] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-braze-cloud/sources/shopify_littledata/instances/637cc4dd9e032968dc6acbf9/delivery-overview
+                                - generic [ref=f9e995]:
+                                    - text: Braze Instance 2
+                                    - generic [ref=f9e996]: for Shopify (by Littledata) source
+                                - generic [ref=f9e997]: Event streams
+                                - generic "Shopify (by Littledata)" [ref=f9e1003]
+                                - generic [ref=f9e1005]: Disabled
+                                - generic [ref=f9e1009]: Not applicable
+                            - link "CH1 for Project1 source Event streams Disabled Not applicable" [ref=f9e1012] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/chameleon/sources/project1/instances/694046e509d93beb2e2f4754/delivery-overview
+                                - generic [ref=f9e1015]:
+                                    - text: CH1
+                                    - generic [ref=f9e1016]: for Project1 source
+                                - generic [ref=f9e1017]: Event streams
+                                - generic "Project1" [ref=f9e1023]
+                                - generic [ref=f9e1025]: Disabled
+                                - generic [ref=f9e1029]: Not applicable
+                            - link "CH1 for Javascript 2 source Event streams Disabled Not applicable" [ref=f9e1032] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/chameleon/sources/javascript_2/instances/6940480809d93beb2e2f475a/delivery-overview
+                                - generic [ref=f9e1035]:
+                                    - text: CH1
+                                    - generic [ref=f9e1036]: for Javascript 2 source
+                                - generic [ref=f9e1037]: Event streams
+                                - generic "Javascript 2" [ref=f9e1043]
+                                - generic [ref=f9e1045]: Disabled
+                                - generic [ref=f9e1049]: Not applicable
+                            - link "d for Javascript source Event streams Disabled Not applicable" [ref=f9e1052] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/reltdestman_rbexmuwx/sources/javascript/instances/65ceb7987be03d096ec997eb/delivery-overview
+                                - generic [ref=f9e1055]:
+                                    - text: d
+                                    - generic [ref=f9e1056]: for Javascript source
+                                - generic [ref=f9e1057]: Event streams
+                                - generic "Javascript" [ref=f9e1063]
+                                - generic [ref=f9e1065]: Disabled
+                                - generic [ref=f9e1069]: Not applicable
+                            - link "DestinationFnInstance2 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e1072] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/test4_y6t94hlw/sources/http_api2/instances/65cf82100fc28ac8d3348af0/delivery-overview
+                                - generic [ref=f9e1075]:
+                                    - text: DestinationFnInstance2
+                                    - generic [ref=f9e1076]: for HTTP API2 source
+                                - generic [ref=f9e1077]: Event streams
+                                - generic "HTTP API2" [ref=f9e1083]
+                                - generic [ref=f9e1085]: Enabled
+                                - generic [ref=f9e1089]: Not applicable
+                            - link "Display and Video 360 (Actions) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e1092] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-display-video-360/sources/personas_braze_test_space4/instances/661e06223525d7210cb51090/delivery-overview
+                                - generic [ref=f9e1095]:
+                                    - text: Display and Video 360 (Actions)
+                                    - generic [ref=f9e1096]: for Braze Test Space 1 space
+                                - generic [ref=f9e1097]: Event streams
+                                - generic "Personas (4)" [ref=f9e1103]
+                                - generic [ref=f9e1105]: Disabled
+                                - generic [ref=f9e1109]: Not applicable
+                            - link "Display and Video 360 (Actions) (2) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1112] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-display-video-360/sources/personas_braze_test_space3/instances/6620cf68ba363d6b9e885803/delivery-overview
+                                - generic [ref=f9e1115]:
+                                    - text: Display and Video 360 (Actions) (2)
+                                    - generic [ref=f9e1116]: for Braze Test Space 1 space
+                                - generic [ref=f9e1117]: Event streams
+                                - generic "Personas (3)" [ref=f9e1123]
+                                - generic [ref=f9e1125]: Enabled
+                                - generic [ref=f9e1129]: Not applicable
+                            - link "Display and Video 360 (Actions) (3) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1132] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-display-video-360/sources/personas_braze_test_space2/instances/6620d13c3da6d2971ea9a223/delivery-overview
+                                - generic [ref=f9e1135]:
+                                    - text: Display and Video 360 (Actions) (3)
+                                    - generic [ref=f9e1136]: for Braze Test Space 1 space
+                                - generic [ref=f9e1137]: Event streams
+                                - generic "Personas (2)" [ref=f9e1143]
+                                - generic [ref=f9e1145]: Enabled
+                                - generic [ref=f9e1149]: Not applicable
+                            - link "Display and Video 360 (Actions) (4) for Braze Test Space 1 space Event streams Disabled Not applicable" [ref=f9e1152] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-display-video-360/sources/personas_braze-test-space/instances/67a08ab4cdec197c63bc315d/delivery-overview
+                                - generic [ref=f9e1155]:
+                                    - text: Display and Video 360 (Actions) (4)
+                                    - generic [ref=f9e1156]: for Braze Test Space 1 space
+                                - generic [ref=f9e1157]: Event streams
+                                - generic "Personas Braze Test Space" [ref=f9e1163]
+                                - generic [ref=f9e1165]: Disabled
+                                - generic [ref=f9e1169]: Not applicable
+                            - link "Dynamic URL for Trace Test 2 source Event streams Enabled Not applicable" [ref=f9e1172] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-webhook/sources/http_api6/instances/67a443cf5a6ba5367d5c7525/delivery-overview
+                                - generic [ref=f9e1175]:
+                                    - text: Dynamic URL
+                                    - generic [ref=f9e1176]: for Trace Test 2 source
+                                - generic [ref=f9e1177]: Event streams
+                                - generic "Trace Test 2" [ref=f9e1183]
+                                - generic [ref=f9e1185]: Enabled
+                                - generic [ref=f9e1189]: Not applicable
+                            - link "Dynamic URL for Trace Test source Event streams Enabled Not applicable" [ref=f9e1192] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-webhook/sources/trace_test/instances/67a442de5e24b2ea119fb143/delivery-overview
+                                - generic [ref=f9e1195]:
+                                    - text: Dynamic URL
+                                    - generic [ref=f9e1196]: for Trace Test source
+                                - generic [ref=f9e1197]: Event streams
+                                - generic "Trace Test" [ref=f9e1203]
+                                - generic [ref=f9e1205]: Enabled
+                                - generic [ref=f9e1209]: Not applicable
+                            - link "Dynamic Yield Audiences for Braze Prod Space space Event streams Enabled Not applicable" [ref=f9e1212] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-dynamic-yield-audiences/sources/personas_braze-prod-space/instances/68ad7363e709a1d95a54045d/delivery-overview
+                                - generic [ref=f9e1215]:
+                                    - text: Dynamic Yield Audiences
+                                    - generic [ref=f9e1216]: for Braze Prod Space space
+                                - generic [ref=f9e1217]: Event streams
+                                - generic "Personas Braze Prod Space" [ref=f9e1223]
+                                - generic [ref=f9e1225]: Enabled
+                                - generic [ref=f9e1229]: Not applicable
+                            - link "EM1 for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e1232] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-emarsys/sources/http-source-1/instances/647487bd36c7169c2f6e47ca/delivery-overview
+                                - generic [ref=f9e1235]:
+                                    - text: EM1
+                                    - generic [ref=f9e1236]: for Http Source 1 source
+                                - generic [ref=f9e1237]: Event streams
+                                - generic "Http Source 1" [ref=f9e1243]
+                                - generic [ref=f9e1245]: Disabled
+                                - generic [ref=f9e1249]: Not applicable
+                            - link "EM1 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e1252] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/emarsys/sources/http_api2/instances/64748796bc1e33589a900ab8/delivery-overview
+                                - generic [ref=f9e1255]:
+                                    - text: EM1
+                                    - generic [ref=f9e1256]: for HTTP API2 source
+                                - generic [ref=f9e1257]: Event streams
+                                - generic "HTTP API2" [ref=f9e1263]
+                                - generic [ref=f9e1265]: Disabled
+                                - generic [ref=f9e1269]: Not applicable
+                            - link "ExtDestTest1 for webhookSource source Event streams Disabled Not applicable" [ref=f9e1272] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-webhook-extensible/sources/webhooksource_2c5_ub_jurs0_oz1l_w4_orr_1_l4_da6_ko/instances/66ebf8b0a6112e757fa90718/delivery-overview
+                                - generic [ref=f9e1275]:
+                                    - text: ExtDestTest1
+                                    - generic [ref=f9e1276]: for webhookSource source
+                                - generic [ref=f9e1277]: Event streams
+                                - generic "webhookSource" [ref=f9e1283]
+                                - generic [ref=f9e1285]: Disabled
+                                - generic [ref=f9e1289]: Not applicable
+                            - link "Extensible webhok test for Batch Keys Testing source Event streams Disabled Not applicable" [ref=f9e1292] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-webhook-extensible/sources/batch_keys_testing/instances/68a2ef7ae37226c38344a03f/delivery-overview
+                                - generic [ref=f9e1295]:
+                                    - text: Extensible webhok test
+                                    - generic [ref=f9e1296]: for Batch Keys Testing source
+                                - generic [ref=f9e1297]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e1303]
+                                - generic [ref=f9e1305]: Disabled
+                                - generic [ref=f9e1309]: Not applicable
+                            - link "Facebook Custom Audience 11.2.25.1 for Postgres source Reverse ETL 1 of 1 enabled error 1 Failed" [ref=f9e1312] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-facebook-custom-audiences/sources/postgres/instances/67ab3c625f74b65d7ab3cb3e/mappings
+                                - generic [ref=f9e1315]:
+                                    - text: Facebook Custom Audience 11.2.25.1
+                                    - generic [ref=f9e1316]: for Postgres source
+                                - generic [ref=f9e1317]: Reverse ETL
+                                - generic "Postgres" [ref=f9e1323]
+                                - generic [ref=f9e1325]: 1 of 1 enabled
+                                - generic [ref=f9e1331]:
+                                    - img "error" [ref=f9e1333]
+                                    - generic [ref=f9e1335]: 1 Failed
+                            - link "Facebook Custom AUdience 11.2.25.3 for Postgres source Reverse ETL 1 of 1 enabled error 1 Failed" [ref=f9e1336] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-facebook-custom-audiences/sources/postgres/instances/67ab3f2b47384838e298cb77/mappings
+                                - generic [ref=f9e1339]:
+                                    - text: Facebook Custom AUdience 11.2.25.3
+                                    - generic [ref=f9e1340]: for Postgres source
+                                - generic [ref=f9e1341]: Reverse ETL
+                                - generic "Postgres" [ref=f9e1347]
+                                - generic [ref=f9e1349]: 1 of 1 enabled
+                                - generic [ref=f9e1355]:
+                                    - img "error" [ref=f9e1357]
+                                    - generic [ref=f9e1359]: 1 Failed
+                            - link "Facebook Custom Audience Destination 11.2.25 for Snowflake source Reverse ETL No mappings -" [ref=f9e1360] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-facebook-custom-audiences/sources/snowflake/instances/67ab05c56e2f53797f650f71/mappings
+                                - generic [ref=f9e1363]:
+                                    - text: Facebook Custom Audience Destination 11.2.25
+                                    - generic [ref=f9e1364]: for Snowflake source
+                                - generic [ref=f9e1365]: Reverse ETL
+                                - generic "Snowflake" [ref=f9e1371]
+                                - generic [ref=f9e1373]: No mappings
+                                - generic [ref=f9e1377]: '-'
+                            - link "Facebook Custom Audiences (Actions) (2) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1380] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-facebook-custom-audiences/sources/personas_braze_test_space3/instances/6aa9500afafa7dd5d873443a/delivery-overview
+                                - generic [ref=f9e1383]:
+                                    - text: Facebook Custom Audiences (Actions) (2)
+                                    - generic [ref=f9e1384]: for Braze Test Space 1 space
+                                - generic [ref=f9e1385]: Event streams
+                                - generic "Personas (3)" [ref=f9e1391]
+                                - generic [ref=f9e1393]: Enabled
+                                - generic [ref=f9e1397]: Not applicable
+                            - link "Facebook Offline Conversions for Braze Prod Space space Event streams Disabled Not applicable" [ref=f9e1400] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/facebook-offline-conversions/sources/personas_braze-prod-space/instances/65a8f8b0f64a6daa5fcd9bd1/delivery-overview
+                                - generic [ref=f9e1403]:
+                                    - text: Facebook Offline Conversions
+                                    - generic [ref=f9e1404]: for Braze Prod Space space
+                                - generic [ref=f9e1405]: Event streams
+                                - generic "Personas Braze Prod Space" [ref=f9e1411]
+                                - generic [ref=f9e1413]: Disabled
+                                - generic [ref=f9e1417]: Not applicable
+                            - link "FB 1 for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e1420] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-facebook-conversions-api/sources/http-source-1/instances/6401d04a30440c684c3590f5/delivery-overview
+                                - generic [ref=f9e1423]:
+                                    - text: FB 1
+                                    - generic [ref=f9e1424]: for Http Source 1 source
+                                - generic [ref=f9e1425]: Event streams
+                                - generic "Http Source 1" [ref=f9e1431]
+                                - generic [ref=f9e1433]: Disabled
+                                - generic [ref=f9e1437]: Not applicable
+                            - link "FBCA FIX test (Engage) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1440] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-facebook-custom-audiences/sources/personas_braze_test_space4/instances/6a230cd776f63e644a85ff8e/delivery-overview
+                                - generic [ref=f9e1443]:
+                                    - text: FBCA FIX test (Engage)
+                                    - generic [ref=f9e1444]: for Braze Test Space 1 space
+                                - generic [ref=f9e1445]: Event streams
+                                - generic "Personas (4)" [ref=f9e1451]
+                                - generic [ref=f9e1453]: Enabled
+                                - generic [ref=f9e1457]: Not applicable
+                            - link "FCA1 for Postgres source Reverse ETL No mappings -" [ref=f9e1460] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-facebook-custom-audiences/sources/postgres/instances/69affcf7d80ef6181edf5fc2/mappings
+                                - generic [ref=f9e1463]:
+                                    - text: FCA1
+                                    - generic [ref=f9e1464]: for Postgres source
+                                - generic [ref=f9e1465]: Reverse ETL
+                                - generic "Postgres" [ref=f9e1471]
+                                - generic [ref=f9e1473]: No mappings
+                                - generic [ref=f9e1477]: '-'
+                            - link "FH for Batch Keys Testing source Event streams Disabled Not applicable" [ref=f9e1480] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/amazon-kinesis-firehose/sources/batch_keys_testing/instances/688cccd3db0cfba344058e29/delivery-overview
+                                - generic [ref=f9e1483]:
+                                    - text: FH
+                                    - generic [ref=f9e1484]: for Batch Keys Testing source
+                                - generic [ref=f9e1485]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e1491]
+                                - generic [ref=f9e1493]: Disabled
+                                - generic [ref=f9e1497]: Not applicable
+                            - link "First Party Dv360 for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1500] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-first-party-dv360/sources/personas_braze_test_space4/instances/6aa94eef378897b77e04dd75/delivery-overview
+                                - generic [ref=f9e1503]:
+                                    - text: First Party Dv360
+                                    - generic [ref=f9e1504]: for Braze Test Space 1 space
+                                - generic [ref=f9e1505]: Event streams
+                                - generic "Personas (4)" [ref=f9e1511]
+                                - generic [ref=f9e1513]: Enabled
+                                - generic [ref=f9e1517]: Not applicable
+                            - link "Friendbuy for Javascript source Event streams Disabled Not applicable" [ref=f9e1520] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-friendbuy/sources/javascript/instances/6369258f1931aa0436c11b99/delivery-overview
+                                - generic [ref=f9e1523]:
+                                    - text: Friendbuy
+                                    - generic [ref=f9e1524]: for Javascript source
+                                - generic [ref=f9e1525]: Event streams
+                                - generic "Javascript" [ref=f9e1531]
+                                - generic [ref=f9e1533]: Disabled
+                                - generic [ref=f9e1537]: Not applicable
+                            - link "GA Web 2 for Node Source source Event streams Disabled Not applicable" [ref=f9e1540] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-analytics-4/sources/node_source/instances/63c1209357dbc0adb65c6861/delivery-overview
+                                - generic [ref=f9e1543]:
+                                    - text: GA Web 2
+                                    - generic [ref=f9e1544]: for Node Source source
+                                - generic [ref=f9e1545]: Event streams
+                                - generic "Node Source" [ref=f9e1551]
+                                - generic [ref=f9e1553]: Disabled
+                                - generic [ref=f9e1557]: Not applicable
+                            - link "GA1 for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e1560] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-analytics-4/sources/http-source-1/instances/6374b71040ef3ffb11b4711a/delivery-overview
+                                - generic [ref=f9e1563]:
+                                    - text: GA1
+                                    - generic [ref=f9e1564]: for Http Source 1 source
+                                - generic [ref=f9e1565]: Event streams
+                                - generic "Http Source 1" [ref=f9e1571]
+                                - generic [ref=f9e1573]: Disabled
+                                - generic [ref=f9e1577]: Not applicable
+                            - link "GA1 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e1580] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/google-analytics/sources/http_api2/instances/64abe9f04671c9bbb598b52f/delivery-overview
+                                - generic [ref=f9e1583]:
+                                    - text: GA1
+                                    - generic [ref=f9e1584]: for HTTP API2 source
+                                - generic [ref=f9e1585]: Event streams
+                                - generic "HTTP API2" [ref=f9e1591]
+                                - generic [ref=f9e1593]: Enabled
+                                - generic [ref=f9e1597]: Not applicable
+                            - link "GA1WEB for Javascript source Event streams Enabled Not applicable" [ref=f9e1600] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-analytics-4-web/sources/javascript/instances/64be2ac47b722e3c253d45d4/delivery-overview
+                                - generic [ref=f9e1603]:
+                                    - text: GA1WEB
+                                    - generic [ref=f9e1604]: for Javascript source
+                                - generic [ref=f9e1605]: Event streams
+                                - generic "Javascript" [ref=f9e1611]
+                                - generic [ref=f9e1613]: Enabled
+                                - generic [ref=f9e1617]: Not applicable
+                            - link "GA2 for Batch Keys Testing source Event streams Disabled Not applicable" [ref=f9e1620] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-enhanced-conversions/sources/batch_keys_testing/instances/6a74a1e490081050e67df7b7/delivery-overview
+                                - generic [ref=f9e1623]:
+                                    - text: GA2
+                                    - generic [ref=f9e1624]: for Batch Keys Testing source
+                                - generic [ref=f9e1625]: Event streams
+                                - generic "Batch Keys Testing" [ref=f9e1631]
+                                - generic [ref=f9e1633]: Disabled
+                                - generic [ref=f9e1637]: Not applicable
+                            - link "GA4 Mobile Stream for Node Source source Event streams Enabled Not applicable" [ref=f9e1640] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-analytics-4/sources/node_source/instances/63c0ed141d14e2744cf8f736/delivery-overview
+                                - generic [ref=f9e1643]:
+                                    - text: GA4 Mobile Stream
+                                    - generic [ref=f9e1644]: for Node Source source
+                                - generic [ref=f9e1645]: Event streams
+                                - generic "Node Source" [ref=f9e1651]
+                                - generic [ref=f9e1653]: Enabled
+                                - generic [ref=f9e1657]: Not applicable
+                            - link "GA4 Web Stream for Node Source source Event streams Enabled Not applicable" [ref=f9e1660] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-analytics-4/sources/node_source/instances/63bfc84e11f718a8bf05ed3d/delivery-overview
+                                - generic [ref=f9e1663]:
+                                    - text: GA4 Web Stream
+                                    - generic [ref=f9e1664]: for Node Source source
+                                - generic [ref=f9e1665]: Event streams
+                                - generic "Node Source" [ref=f9e1671]
+                                - generic [ref=f9e1673]: Enabled
+                                - generic [ref=f9e1677]: Not applicable
+                            - link "GAds1 for Postgres source Reverse ETL 1 of 1 enabled error 1 Failed" [ref=f9e1680] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-google-enhanced-conversions/sources/postgres/instances/69e632aa46d67b3fd139c836/mappings
+                                - generic [ref=f9e1683]:
+                                    - text: GAds1
+                                    - generic [ref=f9e1684]: for Postgres source
+                                - generic [ref=f9e1685]: Reverse ETL
+                                - generic "Postgres" [ref=f9e1691]
+                                - generic [ref=f9e1693]: 1 of 1 enabled
+                                - generic [ref=f9e1699]:
+                                    - img "error" [ref=f9e1701]
+                                    - generic [ref=f9e1703]: 1 Failed
+                            - link "GAU1 for Node Source source Event streams Enabled Not applicable" [ref=f9e1704] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/google-analytics/sources/node_source/instances/66bb8858b799b32496693578/delivery-overview
+                                - generic [ref=f9e1707]:
+                                    - text: GAU1
+                                    - generic [ref=f9e1708]: for Node Source source
+                                - generic [ref=f9e1709]: Event streams
+                                - generic "Node Source" [ref=f9e1715]
+                                - generic [ref=f9e1717]: Enabled
+                                - generic [ref=f9e1721]: Not applicable
+                            - link "GAU1 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e1724] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/google-analytics/sources/http_api2/instances/65ca55746cfc9b972009249f/delivery-overview
+                                - generic [ref=f9e1727]:
+                                    - text: GAU1
+                                    - generic [ref=f9e1728]: for HTTP API2 source
+                                - generic [ref=f9e1729]: Event streams
+                                - generic "HTTP API2" [ref=f9e1735]
+                                - generic [ref=f9e1737]: Disabled
+                                - generic [ref=f9e1741]: Not applicable
+                            - link "GCM 360 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e1744] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-campaign-manager-360/sources/http_api2/instances/6788a63bd037d69141943f9e/delivery-overview
+                                - generic [ref=f9e1747]:
+                                    - text: GCM 360
+                                    - generic [ref=f9e1748]: for HTTP API2 source
+                                - generic [ref=f9e1749]: Event streams
+                                - generic "HTTP API2" [ref=f9e1755]
+                                - generic [ref=f9e1757]: Disabled
+                                - generic [ref=f9e1761]: Not applicable
+                            - link "GEC1 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e1764] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-enhanced-conversions/sources/http_api2/instances/64199bc25cb0eba3b07db443/delivery-overview
+                                - generic [ref=f9e1767]:
+                                    - text: GEC1
+                                    - generic [ref=f9e1768]: for HTTP API2 source
+                                - generic [ref=f9e1769]: Event streams
+                                - generic "HTTP API2" [ref=f9e1775]
+                                - generic [ref=f9e1777]: Enabled
+                                - generic [ref=f9e1781]: Not applicable
+                            - link "Good Ads 2 for Http Source 1 source Event streams Enabled Not applicable" [ref=f9e1784] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-enhanced-conversions/sources/http-source-1/instances/6aa3b316bc9c9d4106f2303f/delivery-overview
+                                - generic [ref=f9e1787]:
+                                    - text: Good Ads 2
+                                    - generic [ref=f9e1788]: for Http Source 1 source
+                                - generic [ref=f9e1789]: Event streams
+                                - generic "Http Source 1" [ref=f9e1795]
+                                - generic [ref=f9e1797]: Enabled
+                                - generic [ref=f9e1801]: Not applicable
+                            - link "Google Ads for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1804] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-enhanced-conversions/sources/personas_braze_test_space4/instances/6793944112e29f0e97dab423/delivery-overview
+                                - generic [ref=f9e1807]:
+                                    - text: Google Ads
+                                    - generic [ref=f9e1808]: for Braze Test Space 1 space
+                                - generic [ref=f9e1809]: Event streams
+                                - generic "Personas (4)" [ref=f9e1815]
+                                - generic [ref=f9e1817]: Enabled
+                                - generic [ref=f9e1821]: Not applicable
+                            - link "Google Ads (2) for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1824] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-enhanced-conversions/sources/personas_braze_test_space3/instances/6aa94b45855aa0d33297e631/delivery-overview
+                                - generic [ref=f9e1827]:
+                                    - text: Google Ads (2)
+                                    - generic [ref=f9e1828]: for Braze Test Space 1 space
+                                - generic [ref=f9e1829]: Event streams
+                                - generic "Personas (3)" [ref=f9e1835]
+                                - generic [ref=f9e1837]: Enabled
+                                - generic [ref=f9e1841]: Not applicable
+                            - link "Google Data Manager for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e1844] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-data-manager/sources/personas_braze_test_space4/instances/691db4b2d8efa176b1cc88b5/delivery-overview
+                                - generic [ref=f9e1847]:
+                                    - text: Google Data Manager
+                                    - generic [ref=f9e1848]: for Braze Test Space 1 space
+                                - generic [ref=f9e1849]: Event streams
+                                - generic "Personas (4)" [ref=f9e1855]
+                                - generic [ref=f9e1857]: Enabled
+                                - generic [ref=f9e1861]: Not applicable
+                            - link "Google Sheets 1 for HTTP API2 source Event streams Enabled Not applicable" [ref=f9e1864] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-google-sheets/sources/http_api2/instances/66cef385d6c90d4f1a25fd20/delivery-overview
+                                - generic [ref=f9e1867]:
+                                    - text: Google Sheets 1
+                                    - generic [ref=f9e1868]: for HTTP API2 source
+                                - generic [ref=f9e1869]: Event streams
+                                - generic "HTTP API2" [ref=f9e1875]
+                                - generic [ref=f9e1877]: Enabled
+                                - generic [ref=f9e1881]: Not applicable
+                            - link "Google Sheets RETL for Postgres source Reverse ETL 1 of 1 enabled error 1 Failed" [ref=f9e1884] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-google-sheets/sources/postgres/instances/66d996cffea1fec7045cd1a2/mappings
+                                - generic [ref=f9e1887]:
+                                    - text: Google Sheets RETL
+                                    - generic [ref=f9e1888]: for Postgres source
+                                - generic [ref=f9e1889]: Reverse ETL
+                                - generic "Postgres" [ref=f9e1895]
+                                - generic [ref=f9e1897]: 1 of 1 enabled
+                                - generic [ref=f9e1903]:
+                                    - img "error" [ref=f9e1905]
+                                    - generic [ref=f9e1907]: 1 Failed
+                            - link "GTAG 27.2.24.1 for Javascript to GTAG source Event streams Enabled Not applicable" [ref=f9e1908] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/google-adwords-new/sources/javascript_to_gtag/instances/65ddbcdbf459ad76510fb9fe/delivery-overview
+                                - generic [ref=f9e1911]:
+                                    - text: GTAG 27.2.24.1
+                                    - generic [ref=f9e1912]: for Javascript to GTAG source
+                                - generic [ref=f9e1913]: Event streams
+                                - generic "Javascript to GTAG" [ref=f9e1919]
+                                - generic [ref=f9e1921]: Enabled
+                                - generic [ref=f9e1925]: Not applicable
+                            - link "HA(1) for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e1928] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/http_api2/instances/6675862a6c2715a6c4a1a66b/delivery-overview
+                                - generic [ref=f9e1931]:
+                                    - text: HA(1)
+                                    - generic [ref=f9e1932]: for HTTP API2 source
+                                - generic [ref=f9e1933]: Event streams
+                                - generic "HTTP API2" [ref=f9e1939]
+                                - generic [ref=f9e1941]: Disabled
+                                - generic [ref=f9e1945]: Not applicable
+                            - link "HSC1 for Project1 source Event streams Disabled Not applicable" [ref=f9e1948] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/project1/instances/6419bfa0e91024fbaedaf779/delivery-overview
+                                - generic [ref=f9e1951]:
+                                    - text: HSC1
+                                    - generic [ref=f9e1952]: for Project1 source
+                                - generic [ref=f9e1953]: Event streams
+                                - generic "Project1" [ref=f9e1959]
+                                - generic [ref=f9e1961]: Disabled
+                                - generic [ref=f9e1965]: Not applicable
+                            - link "HSWeb for Javascript source Event streams Disabled Not applicable" [ref=f9e1968] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-web/sources/javascript/instances/6391a4e5138b1939eb66f565/delivery-overview
+                                - generic [ref=f9e1971]:
+                                    - text: HSWeb
+                                    - generic [ref=f9e1972]: for Javascript source
+                                - generic [ref=f9e1973]: Event streams
+                                - generic "Javascript" [ref=f9e1979]
+                                - generic [ref=f9e1981]: Disabled
+                                - generic [ref=f9e1985]: Not applicable
+                            - link "hubspot for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e1988] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/http-source-1/instances/6412de91ee405e659441321e/delivery-overview
+                                - generic [ref=f9e1991]:
+                                    - text: hubspot
+                                    - generic [ref=f9e1992]: for Http Source 1 source
+                                - generic [ref=f9e1993]: Event streams
+                                - generic "Http Source 1" [ref=f9e1999]
+                                - generic [ref=f9e2001]: Disabled
+                                - generic [ref=f9e2005]: Not applicable
+                            - link "HubSpot Cloud test for Node Source source Event streams Disabled Not applicable" [ref=f9e2008] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/node_source/instances/649437b54821f044748f088a/delivery-overview
+                                - generic [ref=f9e2011]:
+                                    - text: HubSpot Cloud test
+                                    - generic [ref=f9e2012]: for Node Source source
+                                - generic [ref=f9e2013]: Event streams
+                                - generic "Node Source" [ref=f9e2019]
+                                - generic [ref=f9e2021]: Disabled
+                                - generic [ref=f9e2025]: Not applicable
+                            - link "HubSpot Test for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e2028] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/http-source-1/instances/63776f165fc8492e47cc6379/delivery-overview
+                                - generic [ref=f9e2031]:
+                                    - text: HubSpot Test
+                                    - generic [ref=f9e2032]: for Http Source 1 source
+                                - generic [ref=f9e2033]: Event streams
+                                - generic "Http Source 1" [ref=f9e2039]
+                                - generic [ref=f9e2041]: Disabled
+                                - generic [ref=f9e2045]: Not applicable
+                            - link "HubSpot-Multistatus for Node Source source Event streams Enabled Not applicable" [ref=f9e2048] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-hubspot-cloud/sources/node_source/instances/664ade04341e7ef13fc6a29f/delivery-overview
+                                - generic [ref=f9e2051]:
+                                    - text: HubSpot-Multistatus
+                                    - generic [ref=f9e2052]: for Node Source source
+                                - generic [ref=f9e2053]: Event streams
+                                - generic "Node Source" [ref=f9e2059]
+                                - generic [ref=f9e2061]: Enabled
+                                - generic [ref=f9e2065]: Not applicable
+                            - link "IC1 for HTTP API2 source Event streams Disabled Not applicable" [ref=f9e2068] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/intercom/sources/http_api2/instances/63c93da862cf0da5f10dc0ee/delivery-overview
+                                - generic [ref=f9e2071]:
+                                    - text: IC1
+                                    - generic [ref=f9e2072]: for HTTP API2 source
+                                - generic [ref=f9e2073]: Event streams
+                                - generic "HTTP API2" [ref=f9e2079]
+                                - generic [ref=f9e2081]: Disabled
+                                - generic [ref=f9e2085]: Not applicable
+                            - link "insatnce retl for Snowflake source Reverse ETL 0 of 2 enabled -" [ref=f9e2088] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-webhook/sources/snowflake/instances/65bb66e7ef2f4c41d0533a98/mappings
+                                - generic [ref=f9e2091]:
+                                    - text: insatnce retl
+                                    - generic [ref=f9e2092]: for Snowflake source
+                                - generic [ref=f9e2093]: Reverse ETL
+                                - generic "Snowflake" [ref=f9e2099]
+                                - generic [ref=f9e2101]: 0 of 2 enabled
+                                - generic [ref=f9e2105]: '-'
+                            - link "Intercom for Node Source source Event streams Enabled Not applicable" [ref=f9e2108] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-intercom-cloud/sources/node_source/instances/63f45a6330a9a29f414ad1a2/delivery-overview
+                                - generic [ref=f9e2111]:
+                                    - text: Intercom
+                                    - generic [ref=f9e2112]: for Node Source source
+                                - generic [ref=f9e2113]: Event streams
+                                - generic "Node Source" [ref=f9e2119]
+                                - generic [ref=f9e2121]: Enabled
+                                - generic [ref=f9e2125]: Not applicable
+                            - link "Intercom Web for JS to Adwords source Event streams Disabled Not applicable" [ref=f9e2128] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-intercom-web/sources/js_to_adwords/instances/6859162b7e0d3c51bd2cf81c/delivery-overview
+                                - generic [ref=f9e2131]:
+                                    - text: Intercom Web
+                                    - generic [ref=f9e2132]: for JS to Adwords source
+                                - generic [ref=f9e2133]: Event streams
+                                - generic "JS to Adwords" [ref=f9e2139]
+                                - generic [ref=f9e2141]: Disabled
+                                - generic [ref=f9e2145]: Not applicable
+                            - link "intercom2 for Http Source 1 source Event streams Disabled Not applicable" [ref=f9e2148] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-intercom-cloud/sources/http-source-1/instances/6400c7215157e24045b3c4df/delivery-overview
+                                - generic [ref=f9e2151]:
+                                    - text: intercom2
+                                    - generic [ref=f9e2152]: for Http Source 1 source
+                                - generic [ref=f9e2153]: Event streams
+                                - generic "Http Source 1" [ref=f9e2159]
+                                - generic [ref=f9e2161]: Disabled
+                                - generic [ref=f9e2165]: Not applicable
+                            - link "Iterable Lists for Braze Test Space 1 space Event streams Enabled Not applicable" [ref=f9e2168] [cursor=pointer]:
+                                - /url: /varadarajan-testing/destinations/actions-iterable-lists/sources/personas_braze_test_space4/instances/689df5314841c9215436b118/delivery-overview
+                                - generic [ref=f9e2171]:
+                                    - text: Iterable Lists
+                                    - generic [ref=f9e2172]: for Braze Test Space 1 space
+                                - generic [ref=f9e2173]: Event streams
+                                - generic "Personas (4)" [ref=f9e2179]
+                                - generic [ref=f9e2181]: Enabled
+                                - generic [ref=f9e2185]: Not applicable
+                            - link "KA1 for Snowflake source Reverse ETL 0 of 1 enabled -" [ref=f9e2188] [cursor=pointer]:
+                                - /url: /varadarajan-testing/reverse-etl/destinations/actions-klaviyo/sources/snowflake/instances/6660831625c2367524a55c2d/mappings
+                                - generic [ref=f9e2191]:
+                                    - text: KA1
+                                    - generic [ref=f9e2192]: for Snowflake source
+                                - generic [ref=f9e2193]: Reverse ETL
+                                - generic "Snowflake" [ref=f9e2199]
+                                - generic [ref=f9e2201]: 0 of 1 enabled
+                                - generic [ref=f9e2205]: '-'
+                    - button "Next Page" [ref=f9e2211] [cursor=pointer]
+    - generic [ref=f9e2217]:
+        - generic [ref=f9e2218]:
+            - strong [ref=f9e2219]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f9e2220] [cursor=pointer]

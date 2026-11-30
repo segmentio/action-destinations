@@ -1,0 +1,88 @@
+- generic [ref=f21e3]:
+    - generic [ref=f21e4]:
+        - generic [ref=f21e6]:
+            - button "Workspace Varadarajan Testing expand" [ref=f21e7] [cursor=pointer]:
+                - generic [ref=f21e11]:
+                    - generic [ref=f21e12]: Workspace
+                    - strong [ref=f21e13]: Varadarajan Testing
+                - img "expand" [ref=f21e15]
+            - generic [ref=f21e18]:
+                - link "Guided Setup" [ref=f21e20] [cursor=pointer]:
+                    - /url: /varadarajan-testing/guided-setup
+                - separator [ref=f21e25]
+                - link "Home" [ref=f21e27] [cursor=pointer]:
+                    - /url: /varadarajan-testing/home
+                - link "Connections" [ref=f21e32] [cursor=pointer]:
+                    - /url: /varadarajan-testing/overview
+                - link "Sources" [ref=f21e45] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources
+                - link "Destinations" [ref=f21e48] [cursor=pointer]:
+                    - /url: /varadarajan-testing/destinations
+                - link "Health" [ref=f21e51] [cursor=pointer]:
+                    - /url: /varadarajan-testing/integration-health
+                - link "Catalog" [ref=f21e54] [cursor=pointer]:
+                    - /url: /varadarajan-testing/sources/catalog
+                - link "Privacy" [ref=f21e57] [cursor=pointer]:
+                    - /url: /varadarajan-testing/privacy/welcome
+                - link "Monitor" [ref=f21e62] [cursor=pointer]:
+                    - /url: /varadarajan-testing/monitor/alerts-and-notifications
+                - link "Protocols" [ref=f21e67] [cursor=pointer]:
+                    - /url: /varadarajan-testing/protocols
+                - link "Unify" [ref=f21e72] [cursor=pointer]:
+                    - /url: /varadarajan-testing/unify
+                - link "Engage" [ref=f21e77] [cursor=pointer]:
+                    - /url: /varadarajan-testing/engage
+                - link "Settings" [ref=f21e86] [cursor=pointer]:
+                    - /url: /varadarajan-testing/settings/basic
+        - generic [ref=f21e91]:
+            - status [ref=f21e92]:
+                - generic [ref=f21e93]:
+                    - img "(information)" [ref=f21e96]
+                    - generic [ref=f21e98]: 'Action Required: Snowflake Password Authentication Deprecation. Snowflake will block password-only authentication between August 1, 2026, and October 31, 2026, on a staggered enforcement schedule (meaning your organization’s specific deadline may vary). Please check your email communications from Snowflake to find your exact deadline. To prevent sync disruptions, update your warehouse connection settings to key-pair authentication now. If you have any questions, please contact Customer Support. Please ignore this message, if you have already done it.'
+                    - button "Dismiss alert" [ref=f21e101] [cursor=pointer]
+            - generic [ref=f21e107]:
+                - generic [ref=f21e108]:
+                    - link "destinations" [ref=f21e109] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations
+                    - generic [ref=f21e110]: /
+                    - link "Extensible Webhooks" [ref=f21e111] [cursor=pointer]:
+                        - /url: /varadarajan-testing/destinations/actions-webhook-extensible/overview
+                    - generic [ref=f21e112]: /
+                    - link "Receiving From HTTP API8" [ref=f21e113] [cursor=pointer]:
+                        - /url: /varadarajan-testing/sources/http_api8/overview
+                    - button [ref=f21e116] [cursor=pointer]
+                - generic [ref=f21e120]:
+                    - button [ref=f21e122] [cursor=pointer]:
+                        - img "search" [ref=f21e125]
+                    - button [ref=f21e129] [cursor=pointer]:
+                        - img "support" [ref=f21e132]
+                    - button "S" [ref=f21e134] [cursor=pointer]:
+                        - generic "Sloth" [ref=f21e136]: S
+            - generic [ref=f21e142]:
+                - generic [ref=f21e145]:
+                    - img "destinationLogo" [ref=f21e147]
+                    - generic [ref=f21e148]:
+                        - heading "OAuth refresh hardening test" [level=1] [ref=f21e149]
+                        - generic [ref=f21e152]:
+                            - paragraph [ref=f21e153]: receiving from
+                            - paragraph [ref=f21e154]: HTTP API8
+                            - img "disabled" [ref=f21e157]
+                            - paragraph [ref=f21e159]: Disabled
+                            - generic [ref=f21e161]:
+                                - img "new destination" [ref=f21e163]
+                                - text: No recent data
+                - tablist [ref=f21e167]:
+                    - tab "Delivery Overview" [ref=f21e168] [cursor=pointer]
+                    - tab "Filters" [ref=f21e169] [cursor=pointer]
+                    - tab "Mappings" [ref=f21e170] [cursor=pointer]
+                    - tab "Event Tester" [ref=f21e171] [cursor=pointer]
+                    - tab "Alerts" [ref=f21e172] [cursor=pointer]
+                    - tab "Event Delivery" [ref=f21e173] [cursor=pointer]
+                    - tab "Functions" [ref=f21e174] [cursor=pointer]
+                    - tab "Settings" [selected] [ref=f21e175] [cursor=pointer]
+                - img "Loading" [ref=f21e178]
+    - generic [ref=f21e183]:
+        - generic [ref=f21e184]:
+            - strong [ref=f21e185]: 'Environment:'
+            - text: stage
+        - button "Expand admin bar" [ref=f21e186] [cursor=pointer]
