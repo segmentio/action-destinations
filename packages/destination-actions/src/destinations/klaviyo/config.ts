@@ -5,6 +5,8 @@ export const REVISION_DATE = KLAVIYO_REVISION_DATE
 export const CANARY_REVISION_DATE = KLAVIYO_CANARY_REVISION_DATE
 // Feature flag gating the Klaviyo API revision upgrade (STRATCONN-7496). On: CANARY_REVISION_DATE, off: REVISION_DATE
 export const KLAVIYO_CANARY_API_VERSION_FLAG = 'klaviyo-canary-api-version'
+// Counter emitted once per request client, tagged with version:<revision>, to track the revision rollout
+export const KLAVIYO_API_REVISION_METRIC = 'actions-klaviyo.api_revision'
 export const MAX_EXTERNAL_ID_LENGTH = 255
 // Feature flag gating paginated/chunked getProfiles and chunked list removal (STRATCONN-7111)
 export const KLAVIYO_PAGINATE_GET_PROFILES_FLAG = 'klaviyo-paginate-get-profiles'

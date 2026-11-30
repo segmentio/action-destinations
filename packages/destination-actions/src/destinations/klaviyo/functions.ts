@@ -17,6 +17,7 @@ import {
   REVISION_DATE,
   CANARY_REVISION_DATE,
   KLAVIYO_CANARY_API_VERSION_FLAG,
+  KLAVIYO_API_REVISION_METRIC,
   MAX_EXTERNAL_ID_LENGTH,
   GET_PROFILES_MAX_FILTER_VALUES,
   GET_PROFILES_PAGE_SIZE,
@@ -169,6 +170,10 @@ export async function createProfile(
 
 export function getRevisionDate(features?: Features): string {
   return features?.[KLAVIYO_CANARY_API_VERSION_FLAG] ? CANARY_REVISION_DATE : REVISION_DATE
+}
+
+export function trackRevisionUsage(revision: string, statsContext?: StatsContext): void {
+  statsContext?.statsClient?.incr(KLAVIYO_API_REVISION_METRIC, 1, [...(statsContext.tags ?? []), `version:${revision}`])
 }
 
 export function buildHeaders(authKey: string, features?: Features) {

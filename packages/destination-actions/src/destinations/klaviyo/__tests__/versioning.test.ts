@@ -1,9 +1,15 @@
 import nock from 'nock'
 import { createRequestClient, createTestEvent, createTestIntegration, Features } from '@segment/actions-core'
 import Definition from '../index'
-import { API_URL, REVISION_DATE, CANARY_REVISION_DATE, KLAVIYO_CANARY_API_VERSION_FLAG } from '../config'
+import {
+  API_URL,
+  REVISION_DATE,
+  CANARY_REVISION_DATE,
+  KLAVIYO_CANARY_API_VERSION_FLAG,
+  KLAVIYO_API_REVISION_METRIC
+} from '../config'
 import { KLAVIYO_REVISION_DATE, KLAVIYO_CANARY_REVISION_DATE } from '../versioning-info'
-import { buildHeaders, createList, getList, getRevisionDate } from '../functions'
+import { buildHeaders, createList, getList, getRevisionDate, trackRevisionUsage } from '../functions'
 
 const testDestination = createTestIntegration(Definition)
 
@@ -155,6 +161,95 @@ describe('Klaviyo API revision', () => {
 
         const result = await createList(request, settings, 'New List', features)
         expect(result).toMatchObject({ savedData: { id: 'LIST2' } })
+      }
+    )
+  })
+
+  describe('revision stats', () => {
+    const makeStatsContext = (tags: string[] = ['destination:klaviyo']) => {
+      const statsClient = { incr: jest.fn(), histogram: jest.fn(), observe: jest.fn(), set: jest.fn() }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return { statsClient, tags, statsContext: { statsClient, tags } as any }
+    }
+
+    it('uses the actions-klaviyo.api_revision metric name', () => {
+      expect(KLAVIYO_API_REVISION_METRIC).toBe('actions-klaviyo.api_revision')
+    })
+
+    it('trackRevisionUsage increments the metric with a version tag', () => {
+      const { statsClient, statsContext } = makeStatsContext()
+      trackRevisionUsage(CANARY_REVISION, statsContext)
+      expect(statsClient.incr).toHaveBeenCalledWith(KLAVIYO_API_REVISION_METRIC, 1, [
+        'destination:klaviyo',
+        `version:${CANARY_REVISION}`
+      ])
+    })
+
+    it('trackRevisionUsage does not mutate the shared tags array', () => {
+      const { tags, statsContext } = makeStatsContext()
+      trackRevisionUsage(STABLE_REVISION, statsContext)
+      expect(tags).toEqual(['destination:klaviyo'])
+    })
+
+    it('trackRevisionUsage is a no-op without a stats context', () => {
+      expect(() => trackRevisionUsage(STABLE_REVISION, undefined)).not.toThrow()
+      expect(() => trackRevisionUsage(STABLE_REVISION, {} as never)).not.toThrow()
+    })
+
+    it.each(flagStates)(
+      'trackEvent with %s emits version:%s once',
+      async (_name: string, expected: string, features?: Features) => {
+        nock(API_URL).post('/events/').reply(202, {})
+        const { statsClient, statsContext } = makeStatsContext()
+
+        const event = createTestEvent({ type: 'track', timestamp: '2022-01-01T00:00:00.000Z' })
+        const mapping = { profile: { email: 'test@example.com' }, metric_name: 'Test Event', properties: {} }
+        await testDestination.testAction('trackEvent', { event, mapping, settings, features, statsContext })
+
+        const revisionCalls = statsClient.incr.mock.calls.filter(([metric]) => metric === KLAVIYO_API_REVISION_METRIC)
+        expect(revisionCalls).toEqual([
+          [KLAVIYO_API_REVISION_METRIC, 1, ['destination:klaviyo', `version:${expected}`]]
+        ])
+      }
+    )
+
+    it.each(flagStates)(
+      'createAudience with %s emits version:%s once',
+      async (_name: string, expected: string, features?: Features) => {
+        nock(API_URL)
+          .post('/lists')
+          .reply(200, { data: { id: 'XYZABC' } })
+        const { statsClient, statsContext } = makeStatsContext()
+
+        await testDestination.createAudience({
+          settings,
+          audienceName: 'Revision Test',
+          audienceSettings: { listId: '' },
+          features,
+          statsContext
+        })
+
+        const revisionCalls = statsClient.incr.mock.calls.filter(([metric]) => metric === KLAVIYO_API_REVISION_METRIC)
+        expect(revisionCalls).toEqual([
+          [KLAVIYO_API_REVISION_METRIC, 1, ['destination:klaviyo', `version:${expected}`]]
+        ])
+      }
+    )
+
+    it.each(flagStates)(
+      'getAudience with %s emits version:%s once',
+      async (_name: string, expected: string, features?: Features) => {
+        nock(API_URL)
+          .get('/lists/XYZABC')
+          .reply(200, { data: { id: 'XYZABC' } })
+        const { statsClient, statsContext } = makeStatsContext()
+
+        await testDestination.getAudience({ settings, externalId: 'XYZABC', features, statsContext })
+
+        const revisionCalls = statsClient.incr.mock.calls.filter(([metric]) => metric === KLAVIYO_API_REVISION_METRIC)
+        expect(revisionCalls).toEqual([
+          [KLAVIYO_API_REVISION_METRIC, 1, ['destination:klaviyo', `version:${expected}`]]
+        ])
       }
     )
   })
