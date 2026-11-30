@@ -62,38 +62,6 @@ export function throwDataManagerError(err: unknown): never {
   throw new IntegrationError(message, status || 'INTEGRATION_ERROR', httpStatus)
 }
 
-// Mirrors GEC's createDataManagerPartnerLink: links the advertiser/partner (owning account) to Segment's data partner
-// account. A 409 means the link already exists, which is treated as success.
-export async function createDataManagerPartnerLink(
-  request: RequestClient,
-  audienceSettings: AudienceSettings,
-  accessToken: string
-): Promise<void> {
-  const advertiserId = audienceSettings.advertiserId.trim()
-  try {
-    await request(
-      `${DATA_MANAGER_BASE_URL}/accountTypes/${audienceSettings.accountType}/accounts/${advertiserId}/partnerLinks`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-          'login-account': `accountTypes/DATA_PARTNER/accounts/${SEGMENT_DMP_ID}`
-        },
-        json: {
-          owningAccount: { accountId: advertiserId, accountType: audienceSettings.accountType },
-          partnerAccount: { accountId: SEGMENT_DMP_ID, accountType: 'DATA_PARTNER' }
-        }
-      }
-    )
-  } catch (err) {
-    if ((err as { response?: { status?: number } })?.response?.status === 409) {
-      return
-    }
-    throwDataManagerError(err)
-  }
-}
-
 export async function createDataManagerUserList(
   request: RequestClient,
   audienceName: string,

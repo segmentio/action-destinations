@@ -9,7 +9,7 @@ import syncAudience from './syncAudience'
 import { CREATE_AUDIENCE_URL, GET_AUDIENCE_URL, FLAGON_NAME_DATA_MANAGER } from './constants'
 import { buildHeaders, getAuthToken, getAuthSettings } from './shared'
 import { handleRequestError } from './errors'
-import { createDataManagerPartnerLink, createDataManagerUserList, getDataManagerUserList } from './dataManager'
+import { createDataManagerUserList, getDataManagerUserList } from './dataManager'
 
 const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
   name: 'Display and Video 360 (Actions)',
@@ -78,13 +78,6 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
           throw handleRequestError(error, dmStatsName, statsContext)
         }
         const dmAudienceSettings = { ...audienceSettings, advertiserId, accountType }
-
-        // Best-effort partner link creation, errors must not block audience creation.
-        try {
-          await createDataManagerPartnerLink(request, dmAudienceSettings, authToken)
-        } catch (_) {
-          // intentionally swallowed
-        }
 
         // Data Manager errors are already mapped to the repo's error classes here
         const externalId = await createDataManagerUserList(

@@ -19,9 +19,6 @@ describe('Display Video 360 Data Manager API', () => {
     process.env.ACTIONS_DISPLAY_VIDEO_360_CLIENT_SECRET = 'Scretz'
     process.env.ACTIONS_DISPLAY_VIDEO_360_REFRESH_TOKEN = 'Freshy'
     nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-    nock(DATA_MANAGER_BASE_URL)
-      .post(`${listsPath.replace('/userLists', '')}/partnerLinks`)
-      .reply(200, {})
   })
 
   describe('createAudience', () => {
@@ -69,9 +66,6 @@ describe('Display Video 360 Data Manager API', () => {
     it('sends the DV360 partner as linked-account for partner-level audiences', async () => {
       const partnerId = '777'
       const partnerSettings = { advertiserId: ` ${partnerId} `, accountType: 'DISPLAY_VIDEO_PARTNER' }
-      nock(DATA_MANAGER_BASE_URL)
-        .post(`/accountTypes/DISPLAY_VIDEO_PARTNER/accounts/${partnerId}/partnerLinks`)
-        .reply(200, {})
       const create = nock(DATA_MANAGER_BASE_URL)
         .post(`/accountTypes/DISPLAY_VIDEO_PARTNER/accounts/${partnerId}/userLists`)
         .matchHeader('login-account', 'accountTypes/DATA_PARTNER/accounts/1663649500')
@@ -87,51 +81,17 @@ describe('Display Video 360 Data Manager API', () => {
       expect(create.isDone()).toBe(true)
     })
 
-    it('creates the partner link before the user list', async () => {
-      nock.cleanAll()
-      nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      let linkBody: any
+    it('does not call the partnerLinks endpoint (links are managed in the DV360 UI)', async () => {
       const link = nock(DATA_MANAGER_BASE_URL)
-        .post(`/accountTypes/${accountType}/accounts/${advertiserId}/partnerLinks`, (b) => {
-          linkBody = b
-          return true
-        })
+        .post(/partnerLinks/)
         .reply(200, {})
-      nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
-
-      await testDestination.createAudience({ settings: {}, audienceName: 'x', audienceSettings, features })
-
-      expect(link.isDone()).toBe(true)
-      expect(linkBody).toEqual({
-        owningAccount: { accountId: advertiserId, accountType },
-        partnerAccount: { accountId: '1663649500', accountType: 'DATA_PARTNER' }
-      })
-    })
-
-    it('still creates the audience when the partner link fails', async () => {
-      nock.cleanAll()
-      nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      nock(DATA_MANAGER_BASE_URL)
-        .post(`/accountTypes/${accountType}/accounts/${advertiserId}/partnerLinks`)
-        .reply(403, { error: { code: 403, status: 'PERMISSION_DENIED', message: 'no access' } })
-      nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
+      const create = nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
 
       await expect(
         testDestination.createAudience({ settings: {}, audienceName: 'x', audienceSettings, features })
       ).resolves.toEqual({ externalId: listName })
-    })
-
-    it('treats an existing partner link (409) as success', async () => {
-      nock.cleanAll()
-      nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      nock(DATA_MANAGER_BASE_URL)
-        .post(`/accountTypes/${accountType}/accounts/${advertiserId}/partnerLinks`)
-        .reply(409, { error: { code: 409, status: 'ALREADY_EXISTS', message: 'exists' } })
-      nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
-
-      await expect(
-        testDestination.createAudience({ settings: {}, audienceName: 'x', audienceSettings, features })
-      ).resolves.toEqual({ externalId: listName })
+      expect(create.isDone()).toBe(true)
+      expect(link.isDone()).toBe(false)
     })
 
     it('trims the advertiser ID', async () => {

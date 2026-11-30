@@ -13,7 +13,6 @@ const listId = '8457147615'
 const expectedExternalID = `products/DISPLAY_VIDEO_ADVERTISER/customers/${advertiserId}/userLists/${listId}`
 // createAudience and getAudience always use the Data Manager API (FLAGON_NAME_DATA_MANAGER is on)
 const userListsPath = `/accountTypes/${accountType}/accounts/${advertiserId}/userLists`
-const partnerLinksPath = `/accountTypes/${accountType}/accounts/${advertiserId}/partnerLinks`
 const createdListName = `accountTypes/${accountType}/accounts/${advertiserId}/userLists/8460733279`
 
 const createAudienceInput = {
@@ -66,7 +65,6 @@ describe('Display Video 360', () => {
 
     it('creates an audience', async () => {
       nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      nock(DATA_MANAGER_BASE_URL).post(partnerLinksPath).reply(200, {})
       nock(DATA_MANAGER_BASE_URL).post(userListsPath).reply(200, { name: createdListName, id: '8460733279' })
 
       createAudienceInput.audienceName = audienceName
@@ -81,7 +79,6 @@ describe('Display Video 360', () => {
       createAudienceInput.audienceSettings.advertiserId = '                424242'
 
       nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      nock(DATA_MANAGER_BASE_URL).post(partnerLinksPath).reply(200, {})
       nock(DATA_MANAGER_BASE_URL).post(userListsPath).reply(200, { name: createdListName, id: '8460733279' })
       const r = await testDestination.createAudience(createAudienceInput)
       expect(r).toEqual({ externalId: createdListName })
@@ -89,7 +86,6 @@ describe('Display Video 360', () => {
 
     it('errors out when audience with same name already exists', async () => {
       nock(OAUTH_URL).post(/.*/).reply(200, { access_token: 'tok3n' })
-      nock(DATA_MANAGER_BASE_URL).post(partnerLinksPath).reply(200, {})
       nock(DATA_MANAGER_BASE_URL)
         .post(userListsPath)
         .reply(400, {
