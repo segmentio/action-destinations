@@ -2,6 +2,7 @@ import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
 
 import upsertProfile from './upsertProfile'
+import trackEvent from './trackEvent'
 import { API_VERSION } from './versioning-info'
 import { BASE_URL } from './constants'
 
@@ -33,6 +34,20 @@ const destination: DestinationDefinition<Settings> = {
           'Your Twilio Account ID. This can be found at the top of your [Twilio Console Dashboard](https://console.twilio.com/).',
         type: 'string',
         required: true
+      },
+      producerId: {
+        label: 'Event Producer ID',
+        description:
+          'The ID of the Twilio Event Producer that Track Event sends behavioral events to (starts with `events_producer_`). Required only for the Track Event action.',
+        type: 'string',
+        required: false
+      },
+      producerWriteKey: {
+        label: 'Event Producer Write Key',
+        description:
+          'The write key of the Twilio Event Producer (starts with `events_writekey_`). Required only for the Track Event action.',
+        type: 'password',
+        required: false
       }
     },
     testAuthentication: (request, { settings }) => {
@@ -48,7 +63,8 @@ const destination: DestinationDefinition<Settings> = {
   },
 
   actions: {
-    upsertProfile
+    upsertProfile,
+    trackEvent
   }
 }
 

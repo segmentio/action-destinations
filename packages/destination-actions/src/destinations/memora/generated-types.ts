@@ -13,4 +13,12 @@ export interface Settings {
    * Your Twilio Account ID. This can be found at the top of your [Twilio Console Dashboard](https://console.twilio.com/).
    */
   twilioAccount: string
+  /**
+   * The ID of the Twilio Event Producer that Track Event sends behavioral events to (starts with `events_producer_`). Required only for the Track Event action.
+   */
+  producerId?: string
+  /**
+   * The write key of the Twilio Event Producer (starts with `events_writekey_`). Required only for the Track Event action.
+   */
+  producerWriteKey?: string
 }

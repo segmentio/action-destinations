@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Testing snapshot for actions-memora trackEvent: trackEvent action - default mappings 1`] = `
+Object {
+  "events": Array [
+    Object {
+      "anonymousId": "snapshot-anonymous-id",
+      "eventId": "snapshot-message-id",
+      "identifiers": Object {
+        "email": "user@example.com",
+        "userId": "snapshot-user-id",
+      },
+      "index": 0,
+      "occurredAt": "2026-11-25T10:30:00.123Z",
+      "properties": Object {
+        "price": 89.99,
+        "productId": "bed-ortho-lg",
+      },
+      "schemaName": "Product Viewed",
+      "schemaVersion": 1,
+      "sessionId": "snapshot-anonymous-id",
+    },
+  ],
+}
+`;

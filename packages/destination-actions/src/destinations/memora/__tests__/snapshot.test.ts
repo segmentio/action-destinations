@@ -19,6 +19,9 @@ afterAll(() => {
 
 describe(`Testing snapshot for ${destinationSlug} destination:`, () => {
   for (const actionSlug in destination.actions) {
+    // trackEvent needs hook outputs and producer settings; its snapshot is in trackEvent/__tests__.
+    if (actionSlug === 'trackEvent') continue
+
     it(`${actionSlug} action - required fields`, async () => {
       const seedName = `${destinationSlug}#${actionSlug}`
       const action = destination.actions[actionSlug]

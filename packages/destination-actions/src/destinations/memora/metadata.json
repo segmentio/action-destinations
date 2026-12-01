@@ -34,6 +34,26 @@
         "choices": null,
         "default": null,
         "depends_on": null
+      },
+      "producerId": {
+        "label": "Event Producer ID",
+        "description": "The ID of the Twilio Event Producer that Track Event sends behavioral events to (starts with `events_producer_`). Required only for the Track Event action.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
+      },
+      "producerWriteKey": {
+        "label": "Event Producer Write Key",
+        "description": "The write key of the Twilio Event Producer (starts with `events_writekey_`). Required only for the Track Event action.",
+        "type": "password",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
       }
     }
   },
@@ -182,6 +202,852 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": true
+        }
+      }
+    },
+    "trackEvent": {
+      "title": "Track Event",
+      "description": "Send a Segment Track event to Twilio Behavioral Events. Each mapping sends one event type, validated against the event schema connected to the mapping.",
+      "platform": "cloud",
+      "defaultSubscription": "type = \"track\"",
+      "hidden": false,
+      "hasPerformBatch": true,
+      "syncMode": null,
+      "hooks": {
+        "onMappingSave": {
+          "label": "Create, Select or Update Event Schema",
+          "description": "Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping sends one event type, which needs its own schema. Schemas and versions count toward Twilio limits and cannot be deleted.",
+          "inputFields": {
+            "operation": {
+              "label": "Operation",
+              "description": "Create a new schema, select an existing one, or add properties to an existing one (creates a new version, attaches it, then detaches the old version).",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": [
+                {
+                  "label": "Create a new event schema",
+                  "value": "create"
+                },
+                {
+                  "label": "Select an existing event schema",
+                  "value": "select"
+                },
+                {
+                  "label": "Add properties to an existing event schema",
+                  "value": "update"
+                }
+              ],
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "schemaId": {
+              "label": "Event Schema",
+              "description": "The existing event schema to use.",
+              "type": "string",
+              "required": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "select"
+                  },
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "update"
+                  }
+                ]
+              },
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": true,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "select"
+                  },
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "update"
+                  }
+                ]
+              },
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "eventName": {
+              "label": "Event Name",
+              "description": "The schema name. Events are sent with this name, and it must be unique in your Twilio account (case-insensitive). Usually the Segment event name, e.g. \"Product Viewed\".",
+              "type": "string",
+              "required": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  }
+                ]
+              },
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  }
+                ]
+              },
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "description": {
+              "label": "Description",
+              "description": "What this event represents.",
+              "type": "string",
+              "required": false,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  }
+                ]
+              },
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "identifiers": {
+              "label": "Identifiers",
+              "description": "The identifiers events carry (1 to 5), e.g. email, phone or userId. Keys must match the identity resolution settings of the profile stores that subscribe to your producer.",
+              "type": "object",
+              "required": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  }
+                ]
+              },
+              "multiple": true,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": {
+                "key": {
+                  "label": "Key",
+                  "description": "The identifier key.",
+                  "type": "string",
+                  "required": true,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": null,
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                },
+                "dataType": {
+                  "label": "Data Type",
+                  "description": "The identifier value type.",
+                  "type": "string",
+                  "required": true,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": [
+                    {
+                      "label": "STRING",
+                      "value": "STRING"
+                    },
+                    {
+                      "label": "NUMBER",
+                      "value": "NUMBER"
+                    }
+                  ],
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                }
+              },
+              "category": null,
+              "depends_on": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  }
+                ]
+              },
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": "arrayeditor",
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "properties": {
+              "label": "Properties",
+              "description": "The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.",
+              "type": "object",
+              "required": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "update"
+                  }
+                ]
+              },
+              "multiple": true,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": {
+                "key": {
+                  "label": "Key",
+                  "description": "The property key.",
+                  "type": "string",
+                  "required": true,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": null,
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                },
+                "dataType": {
+                  "label": "Data Type",
+                  "description": "The property value type.",
+                  "type": "string",
+                  "required": true,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": [
+                    {
+                      "label": "STRING",
+                      "value": "STRING"
+                    },
+                    {
+                      "label": "NUMBER",
+                      "value": "NUMBER"
+                    },
+                    {
+                      "label": "BOOLEAN",
+                      "value": "BOOLEAN"
+                    },
+                    {
+                      "label": "OBJECT",
+                      "value": "OBJECT"
+                    },
+                    {
+                      "label": "ARRAY",
+                      "value": "ARRAY"
+                    },
+                    {
+                      "label": "DATE",
+                      "value": "DATE"
+                    }
+                  ],
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                },
+                "isRequired": {
+                  "label": "Required",
+                  "description": "Whether every event must carry this property.",
+                  "type": "boolean",
+                  "required": false,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": null,
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                },
+                "description": {
+                  "label": "Description",
+                  "description": "What this property represents.",
+                  "type": "string",
+                  "required": false,
+                  "multiple": false,
+                  "allowNull": false,
+                  "dynamic": false,
+                  "default": null,
+                  "choices": null,
+                  "placeholder": null,
+                  "properties": null,
+                  "category": null,
+                  "depends_on": null,
+                  "readOnly": null,
+                  "hidden": null,
+                  "minimum": null,
+                  "maximum": null,
+                  "defaultObjectUI": null,
+                  "disabledInputMethods": null,
+                  "displayMode": null,
+                  "format": null,
+                  "additionalProperties": false
+                }
+              },
+              "category": null,
+              "depends_on": {
+                "match": "any",
+                "conditions": [
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "create"
+                  },
+                  {
+                    "fieldKey": "operation",
+                    "operator": "is",
+                    "value": "update"
+                  }
+                ]
+              },
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": "arrayeditor",
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            }
+          },
+          "outputFields": {
+            "schemaId": {
+              "label": "Schema ID",
+              "description": "The event schema ID.",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "schemaName": {
+              "label": "Schema Name",
+              "description": "The event schema name.",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "schemaVersion": {
+              "label": "Schema Version",
+              "description": "The schema version attached to the producer.",
+              "type": "number",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "propertyKeys": {
+              "label": "Property Keys",
+              "description": "JSON-encoded list of the schema version property keys.",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "identifierKeys": {
+              "label": "Identifier Keys",
+              "description": "JSON-encoded list of the schema version identifier keys.",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "propertySpecs": {
+              "label": "Property Specs",
+              "description": "JSON-encoded map of the schema version properties to their data type and required flag.",
+              "type": "string",
+              "required": true,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "dynamicFields": {
+        "identifiers": [
+          "__keys__"
+        ],
+        "properties": [
+          "__keys__"
+        ]
+      },
+      "fields": {
+        "eventId": {
+          "label": "Event ID",
+          "description": "A unique ID for the event, stable across retries so Twilio can deduplicate. IDs longer than 50 characters are hashed.",
+          "type": "string",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.messageId"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "occurredAt": {
+          "label": "Occurred At",
+          "description": "When the event happened. Sent as an ISO 8601 UTC timestamp.",
+          "type": "datetime",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.timestamp"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "anonymousId": {
+          "label": "Anonymous ID",
+          "description": "Anonymous identifier for the user or device (1 to 50 characters). Required by Twilio.",
+          "type": "string",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.anonymousId"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "sessionId": {
+          "label": "Session ID",
+          "description": "Identifies the client session the event belongs to (1 to 50 characters). Required by Twilio. Defaults to context.sessionId, or the Anonymous ID when there is none.",
+          "type": "string",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@if": {
+              "exists": {
+                "@path": "$.context.sessionId"
+              },
+              "then": {
+                "@path": "$.context.sessionId"
+              },
+              "else": {
+                "@path": "$.anonymousId"
+              }
+            }
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "identifiers": {
+          "label": "Identifiers",
+          "description": "Identifiers that resolve the event to a Twilio profile. Keys must be identifiers declared by the connected event schema; at least one is required.",
+          "type": "object",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": true,
+          "default": {
+            "userId": {
+              "@path": "$.userId"
+            },
+            "email": {
+              "@if": {
+                "exists": {
+                  "@path": "$.context.traits.email"
+                },
+                "then": {
+                  "@path": "$.context.traits.email"
+                },
+                "else": {
+                  "@path": "$.properties.email"
+                }
+              }
+            },
+            "phone": {
+              "@if": {
+                "exists": {
+                  "@path": "$.context.traits.phone"
+                },
+                "then": {
+                  "@path": "$.context.traits.phone"
+                },
+                "else": {
+                  "@path": "$.properties.phone"
+                }
+              }
+            }
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": "keyvalue",
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": true
+        },
+        "properties": {
+          "label": "Properties",
+          "description": "The event properties to send, renamed to the keys declared by the connected event schema. Keys the schema does not declare are dropped.",
+          "type": "object",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": true,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": "keyvalue:only",
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": true
+        },
+        "enable_batching": {
+          "label": "Enable Batching",
+          "description": "Send events in batches of up to 8.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": true,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "batch_size": {
+          "label": "Batch Size",
+          "description": "Maximum number of events per batch. Twilio accepts at most 8 events per request.",
+          "type": "number",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": 8,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": true,
+          "minimum": 1,
+          "maximum": 8,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     }
