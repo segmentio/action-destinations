@@ -1,6 +1,6 @@
 {
   "name": "@segment/warehouse-destinations",
-  "version": "1.34.1-staging-cce5757b3.0",
+  "version": "1.34.1-staging-cbd205eca.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/segmentio/action-destinations",
