@@ -1,4 +1,4 @@
-import { ActionDefinition, IntegrationError, JSONLikeObject, MultiStatusResponse } from '@segment/actions-core'
+import { ActionDefinition, IntegrationError } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 
@@ -11,7 +11,7 @@ import {
 } from '../shared-properties'
 import { getUserDataFieldNames, validateListMemberPayload } from '../utils'
 import { Data } from '../types'
-import { hasUnsafeFolderOrPetName, sendToPet, UNSAFE_NAME_ERROR_MESSAGE } from './functions'
+import { hasUnsafeFolderOrPetName, sendToPet } from './functions'
 import { AuthTokens } from '@segment/actions-core/destination-kit/parse-settings'
 
 const action: ActionDefinition<Settings, Payload> = {
@@ -79,44 +79,24 @@ const action: ActionDefinition<Settings, Payload> = {
 
     const userDataFieldNames = getUserDataFieldNames(data as unknown as Data)
 
-    const multiStatusResponse = new MultiStatusResponse()
     const validatedPayloads: Payload[] = []
-    const validatedIndices: number[] = []
-    payload.forEach((item, index) => {
+    for (const item of payload) {
+      // Items with a reserved folder or PET name are dropped, like items without a PET name or identifier.
       if (hasUnsafeFolderOrPetName(item, settings)) {
-        multiStatusResponse.setErrorResponseAtIndex(index, {
-          status: 400,
-          errortype: 'PAYLOAD_VALIDATION_FAILED',
-          errormessage: UNSAFE_NAME_ERROR_MESSAGE
-        })
-        return
+        continue
       }
 
       const profileExtensionTable = String(item.pet_name || settings.profileExtensionTable)
-      if (profileExtensionTable && profileExtensionTable.trim().length > 0) {
-        if (item.userData.EMAIL_ADDRESS_ || item.userData.RIID_ || item.userData.CUSTOMER_ID_) {
-          validatedPayloads.push(item)
-          validatedIndices.push(index)
-          return
-        }
+      if (!profileExtensionTable || profileExtensionTable.trim().length === 0) {
+        continue
       }
 
-      // Items without a PET name or identifier are skipped, as before, and reported as handled.
-      multiStatusResponse.setSuccessResponseAtIndex(index, { status: 200, sent: {}, body: 'Skipped' })
-    })
-
-    if (validatedPayloads.length > 0) {
-      await sendToPet(request, auth as AuthTokens, validatedPayloads, settings, userDataFieldNames)
-      for (const index of validatedIndices) {
-        multiStatusResponse.setSuccessResponseAtIndex(index, {
-          status: 200,
-          sent: payload[index] as unknown as JSONLikeObject,
-          body: 'Success'
-        })
+      if (item.userData.EMAIL_ADDRESS_ || item.userData.RIID_ || item.userData.CUSTOMER_ID_) {
+        validatedPayloads.push(item)
       }
     }
 
-    return multiStatusResponse
+    return sendToPet(request, auth as AuthTokens, validatedPayloads, settings, userDataFieldNames)
   }
 }
 
