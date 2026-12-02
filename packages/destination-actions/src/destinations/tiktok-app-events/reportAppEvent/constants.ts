@@ -7,7 +7,13 @@ export const APP_STATUS = {
     RESTRICTED: 'RESTRICTED',
     NOT_APPLICABLE: 'NOT_APPLICABLE',
     AUTO: 'AUTO'
-} as const 
+} as const
+
+export const TT_AUTH_ERROR_CODES = [40102, 40104, 40105, 40106]
+
+export const TT_RATE_LIMIT_ERROR_CODES = [40016, 40100, 40132, 40133]
+
+export const TT_SERVER_ERROR_CODES = [50000, 50002, 51305]
 
 
 

@@ -70,6 +70,12 @@ interface TTContentItem {
   brand?: string
 }
 
+export interface TTResponse {
+  code?: number
+  message?: string
+  request_id?: string
+}
+
 export type ProductMappingType = typeof PRODUCT_MAPPING_TYPE[keyof typeof PRODUCT_MAPPING_TYPE]
 
 export interface StandardEventItem {

@@ -1,12 +1,18 @@
-import { RequestClient, PayloadValidationError } from '@segment/actions-core'
+import {
+  RequestClient,
+  PayloadValidationError,
+  IntegrationError,
+  InvalidAuthenticationError,
+  RetryableError
+} from '@segment/actions-core'
 import { Payload } from './generated-types'
 import { Settings } from '../generated-types'
 import { formatEmails, formatPhones, formatUserIds, formatAdvertisingId } from './formatter'
-import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus } from './types'
-import { APP_STATUS } from './constants'
+import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus, TTResponse } from './types'
+import { APP_STATUS, TT_AUTH_ERROR_CODES, TT_RATE_LIMIT_ERROR_CODES, TT_SERVER_ERROR_CODES } from './constants'
 import { STANDARD_EVENTS, PRODUCT_MAPPING_TYPE } from '../reportAppEvent/fields/common_fields'
 
-export function send(request: RequestClient, payload: Payload, settings: Settings): Promise<unknown> {  
+export async function send(request: RequestClient, payload: Payload, settings: Settings) {
   const {
     event_source,
     event,
@@ -44,10 +50,31 @@ export function send(request: RequestClient, payload: Payload, settings: Setting
     ]
   }
 
-  return request('https://business-api.tiktok.com/open_api/v1.3/event/track/', {
+  const response = await request<TTResponse>('https://business-api.tiktok.com/open_api/v1.3/event/track/', {
     method: 'post',
     json: requestJson
   })
+
+  const { code, message } = response.data ?? {}
+  if (typeof code === 'number' && code !== 0) {
+    throw getTikTokError(code, message)
+  }
+
+  return response
+}
+
+function getTikTokError(code: number, message = 'Unknown error'): Error {
+  const errorMessage = `TikTok error ${code}: ${message}`
+  if (TT_AUTH_ERROR_CODES.includes(code)) {
+    return new InvalidAuthenticationError(errorMessage)
+  }
+  if (TT_RATE_LIMIT_ERROR_CODES.includes(code)) {
+    return new RetryableError(errorMessage, 429)
+  }
+  if (TT_SERVER_ERROR_CODES.includes(code)) {
+    return new RetryableError(errorMessage, 500)
+  }
+  return new IntegrationError(errorMessage, `TIKTOK_${code}`, 400)
 }
 
 function getUser(payload: Payload): TTUser {

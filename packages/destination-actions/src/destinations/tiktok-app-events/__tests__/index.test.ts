@@ -441,4 +441,63 @@ describe('Tiktok App Events', () => {
     })
 
   })
+
+  describe('TikTok response code handling', () => {
+    const event = createTestEvent({
+      timestamp: timestamp,
+      event: 'Application Opened',
+      messageId: 'corey123',
+      type: 'track',
+      context: {
+        device: { type: 'android' },
+        app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+      },
+      userId: 'testId123'
+    })
+
+    const mapping = { event: 'LaunchAPP' }
+
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    it('should succeed when TikTok returns code 0', async () => {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+        .post('/')
+        .reply(200, { code: 0, message: 'OK', request_id: 'req1', data: {} })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping
+      })
+
+      expect(responses[0].status).toBe(200)
+    })
+
+    it.each([
+      [40002, 'Invalid param', 'IntegrationError', 400],
+      [40118, 'Not on the allowlist', 'IntegrationError', 400],
+      [40105, 'Invalid access token', 'InvalidAuthenticationError', 401],
+      [40100, 'Requests made too frequently', 'RetryableError', 429],
+      [50002, 'Error processing request', 'RetryableError', 500]
+    ])(
+      'should throw when TikTok returns HTTP 200 with code %i',
+      async (code, message, errorName, status) => {
+        nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+          .post('/')
+          .reply(200, { code, message, request_id: 'req1', data: {} })
+
+        const error = await testDestination
+          .testAction('reportAppEvent', { event, settings, useDefaultMappings: true, mapping })
+          .catch((e) => e)
+
+        expect(error.constructor.name).toBe(errorName)
+        expect(error.message).toBe(`TikTok error ${code}: ${message}`)
+        expect(error.status).toBe(status)
+      }
+    )
+  })
 })
