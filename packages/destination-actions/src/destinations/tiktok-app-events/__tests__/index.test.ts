@@ -462,10 +462,10 @@ describe('Tiktok App Events', () => {
       testDestination = createTestIntegration(Definition)
     })
 
-    it('should succeed when TikTok returns code 0', async () => {
+    it.each([0, 20001, 40050])('should succeed when TikTok returns success code %i', async (code) => {
       nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
         .post('/')
-        .reply(200, { code: 0, message: 'OK', request_id: 'req1', data: {} })
+        .reply(200, { code, message: 'OK', request_id: 'req1', data: {} })
 
       const responses = await testDestination.testAction('reportAppEvent', {
         event,
@@ -478,11 +478,22 @@ describe('Tiktok App Events', () => {
     })
 
     it.each([
-      [40002, 'Invalid param', 'IntegrationError', 400],
-      [40118, 'Not on the allowlist', 'IntegrationError', 400],
+      [40001, 'No permission', 'InvalidAuthenticationError', 401],
+      [40102, 'Access token expired', 'InvalidAuthenticationError', 401],
+      [40104, 'Access token empty', 'InvalidAuthenticationError', 401],
       [40105, 'Invalid access token', 'InvalidAuthenticationError', 401],
+      [40106, 'Core user invalid', 'InvalidAuthenticationError', 401],
+      [40119, 'Different company', 'InvalidAuthenticationError', 401],
+      [40016, 'Requests made too frequently', 'RetryableError', 429],
       [40100, 'Requests made too frequently', 'RetryableError', 429],
-      [50002, 'Error processing request', 'RetryableError', 500]
+      [40132, 'Requests made too frequently', 'RetryableError', 429],
+      [40133, 'Requests made too frequently', 'RetryableError', 429],
+      [50000, 'System error', 'RetryableError', 500],
+      [50002, 'Error processing request', 'RetryableError', 500],
+      [51305, 'Satellite service error', 'RetryableError', 500],
+      [60001, 'System in maintenance', 'RetryableError', 500],
+      [40002, 'Invalid param', 'IntegrationError', 400],
+      [41002, 'Fields not in use', 'IntegrationError', 400]
     ])(
       'should throw when TikTok returns HTTP 200 with code %i',
       async (code, message, errorName, status) => {
@@ -499,5 +510,22 @@ describe('Tiktok App Events', () => {
         expect(error.status).toBe(status)
       }
     )
+
+    it('should throw an allowlist error when TikTok returns code 40118', async () => {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+        .post('/')
+        .reply(200, { code: 40118, message: 'Not on the allowlist', request_id: 'req1', data: {} })
+
+      const error = await testDestination
+        .testAction('reportAppEvent', { event, settings, useDefaultMappings: true, mapping })
+        .catch((e) => e)
+
+      expect(error.constructor.name).toBe('IntegrationError')
+      expect(error.message).toBe(
+        'TikTok App Events is allowlist-only. Contact your TikTok representative to enable it.'
+      )
+      expect(error.code).toBe('TIKTOK_40118')
+      expect(error.status).toBe(400)
+    })
   })
 })

@@ -9,7 +9,14 @@ import { Payload } from './generated-types'
 import { Settings } from '../generated-types'
 import { formatEmails, formatPhones, formatUserIds, formatAdvertisingId } from './formatter'
 import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus, TTResponse } from './types'
-import { APP_STATUS, TT_AUTH_ERROR_CODES, TT_RATE_LIMIT_ERROR_CODES, TT_SERVER_ERROR_CODES } from './constants'
+import {
+  APP_STATUS,
+  TT_SUCCESS_CODES,
+  TT_AUTH_ERROR_CODES,
+  TT_RATE_LIMIT_ERROR_CODES,
+  TT_RETRYABLE_ERROR_CODES,
+  TT_ALLOWLIST_ERROR_CODE
+} from './constants'
 import { STANDARD_EVENTS, PRODUCT_MAPPING_TYPE } from '../reportAppEvent/fields/common_fields'
 
 export async function send(request: RequestClient, payload: Payload, settings: Settings) {
@@ -56,7 +63,7 @@ export async function send(request: RequestClient, payload: Payload, settings: S
   })
 
   const { code, message } = response.data ?? {}
-  if (typeof code === 'number' && code !== 0) {
+  if (typeof code === 'number' && !TT_SUCCESS_CODES.includes(code)) {
     throw getTikTokError(code, message)
   }
 
@@ -71,8 +78,15 @@ function getTikTokError(code: number, message = 'Unknown error'): Error {
   if (TT_RATE_LIMIT_ERROR_CODES.includes(code)) {
     return new RetryableError(errorMessage, 429)
   }
-  if (TT_SERVER_ERROR_CODES.includes(code)) {
+  if (TT_RETRYABLE_ERROR_CODES.includes(code)) {
     return new RetryableError(errorMessage, 500)
+  }
+  if (code === TT_ALLOWLIST_ERROR_CODE) {
+    return new IntegrationError(
+      'TikTok App Events is allowlist-only. Contact your TikTok representative to enable it.',
+      `TIKTOK_${code}`,
+      400
+    )
   }
   return new IntegrationError(errorMessage, `TIKTOK_${code}`, 400)
 }
