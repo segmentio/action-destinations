@@ -103,6 +103,13 @@ export function interactionFields(interactionName: string): Record<string, Input
       type: 'object',
       required: false,
       defaultObjectUI: 'keyvalue:only'
+    },
+    cascadeCreate: {
+      label: 'Cascade Create',
+      description: `If enabled, the user and item of the ${interactionName} are created in Recombee if they do not exist yet. If disabled, the ${interactionName} is rejected when the user or item does not exist.`,
+      type: 'boolean',
+      required: false,
+      default: true
     }
   }
 }
