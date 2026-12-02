@@ -134,7 +134,7 @@ const action: ActionDefinition<Settings, Payload> = {
     update_only: {
       label: 'Update Existing People Only',
       description:
-        'When enabled, Customer.io only updates people who already exist and never creates new people. If no person matches yet, Customer.io retries the update for about 40 minutes, so the update still applies if another source creates that person in that time. After that, Customer.io discards the update and records a Failed Attribute Change, with no person attached, in your workspace activity log. [Learn more](https://docs.customer.io/integrations/api/track/tag/track-customers/identify/).',
+        'When enabled, Customer.io only updates people who already exist. If an identify request does not match a person, Customer.io retries the update for about 40 minutes, so the update still applies if another source creates that person in that time. After that, Customer.io discards the update and records a Failed Attribute Change, with no person attached, in your workspace activity log. [Learn more](https://docs.customer.io/integrations/api/track/tag/track-customers/identify/).',
       type: 'boolean',
       default: false
     },
