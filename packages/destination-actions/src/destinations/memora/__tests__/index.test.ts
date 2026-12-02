@@ -2,7 +2,9 @@ import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../index'
 import { API_VERSION } from '../versioning-info'
-import { BASE_URL } from '../constants'
+import { getMemoryBaseUrl } from '../constants'
+
+const BASE_URL = getMemoryBaseUrl(undefined)
 
 const testDestination = createTestIntegration(Destination)
 

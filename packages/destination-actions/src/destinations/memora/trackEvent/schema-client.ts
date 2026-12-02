@@ -1,13 +1,13 @@
 import { randomBytes } from 'crypto'
 import type { RequestClient } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
-import { EVENTS_BASE_URL } from '../constants'
+import { getEventsBaseUrl } from '../constants'
 import { API_VERSION } from '../versioning-info'
 
 // Client for the Twilio Events control plane (events-domain control-plane API).
 // Spec: twilio-internal/events-domain api/bundle/control-plane-api-bundle.gen.yaml
 
-export const CONTROL_PLANE_URL = `${EVENTS_BASE_URL}/${API_VERSION}/ControlPlane`
+export const controlPlaneUrl = (settings: Settings) => `${getEventsBaseUrl(settings)}/${API_VERSION}/ControlPlane`
 
 export type IdentifierDataType = 'STRING' | 'NUMBER'
 export type PropertyDataType = 'STRING' | 'NUMBER' | 'BOOLEAN' | 'OBJECT' | 'ARRAY' | 'DATE'
@@ -142,7 +142,10 @@ export async function listEventSchemas(request: RequestClient, settings: Setting
     const query = new URLSearchParams({ pageSize: '100' })
     if (pageToken) query.set('pageToken', pageToken)
     const { data } = await call<{ eventSchemas: EventSchema[]; meta: PaginationMeta }>(() =>
-      request(`${CONTROL_PLANE_URL}/EventSchemas?${query.toString()}`, { method: 'GET', ...authOptions(settings) })
+      request(`${controlPlaneUrl(settings)}/EventSchemas?${query.toString()}`, {
+        method: 'GET',
+        ...authOptions(settings)
+      })
     )
     schemas.push(...(data.eventSchemas ?? []))
     pageToken = data.meta?.nextToken
@@ -157,7 +160,7 @@ export async function fetchEventSchema(
   schemaId: string
 ): Promise<{ schema: EventSchema; etag?: string }> {
   const { data, etag } = await call<EventSchema>(() =>
-    request(`${CONTROL_PLANE_URL}/EventSchemas/${encodeURIComponent(schemaId)}`, {
+    request(`${controlPlaneUrl(settings)}/EventSchemas/${encodeURIComponent(schemaId)}`, {
       method: 'GET',
       ...authOptions(settings)
     })
@@ -177,7 +180,7 @@ export async function createEventSchema(
 ): Promise<EventSchema> {
   const idempotencyKey = uuidv7()
   const { data } = await call<EventSchema>(() =>
-    request(`${CONTROL_PLANE_URL}/EventSchemas`, {
+    request(`${controlPlaneUrl(settings)}/EventSchemas`, {
       method: 'POST',
       ...authOptions(settings),
       headers: { 'Idempotency-Key': idempotencyKey },
@@ -208,7 +211,7 @@ export async function updateEventSchema(
 ): Promise<EventSchema> {
   const idempotencyKey = uuidv7()
   const { data } = await call<EventSchema>(() =>
-    request(`${CONTROL_PLANE_URL}/EventSchemas/${encodeURIComponent(schemaId)}`, {
+    request(`${controlPlaneUrl(settings)}/EventSchemas/${encodeURIComponent(schemaId)}`, {
       method: 'PATCH',
       ...authOptions(settings),
       headers: { 'If-Match': etag, 'Idempotency-Key': idempotencyKey },
@@ -234,7 +237,7 @@ export async function listAttachments(
     if (pageToken) query.set('pageToken', pageToken)
     const { data } = await call<{ eventSchemaAttachments: EventSchemaAttachment[]; meta: PaginationMeta }>(() =>
       request(
-        `${CONTROL_PLANE_URL}/EventProducers/${encodeURIComponent(
+        `${controlPlaneUrl(settings)}/EventProducers/${encodeURIComponent(
           producerId
         )}/EventSchemaAttachments?${query.toString()}`,
         { method: 'GET', ...authOptions(settings) }
@@ -256,7 +259,7 @@ export async function attachSchemaVersion(
 ): Promise<EventSchemaAttachment> {
   const idempotencyKey = uuidv7()
   const { data } = await call<EventSchemaAttachment>(() =>
-    request(`${CONTROL_PLANE_URL}/EventProducers/${encodeURIComponent(producerId)}/EventSchemaAttachments`, {
+    request(`${controlPlaneUrl(settings)}/EventProducers/${encodeURIComponent(producerId)}/EventSchemaAttachments`, {
       method: 'POST',
       ...authOptions(settings),
       headers: { 'Idempotency-Key': idempotencyKey },
@@ -274,7 +277,7 @@ export async function detachSchemaVersion(
 ): Promise<void> {
   await call<unknown>(() =>
     request(
-      `${CONTROL_PLANE_URL}/EventProducers/${encodeURIComponent(
+      `${controlPlaneUrl(settings)}/EventProducers/${encodeURIComponent(
         producerId
       )}/EventSchemaAttachments/${encodeURIComponent(attachmentId)}`,
       { method: 'DELETE', ...authOptions(settings) }

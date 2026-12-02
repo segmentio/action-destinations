@@ -4,7 +4,7 @@ import type { Payload } from './generated-types'
 import { IntegrationError, PayloadValidationError, MultiStatusResponse } from '@segment/actions-core'
 import type { Logger, StatsContext, Personas } from '@segment/actions-core/destination-kit'
 import { API_VERSION } from '../versioning-info'
-import { BASE_URL } from '../constants'
+import { getMemoryBaseUrl } from '../constants'
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Upsert Profile',
@@ -232,7 +232,7 @@ async function upsertProfiles(
   }
 
   try {
-    const response = await request(`${BASE_URL}/${API_VERSION}/Stores/${storeId}/Profiles/Bulk`, {
+    const response = await request(`${getMemoryBaseUrl(settings)}/${API_VERSION}/Stores/${storeId}/Profiles/Bulk`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -608,7 +608,9 @@ async function fetchTraitGroupFields(
 ): Promise<{ identifiers: DynamicFieldResult; traits: DynamicFieldResult }> {
   try {
     const traitGroupsResponse = await request<TraitGroupsListResponse>(
-      `${BASE_URL}/${API_VERSION}/ControlPlane/Stores/${storeId}/TraitGroups?pageSize=100&includeTraits=true`,
+      `${getMemoryBaseUrl(
+        settings
+      )}/${API_VERSION}/ControlPlane/Stores/${storeId}/TraitGroups?pageSize=100&includeTraits=true`,
       {
         method: 'GET',
         headers: {
@@ -673,7 +675,7 @@ async function fetchMemoraStores(request: RequestClient, settings: Settings) {
   try {
     // Call the Control Plane API to list memora stores
     const response = await request<MemoraStoresResponse>(
-      `${BASE_URL}/${API_VERSION}/ControlPlane/Stores?pageSize=100&orderBy=ASC`,
+      `${getMemoryBaseUrl(settings)}/${API_VERSION}/ControlPlane/Stores?pageSize=100&orderBy=ASC`,
       {
         method: 'GET',
         headers: {
@@ -692,15 +694,18 @@ async function fetchMemoraStores(request: RequestClient, settings: Settings) {
     // Fortunately, most accounts will have a small number of stores (max 5), so this should not be a major performance issue. If we find that this is causing performance problems, we can consider caching store details or adding an endpoint to the Control Plane API to list stores with their details.
     const memoraStores = await Promise.all(
       stores.map((storeId: string) => {
-        return request<MemoraStoreDetails>(`${BASE_URL}/${API_VERSION}/ControlPlane/Stores/${storeId}`, {
-          method: 'GET',
-          headers: {
-            'X-Pre-Auth-Context': settings.twilioAccount
-          },
-          username: settings.username,
-          password: settings.password,
-          skipResponseCloning: true
-        })
+        return request<MemoraStoreDetails>(
+          `${getMemoryBaseUrl(settings)}/${API_VERSION}/ControlPlane/Stores/${storeId}`,
+          {
+            method: 'GET',
+            headers: {
+              'X-Pre-Auth-Context': settings.twilioAccount
+            },
+            username: settings.username,
+            password: settings.password,
+            skipResponseCloning: true
+          }
+        )
       })
     )
 

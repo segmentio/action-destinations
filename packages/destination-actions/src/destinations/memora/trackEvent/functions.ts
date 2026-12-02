@@ -13,7 +13,7 @@ import type { JSONLikeObject } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import type { SchemaHookOutputs } from './hooks'
-import { EVENTS_BASE_URL } from '../constants'
+import { getEventsBaseUrl } from '../constants'
 import { API_VERSION } from '../versioning-info'
 
 // Limits from the event ingestion spec (events-domain api/bundle/events-api-bundle.gen.yaml).
@@ -234,7 +234,7 @@ function requireProducer(settings: Settings): { producerId: string; writeKey: st
 export function sendEvents(request: RequestClient, settings: Settings, events: BehavioralEvent[]) {
   const { producerId, writeKey } = requireProducer(settings)
   return request(
-    `${EVENTS_BASE_URL}/${API_VERSION}/EventProducers/${encodeURIComponent(producerId)}/BehavioralEvents`,
+    `${getEventsBaseUrl(settings)}/${API_VERSION}/EventProducers/${encodeURIComponent(producerId)}/BehavioralEvents`,
     {
       method: 'POST',
       headers: { 'Twilio-Write-Key': writeKey },

@@ -3,8 +3,10 @@ import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import type { RequestClient, Logger } from '@segment/actions-core'
 import Destination from '../../index'
 import { API_VERSION } from '../../versioning-info'
-import { BASE_URL } from '../../constants'
+import { getMemoryBaseUrl } from '../../constants'
 import type { Payload } from '../generated-types'
+
+const BASE_URL = getMemoryBaseUrl(undefined)
 
 const testDestination = createTestIntegration(Destination)
 

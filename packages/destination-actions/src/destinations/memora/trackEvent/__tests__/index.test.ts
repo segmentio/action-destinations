@@ -1,9 +1,11 @@
 import nock from 'nock'
 import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
-import { EVENTS_BASE_URL } from '../../constants'
+import { getEventsBaseUrl } from '../../constants'
 import { buildEvent, chunkEvents, toEventId, MAX_REQUEST_BYTES } from '../functions'
 import { uuidv7 } from '../schema-client'
+
+const EVENTS_BASE_URL = getEventsBaseUrl(undefined)
 
 const testDestination = createTestIntegration(Destination)
 

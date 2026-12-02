@@ -54,6 +54,29 @@
         "choices": null,
         "default": null,
         "depends_on": null
+      },
+      "twilioEnvironment": {
+        "label": "Twilio Environment",
+        "description": "For internal Twilio testing only. Leave empty. Selects the Twilio environment this destination calls; it is ignored in production, where the destination always uses Twilio production.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": [
+          {
+            "label": "Development",
+            "value": "dev"
+          },
+          {
+            "label": "Stage",
+            "value": "stage"
+          },
+          {
+            "label": "Production",
+            "value": "production"
+          }
+        ],
+        "default": null,
+        "depends_on": null
       }
     }
   },

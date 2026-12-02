@@ -1,24 +1,27 @@
-export const BASE_URL_PRODUCTION = 'https://memory.twilio.com'
-export const BASE_URL_STAGING = 'https://memory.stage.twilio.com'
-export const BASE_URL_DEVELOPMENT = 'https://memory.dev.twilio.com'
-// Set by ACTIONS_MEMORA_ENV: 'production' or 'dev'. Anything else (including unset) uses stage.
-export const BASE_URL =
-  process.env.ACTIONS_MEMORA_ENV === 'production'
-    ? BASE_URL_PRODUCTION
-    : process.env.ACTIONS_MEMORA_ENV === 'dev'
-    ? BASE_URL_DEVELOPMENT
-    : BASE_URL_STAGING
+import type { Settings } from './generated-types'
 
-// Twilio Events domain (Behavioral Events). Hosts both the event ingestion API and the
-// events control plane (producers, schemas, attachments).
-// Set by ACTIONS_BEHAVIORAL_EVENTS_ENV: 'production' or 'staging'. Anything else (including unset)
-// uses development.
-export const EVENTS_BASE_URL_PRODUCTION = 'https://instrumentation.twilio.com'
-export const EVENTS_BASE_URL_STAGING = 'https://instrumentation.stage.twilio.com'
-export const EVENTS_BASE_URL_DEVELOPMENT = 'https://instrumentation.dev.twilio.com'
-export const EVENTS_BASE_URL =
-  process.env.ACTIONS_BEHAVIORAL_EVENTS_ENV === 'production'
-    ? EVENTS_BASE_URL_PRODUCTION
-    : process.env.ACTIONS_BEHAVIORAL_EVENTS_ENV === 'staging'
-    ? EVENTS_BASE_URL_STAGING
-    : EVENTS_BASE_URL_DEVELOPMENT
+type TwilioEnvironment = 'dev' | 'stage' | 'production'
+
+const HOSTS: Record<TwilioEnvironment, { memory: string; events: string }> = {
+  dev: { memory: 'https://memory.dev.twilio.com', events: 'https://instrumentation.dev.twilio.com' },
+  stage: { memory: 'https://memory.stage.twilio.com', events: 'https://instrumentation.stage.twilio.com' },
+  production: { memory: 'https://memory.twilio.com', events: 'https://instrumentation.twilio.com' }
+}
+
+/**
+ * Production deployments always use production. Elsewhere the Twilio Environment setting wins,
+ * falling back to ACTIONS_MEMORA_ENV ('dev', otherwise stage).
+ */
+export function getTwilioEnvironment(settings?: Pick<Settings, 'twilioEnvironment'>): TwilioEnvironment {
+  const deployment = process.env.ACTIONS_MEMORA_ENV
+  if (deployment === 'production') return 'production'
+  const chosen = settings?.twilioEnvironment
+  if (chosen && chosen in HOSTS) return chosen as TwilioEnvironment
+  return deployment === 'dev' ? 'dev' : 'stage'
+}
+
+export const getMemoryBaseUrl = (settings?: Pick<Settings, 'twilioEnvironment'>) =>
+  HOSTS[getTwilioEnvironment(settings)].memory
+
+export const getEventsBaseUrl = (settings?: Pick<Settings, 'twilioEnvironment'>) =>
+  HOSTS[getTwilioEnvironment(settings)].events

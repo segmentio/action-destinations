@@ -21,4 +21,8 @@ export interface Settings {
    * The write key of the Twilio Event Producer (starts with `events_writekey_`). Required only for the Track Event action.
    */
   producerWriteKey?: string
+  /**
+   * For internal Twilio testing only. Leave empty. Selects the Twilio environment this destination calls; it is ignored in production, where the destination always uses Twilio production.
+   */
+  twilioEnvironment?: string
 }
