@@ -405,8 +405,8 @@
               "format": null,
               "additionalProperties": false
             },
-            "identifiers": {
-              "label": "Identifiers",
+            "schemaIdentifiers": {
+              "label": "Schema Identifiers",
               "description": "The identifiers events carry (1 to 5), e.g. email, phone or userId. Keys must match the identity resolution settings of the profile stores that subscribe to your producer.",
               "type": "object",
               "required": {
@@ -430,7 +430,7 @@
                   "label": "Key",
                   "description": "The identifier key.",
                   "type": "string",
-                  "required": true,
+                  "required": false,
                   "multiple": false,
                   "allowNull": false,
                   "dynamic": false,
@@ -454,7 +454,7 @@
                   "label": "Data Type",
                   "description": "The identifier value type.",
                   "type": "string",
-                  "required": true,
+                  "required": false,
                   "multiple": false,
                   "allowNull": false,
                   "dynamic": false,
@@ -505,8 +505,8 @@
               "format": null,
               "additionalProperties": false
             },
-            "properties": {
-              "label": "Properties",
+            "schemaProperties": {
+              "label": "Schema Properties",
               "description": "The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.",
               "type": "object",
               "required": {
@@ -530,7 +530,7 @@
                   "label": "Key",
                   "description": "The property key.",
                   "type": "string",
-                  "required": true,
+                  "required": false,
                   "multiple": false,
                   "allowNull": false,
                   "dynamic": false,
@@ -554,7 +554,7 @@
                   "label": "Data Type",
                   "description": "The property value type.",
                   "type": "string",
-                  "required": true,
+                  "required": false,
                   "multiple": false,
                   "allowNull": false,
                   "dynamic": false,

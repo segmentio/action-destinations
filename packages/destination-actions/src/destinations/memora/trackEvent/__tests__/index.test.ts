@@ -124,8 +124,8 @@ describe('Memora trackEvent', () => {
       const result = await runHook({
         operation: 'create',
         eventName: 'Product Viewed',
-        identifiers: [{ key: 'email', dataType: 'STRING' }],
-        properties: [
+        schemaIdentifiers: [{ key: 'email', dataType: 'STRING' }],
+        schemaProperties: [
           { key: 'productId', dataType: 'STRING', isRequired: false },
           { key: 'price', dataType: 'NUMBER' }
         ]
@@ -175,7 +175,7 @@ describe('Memora trackEvent', () => {
       const result = await runHook({
         operation: 'create',
         eventName: 'Product Viewed',
-        identifiers: [{ key: 'email', dataType: 'STRING' }]
+        schemaIdentifiers: [{ key: 'email', dataType: 'STRING' }]
       })
 
       expect(result.error).toBeUndefined()
@@ -191,7 +191,7 @@ describe('Memora trackEvent', () => {
       const result = await runHook({
         operation: 'create',
         eventName: 'Product Viewed',
-        identifiers: [{ key: 'email', dataType: 'STRING' }]
+        schemaIdentifiers: [{ key: 'email', dataType: 'STRING' }]
       })
 
       expect(result.error?.code).toBe('SCHEMA_NAME_CONFLICT')
@@ -206,7 +206,7 @@ describe('Memora trackEvent', () => {
       const result = await runHook({
         operation: 'create',
         eventName: 'Product Viewed',
-        identifiers: [{ key: 'email', dataType: 'STRING' }]
+        schemaIdentifiers: [{ key: 'email', dataType: 'STRING' }]
       })
 
       expect(result.error).toEqual({ code: 'LIMIT_EXCEEDED', message: 'The account already has 100 schemas.' })
@@ -224,6 +224,21 @@ describe('Memora trackEvent', () => {
         .reply(409, cpError(409, 550105, 'Product Viewed v2 is already attached to this producer.'))
 
       const result = await runHook({ operation: 'select', schemaId: SCHEMA_ID })
+
+      expect(result.error).toBeUndefined()
+      expect(result.savedData?.schemaVersion).toBe(2)
+    })
+
+    it('selects a schema when the hidden identifier and property lists send a blank row', async () => {
+      nock(EVENTS_BASE_URL).get(`${CP}/EventSchemas/${SCHEMA_ID}`).reply(200, schemaVersion(2), { ETag: '"v2"' })
+      nock(EVENTS_BASE_URL).post(`${CP}/EventProducers/${PRODUCER_ID}/EventSchemaAttachments`).reply(201, attachment(2))
+
+      const result = await runHook({
+        operation: 'select',
+        schemaId: SCHEMA_ID,
+        schemaIdentifiers: [{}],
+        schemaProperties: [{}]
+      })
 
       expect(result.error).toBeUndefined()
       expect(result.savedData?.schemaVersion).toBe(2)
@@ -267,7 +282,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(order).toEqual(['patch', 'attach', 'detach'])
@@ -290,7 +305,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(result.error?.code).toBe('LIMIT_EXCEEDED')
@@ -314,7 +329,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(result.error).toBeUndefined()
@@ -328,7 +343,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING', isRequired: true }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING', isRequired: true }]
         })
 
         expect(result.error?.message).toContain('must be optional')
@@ -340,7 +355,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'price', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'price', dataType: 'STRING' }]
         })
 
         expect(result.error?.message).toContain('already exists as NUMBER')
@@ -365,7 +380,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(result.error).toBeUndefined()
@@ -382,7 +397,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(result.error?.code).toBe('PRECONDITION_FAILED')
@@ -404,7 +419,7 @@ describe('Memora trackEvent', () => {
         const result = await runHook({
           operation: 'update',
           schemaId: SCHEMA_ID,
-          properties: [{ key: 'color', dataType: 'STRING' }]
+          schemaProperties: [{ key: 'color', dataType: 'STRING' }]
         })
 
         expect(result.error).toBeUndefined()

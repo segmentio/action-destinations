@@ -36,8 +36,8 @@ interface SchemaHookInputs {
   schemaId?: string
   eventName?: string
   description?: string
-  identifiers?: { key: string; dataType: IdentifierDataType }[]
-  properties?: { key: string; dataType: PropertyDataType; isRequired?: boolean; description?: string }[]
+  schemaIdentifiers?: { key: string; dataType: IdentifierDataType }[]
+  schemaProperties?: { key: string; dataType: PropertyDataType; isRequired?: boolean; description?: string }[]
 }
 
 const isOperation = (...ops: string[]): DependsOnConditions => ({
@@ -100,8 +100,10 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
       type: 'string',
       depends_on: CREATE
     },
-    identifiers: {
-      label: 'Identifiers',
+    // Named apart from the action's identifiers/properties fields: same-named hook inputs show the
+    // action field's mapping in the hook form.
+    schemaIdentifiers: {
+      label: 'Schema Identifiers',
       description:
         'The identifiers events carry (1 to 5), e.g. email, phone or userId. Keys must match the identity resolution settings of the profile stores that subscribe to your producer.',
       type: 'object',
@@ -110,18 +112,17 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
       required: CREATE,
       depends_on: CREATE,
       properties: {
-        key: { label: 'Key', description: 'The identifier key.', type: 'string', required: true },
+        key: { label: 'Key', description: 'The identifier key.', type: 'string' },
         dataType: {
           label: 'Data Type',
           description: 'The identifier value type.',
           type: 'string',
-          required: true,
           choices: ['STRING', 'NUMBER']
         }
       }
     },
-    properties: {
-      label: 'Properties',
+    schemaProperties: {
+      label: 'Schema Properties',
       description:
         'The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.',
       type: 'object',
@@ -130,12 +131,11 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
       required: isOperation('update'),
       depends_on: CREATE_OR_UPDATE,
       properties: {
-        key: { label: 'Key', description: 'The property key.', type: 'string', required: true },
+        key: { label: 'Key', description: 'The property key.', type: 'string' },
         dataType: {
           label: 'Data Type',
           description: 'The property value type.',
           type: 'string',
-          required: true,
           choices: PROPERTY_TYPES
         },
         isRequired: {
@@ -213,11 +213,11 @@ async function createAndAttach(
   const eventName = inputs.eventName?.trim()
   if (!eventName) return hookError('Event Name is required.', 'INVALID_INPUT')
 
-  const identifiers = normalizeIdentifiers(inputs.identifiers)
+  const identifiers = normalizeIdentifiers(inputs.schemaIdentifiers)
   if (identifiers.length < 1 || identifiers.length > 5) {
     return hookError('A schema needs 1 to 5 identifiers.', 'INVALID_INPUT')
   }
-  const properties = normalizeProperties(inputs.properties)
+  const properties = normalizeProperties(inputs.schemaProperties)
   if (properties.length > 50) return hookError('A schema can have at most 50 properties.', 'INVALID_INPUT')
 
   let schema: EventSchema
@@ -271,7 +271,7 @@ async function updateAndReattach(
   inputs: SchemaHookInputs
 ): Promise<ActionHookResponse<SchemaHookOutputs>> {
   if (!inputs.schemaId) return hookError('Select the event schema to update.', 'INVALID_INPUT')
-  const requested = normalizeProperties(inputs.properties)
+  const requested = normalizeProperties(inputs.schemaProperties)
   if (requested.length === 0) return hookError('List at least one property to add.', 'INVALID_INPUT')
 
   const { schema: current, etag } = await fetchEventSchema(request, settings, inputs.schemaId)
@@ -369,17 +369,18 @@ async function attachIdempotent(
   }
 }
 
-function normalizeIdentifiers(input: SchemaHookInputs['identifiers']): EventSchemaIdentifier[] {
+// Rows without a key are skipped: the form submits a blank row even when the list is hidden.
+function normalizeIdentifiers(input: SchemaHookInputs['schemaIdentifiers']): EventSchemaIdentifier[] {
   return (input ?? [])
     .filter((i) => i?.key?.trim())
-    .map((i) => ({ key: i.key.trim(), dataType: i.dataType === 'NUMBER' ? 'NUMBER' : 'STRING' }))
+    .map((i) => ({ key: String(i.key).trim(), dataType: i.dataType === 'NUMBER' ? 'NUMBER' : 'STRING' }))
 }
 
-function normalizeProperties(input: SchemaHookInputs['properties']): EventSchemaProperty[] {
+function normalizeProperties(input: SchemaHookInputs['schemaProperties']): EventSchemaProperty[] {
   return (input ?? [])
     .filter((p) => p?.key?.trim())
     .map((p) => ({
-      key: p.key.trim(),
+      key: String(p.key).trim(),
       dataType: PROPERTY_TYPES.includes(p.dataType) ? p.dataType : 'STRING',
       isRequired: p.isRequired === true,
       ...(p.description ? { description: p.description } : {})

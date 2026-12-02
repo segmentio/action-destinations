@@ -60,28 +60,28 @@ export interface OnMappingSaveInputs {
   /**
    * The identifiers events carry (1 to 5), e.g. email, phone or userId. Keys must match the identity resolution settings of the profile stores that subscribe to your producer.
    */
-  identifiers?: {
+  schemaIdentifiers?: {
     /**
      * The identifier key.
      */
-    key: string
+    key?: string
     /**
      * The identifier value type.
      */
-    dataType: string
+    dataType?: string
   }[]
   /**
    * The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.
    */
-  properties?: {
+  schemaProperties?: {
     /**
      * The property key.
      */
-    key: string
+    key?: string
     /**
      * The property value type.
      */
-    dataType: string
+    dataType?: string
     /**
      * Whether every event must carry this property.
      */
