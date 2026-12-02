@@ -428,7 +428,7 @@ export const common_fields: Record<string, InputField> = {
     label: 'Contents',
     type: 'object',
     multiple: true,
-    description: 'Related item details for the event.',
+    description: 'Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.',
     defaultObjectUI: 'keyvalue',
     properties: {
       price: {
@@ -438,18 +438,8 @@ export const common_fields: Record<string, InputField> = {
       },
       quantity: {
         label: 'Quantity',
-        description: 'Number of items.',
-        type: 'number',
-        required: {
-          match: 'any',
-          conditions: [
-            {
-                fieldKey: 'event',
-                operator: 'is',
-                value: APP_STANDARD_EVENT_NAMES.PURCHASE
-            }
-          ]
-        }
+        description: 'Number of items. Recommended for Checkout.',
+        type: 'number'
       },
       content_category: {
         label: 'Content Category',
@@ -471,36 +461,6 @@ export const common_fields: Record<string, InputField> = {
         description: 'Brand name of the product item.',
         type: 'string'
       }
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.SUBSCRIBE
-        }
-      ]
     }
   },
   content_ids: {
@@ -524,122 +484,32 @@ export const common_fields: Record<string, InputField> = {
   content_type: {
     label: 'Content Type',
     description:
-      'Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.',
+      'Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.',
     type: 'string',
     choices: [
       { label: 'product', value: 'product' },
       { label: 'product_group', value: 'product_group' }
     ],
-    default: 'product',
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
-    }
+    default: 'product'
   },
   currency: {
     label: 'Currency',
     type: 'string',
-    description: 'Currency for the value specified as ISO 4217 code.',
+    description: 'ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.',
     default: {
       '@path': '$.properties.currency'
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
     }
   },
   value: {
     label: 'Value',
     type: 'number',
-    description: 'Value of the order or items sold.',
+    description: 'Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.',
     default: {
       '@if': {
         exists: { '@path': '$.properties.value' },
         then: { '@path': '$.properties.value' },
         else: { '@path': '$.properties.revenue' }
       }
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
     }
   },
   description: {

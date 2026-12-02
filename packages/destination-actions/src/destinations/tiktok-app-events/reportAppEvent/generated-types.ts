@@ -125,7 +125,7 @@ export interface Payload {
    */
   user_agent?: string
   /**
-   * Related item details for the event.
+   * Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   contents?: {
     /**
@@ -133,7 +133,7 @@ export interface Payload {
      */
     price?: number
     /**
-     * Number of items.
+     * Number of items. Recommended for Checkout.
      */
     quantity?: number
     /**
@@ -162,15 +162,15 @@ export interface Payload {
    */
   num_items?: number
   /**
-   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.
+   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   content_type?: string
   /**
-   * Currency for the value specified as ISO 4217 code.
+   * ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   currency?: string
   /**
-   * Value of the order or items sold.
+   * Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   value?: number
   /**

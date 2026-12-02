@@ -988,38 +988,9 @@
         },
         "contents": {
           "label": "Contents",
-          "description": "Related item details for the event.",
+          "description": "Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "object",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Subscribe"
-              }
-            ]
-          },
+          "required": false,
           "multiple": true,
           "allowNull": false,
           "dynamic": false,
@@ -1053,18 +1024,9 @@
             },
             "quantity": {
               "label": "Quantity",
-              "description": "Number of items.",
+              "description": "Number of items. Recommended for Checkout.",
               "type": "number",
-              "required": {
-                "match": "any",
-                "conditions": [
-                  {
-                    "fieldKey": "event",
-                    "operator": "is",
-                    "value": "Purchase"
-                  }
-                ]
-              },
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
@@ -1247,38 +1209,9 @@
         },
         "content_type": {
           "label": "Content Type",
-          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.",
+          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1309,38 +1242,9 @@
         },
         "currency": {
           "label": "Currency",
-          "description": "Currency for the value specified as ISO 4217 code.",
+          "description": "ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1364,38 +1268,9 @@
         },
         "value": {
           "label": "Value",
-          "description": "Value of the order or items sold.",
+          "description": "Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "number",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,

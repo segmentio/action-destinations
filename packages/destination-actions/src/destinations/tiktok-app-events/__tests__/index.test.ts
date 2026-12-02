@@ -442,6 +442,100 @@ describe('Tiktok App Events', () => {
 
   })
 
+  describe('Recommended fields are not required', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    it('should send ViewContent without value or currency', async () => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Product Viewed',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {
+          product_id: 'prod id 1',
+          price: 100,
+          name: 'Choo-choo toy'
+        },
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: {
+          event: 'ViewContent',
+          contents: {
+            '@arrayPath': ['$.properties', { ...productProperties }]
+          }
+        }
+      })
+
+      expect(responses[0].status).toBe(200)
+      const properties = (responses[0].options.json as { data: { properties: Record<string, unknown> }[] }).data[0]
+        .properties
+      expect(properties.value).toBeUndefined()
+      expect(properties.currency).toBeUndefined()
+      expect(properties.contents).toEqual([{ content_id: 'prod id 1', price: 100, content_name: 'Choo-choo toy' }])
+    })
+
+    it('should send Purchase without contents quantity', async () => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Order Completed',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {
+          currency: 'USD',
+          value: 100,
+          products: [{ product_id: 'prod id 1', price: 100 }]
+        },
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: {
+          event: 'Purchase',
+          contents: {
+            '@arrayPath': ['$.properties.products', { ...productProperties }]
+          }
+        }
+      })
+
+      expect(responses[0].status).toBe(200)
+      expect(responses[0].options.json).toMatchObject({
+        data: [
+          {
+            event: 'Purchase',
+            properties: {
+              currency: 'USD',
+              value: 100,
+              contents: [{ content_id: 'prod id 1', price: 100 }]
+            }
+          }
+        ]
+      })
+    })
+  })
+
   describe('TikTok response code handling', () => {
     const event = createTestEvent({
       timestamp: timestamp,
