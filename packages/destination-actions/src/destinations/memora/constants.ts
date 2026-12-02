@@ -1,6 +1,13 @@
 export const BASE_URL_PRODUCTION = 'https://memory.twilio.com'
 export const BASE_URL_STAGING = 'https://memory.stage.twilio.com'
-export const BASE_URL = process.env.ACTIONS_MEMORA_ENV === 'production' ? BASE_URL_PRODUCTION : BASE_URL_STAGING
+export const BASE_URL_DEVELOPMENT = 'https://memory.dev.twilio.com'
+// Set by ACTIONS_MEMORA_ENV: 'production' or 'dev'. Anything else (including unset) uses stage.
+export const BASE_URL =
+  process.env.ACTIONS_MEMORA_ENV === 'production'
+    ? BASE_URL_PRODUCTION
+    : process.env.ACTIONS_MEMORA_ENV === 'dev'
+    ? BASE_URL_DEVELOPMENT
+    : BASE_URL_STAGING
 
 // Twilio Events domain (Behavioral Events). Hosts both the event ingestion API and the
 // events control plane (producers, schemas, attachments).
