@@ -34,7 +34,7 @@ export interface Payload {
    */
   app: {
     /**
-     * For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.
+     * For iOS apps, use the numeric App Store ID from the App Store URL (e.g. 343200656). The default mapping sends the bundle identifier, which is correct for Android only, so replace it with your App Store ID for iOS events. For Android apps, use the package name from the Google Play URL, or the package name if the app is not on Google Play.
      */
     app_id: string
     /**
