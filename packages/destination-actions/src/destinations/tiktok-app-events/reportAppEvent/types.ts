@@ -50,7 +50,7 @@ export interface TTAd {
 }
 
 export interface TTBaseProps {
-  contents: TTContentItem[]
+  contents?: TTContentItem[]
   content_type?: string
   currency?: string
   value?: number

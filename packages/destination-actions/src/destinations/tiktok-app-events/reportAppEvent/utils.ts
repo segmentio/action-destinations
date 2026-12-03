@@ -165,16 +165,18 @@ function getProps(payload: Payload): TTBaseProps {
   } = payload
 
   const requestProperties: TTBaseProps = {
-    contents: contents
-      ? contents.map(({ price, quantity, content_category, content_id, content_name, brand }) => ({
-          ...(price ? { price } : {}),
-          ...(typeof quantity === 'number' ? { quantity } : {}),
-          ...(content_category ? { content_category } : {}),
-          ...(content_id ? { content_id } : {}),
-          ...(content_name ? { content_name } : {}),
-          ...(brand ? { brand } : {})
-        }))
-      : [],
+    ...(contents?.length
+      ? {
+          contents: contents.map(({ price, quantity, content_category, content_id, content_name, brand }) => ({
+            ...(typeof price === 'number' ? { price } : {}),
+            ...(typeof quantity === 'number' ? { quantity } : {}),
+            ...(content_category ? { content_category } : {}),
+            ...(content_id ? { content_id } : {}),
+            ...(content_name ? { content_name } : {}),
+            ...(brand ? { brand } : {})
+          }))
+        }
+      : {}),
     ...(content_type !== undefined && { content_type }),
     ...(currency !== undefined && { currency }),
     ...(value !== undefined && { value }),

@@ -540,6 +540,60 @@ describe('Tiktok App Events', () => {
     })
   })
 
+  describe('Contents handling', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithProperties = async (properties: Record<string, unknown>, mapping: Record<string, unknown>) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Test Event',
+        messageId: 'corey123',
+        type: 'track',
+        properties,
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping
+      })
+
+      return (responses[0].options.json as { data: { properties: Record<string, unknown> }[] }).data[0].properties
+    }
+
+    it('should not send contents when the event has no products', async () => {
+      const properties = await sendWithProperties({}, { event: 'Login' })
+      expect(properties).not.toHaveProperty('contents')
+    })
+
+    it('should not send contents when the products array is empty', async () => {
+      const properties = await sendWithProperties(
+        { products: [] },
+        { event: 'Purchase', contents: { '@arrayPath': ['$.properties.products', { ...productProperties }] } }
+      )
+      expect(properties).not.toHaveProperty('contents')
+    })
+
+    it('should send a price of 0', async () => {
+      const properties = await sendWithProperties(
+        { products: [{ product_id: 'free id 1', price: 0 }] },
+        { event: 'Purchase', contents: { '@arrayPath': ['$.properties.products', { ...productProperties }] } }
+      )
+      expect(properties.contents).toEqual([{ content_id: 'free id 1', price: 0 }])
+    })
+  })
+
   describe('Advertising ID handling', () => {
     beforeEach(() => {
       nock.cleanAll()
