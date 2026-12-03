@@ -49,6 +49,22 @@ describe('Tiktok Conversions Formatter', () => {
       const result = formatPhones(phones, { 'smart-hashing': true })
       expect(result).toEqual(phones)
     })
+
+    it('should normalize phone numbers to E.164 before hashing', () => {
+      const expected = ['36a2cef4ff9bf7a1abd2a93359136b870393be4106e6c5d19b72ff564f9deca4'] // sha256('+14155550123')
+      expect(formatPhones(['+14155550123'])).toEqual(expected)
+      expect(formatPhones(['+1 (415) 555-0123'])).toEqual(expected)
+      expect(formatPhones(['001 415.555.0123'])).toEqual(expected)
+    })
+
+    it('should keep up to 15 digits', () => {
+      expect(formatPhones(['+123456789012345'])).not.toEqual(formatPhones(['+12345678901234']))
+      expect(formatPhones(['+1234567890123456'])).toEqual(formatPhones(['+123456789012345']))
+    })
+
+    it('should drop phone numbers with no digits', () => {
+      expect(formatPhones(['', '   ', 'n/a', '+'])).toEqual([])
+    })
   })
 
   describe('formatAdvertisingId', () => {

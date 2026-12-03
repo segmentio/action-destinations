@@ -256,7 +256,7 @@
         },
         "phone_number": {
           "label": "Phone Number",
-          "description": "A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.",
+          "description": "A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces, symbols and leading zeros, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.",
           "type": "string",
           "required": false,
           "multiple": true,
