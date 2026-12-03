@@ -17,7 +17,7 @@
       },
       "appID": {
         "label": "TikTok App ID",
-        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to find this value.",
+        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to find this value. TikTok App Events is allowlist-only. Contact your TikTok representative to enable it for your ad account.",
         "type": "string",
         "required": true,
         "multiple": false,
@@ -354,7 +354,7 @@
         },
         "app": {
           "label": "App Information",
-          "description": "Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the mobile app where the event took place.",
           "type": "object",
           "required": true,
           "multiple": false,
@@ -461,7 +461,7 @@
         },
         "ad": {
           "label": "Ad Information",
-          "description": "Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the ad that led to the app event.",
           "type": "object",
           "required": false,
           "multiple": false,

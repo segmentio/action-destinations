@@ -233,7 +233,7 @@ export const common_fields: Record<string, InputField> = {
   app: {
     label: 'App Information',
     type: 'object',
-    description: 'Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.',
+    description: 'Information about the mobile app where the event took place.',
     defaultObjectUI: 'keyvalue',
     required: true,
     properties: {
@@ -269,7 +269,7 @@ export const common_fields: Record<string, InputField> = {
   ad: {
     label: 'Ad Information',
     type: 'object',
-    description: 'Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.',
+    description: 'Information about the ad that led to the app event.',
     defaultObjectUI: 'keyvalue',
     properties: {
       callback: {

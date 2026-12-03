@@ -30,7 +30,7 @@ export interface Payload {
    */
   advertising_id?: string
   /**
-   * Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the mobile app where the event took place.
    */
   app: {
     /**
@@ -47,7 +47,7 @@ export interface Payload {
     app_version?: string
   }
   /**
-   * Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the ad that led to the app event.
    */
   ad?: {
     /**
