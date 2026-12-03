@@ -433,15 +433,12 @@ describe('ingestAudienceMembers', () => {
     expect(result).toEqual({ requestId: 'req-1' })
   })
 
-  it('includes linkedAccount in the destination and uses the customer access token when a login customer id is set', async () => {
+  it('uses the MCC as loginAccount, the customer as operatingAccount, and no linkedAccount when a login customer id is set', async () => {
+    let sentDestination: Record<string, unknown> | undefined
     nock(DATA_MANAGER_BASE_URL)
       .post('/audienceMembers:ingest', (body) => {
-        const dest = body.destinations[0]
-        return (
-          dest.loginAccount.accountId === loginCustomerId &&
-          dest.linkedAccount?.accountId === customerId &&
-          dest.operatingAccount.accountId === customerId
-        )
+        sentDestination = body.destinations[0]
+        return true
       })
       .matchHeader('authorization', `Bearer ${accessToken}`)
       .reply(200, { requestId: 'req-2' })
@@ -455,6 +452,12 @@ describe('ingestAudienceMembers', () => {
       accessToken
     )
     expect(result).toEqual({ requestId: 'req-2' })
+    // Google rejects a linkedAccount for a manager-account login with "destinations[0]: This destination is not valid."
+    expect(sentDestination).toEqual({
+      loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+      operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+      productDestinationId: 'dm-list-1'
+    })
   })
 
   it('increments a fieldWarnings stat when the response carries non-fatal warnings', async () => {
@@ -508,6 +511,30 @@ describe('removeAudienceMembers', () => {
       { userIdData: { userId: 'user-1' } }
     ])
     expect(result).toEqual({ requestId: 'req-4' })
+  })
+
+  it('does not send linkedAccount when a login customer id is set', async () => {
+    let sentDestination: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:remove', (body) => {
+        sentDestination = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-5' })
+
+    await removeAudienceMembers(
+      requestClient,
+      customerId,
+      'dm-list-1',
+      [{ userIdData: { userId: 'user-1' } }],
+      loginCustomerId,
+      accessToken
+    )
+    expect(sentDestination).toEqual({
+      loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+      operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+      productDestinationId: 'dm-list-1'
+    })
   })
 
   it('converts a failed remove call into a Data Manager error and increments the error stat', async () => {
@@ -1125,5 +1152,100 @@ describe('userList retlOnMappingSave hook with the Data Manager feature flag ON'
     expect(result.successMessage).toContain('dm-list-existing')
     expect(result.savedData).toMatchObject({ id: 'dm-list-existing', name: 'Existing List' })
     nock.cleanAll()
+  })
+})
+
+describe('userList Data Manager destination for each Customer ID / Login Customer ID (MCC) combination', () => {
+  const dataManagerFeatures = { [FLAGON_NAME_DATA_MANAGER_API]: true }
+  const customerOnly = {
+    loginAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    productDestinationId: 'dm-list-1'
+  }
+  const viaMcc = {
+    loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+    operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    productDestinationId: 'dm-list-1'
+  }
+
+  // [scenario, settings as the customer types them, destination Google must receive]
+  // A linkedAccount is never sent: Google rejects it for a manager-account login with
+  // "destinations[0]: This destination is not valid."
+  const scenarios: Array<[string, { customerId: string; loginCustomerId?: string }, Record<string, unknown>]> = [
+    ['Customer ID only', { customerId: '123-456-7890' }, customerOnly],
+    ['Customer ID with an empty MCC field', { customerId: '123-456-7890', loginCustomerId: '' }, customerOnly],
+    ['Customer ID + MCC', { customerId: '123-456-7890', loginCustomerId: '987-654-3210' }, viaMcc],
+    ['Customer ID + MCC with spaces', { customerId: '1234567890', loginCustomerId: ' 9876543210 ' }, viaMcc],
+    ['the same ID in both fields', { customerId: '123-456-7890', loginCustomerId: '123-456-7890' }, customerOnly]
+  ]
+
+  const audienceEvent = (event: string) =>
+    createTestEvent({ event, properties: { email: 'test@gmail.com' }, context: { location: { country: 'US' } } })
+
+  const mapping = {
+    ad_user_data_consent_state: 'GRANTED',
+    ad_personalization_consent_state: 'GRANTED',
+    external_audience_id: 'dm-list-1',
+    retlOnMappingSave: { outputs: { id: 'dm-list-1', name: 'Test List', external_id_type: 'CONTACT_INFO' } }
+  }
+
+  it.each(scenarios)('%s: add sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-add' })
+
+    await testDestination.testAction('userList', {
+      event: audienceEvent('Audience Entered'),
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
+  })
+
+  it.each(scenarios)('%s: remove sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:remove', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-remove' })
+
+    await testDestination.testAction('userList', {
+      event: audienceEvent('Audience Exited'),
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
+  })
+
+  it.each(scenarios)('%s: batch add sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-batch' })
+
+    await testDestination.testBatchAction('userList', {
+      events: [audienceEvent('Audience Entered'), audienceEvent('Audience Entered')],
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
   })
 })
