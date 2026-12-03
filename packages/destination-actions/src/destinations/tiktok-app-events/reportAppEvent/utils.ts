@@ -97,6 +97,7 @@ function getUser(payload: Payload): TTUser {
     ip, 
     user_agent, 
     locale,
+    advertising_id,
     device_details: {
       device_type,
       device_id
@@ -107,7 +108,7 @@ function getUser(payload: Payload): TTUser {
   const emails = formatEmails(email)
   const userIds = formatUserIds(external_id)  
   const attStatus = getATTStatus(payload)
-  const advertisingId = getAdvertisingId(payload)
+  const advertisingId = formatAdvertisingId(advertising_id)
 
   const requestUser: TTUser = {
     ...(userIds && userIds.length > 0 ? { external_id: userIds } : {}), // Jae to check if external ids are supported with app events
@@ -152,25 +153,6 @@ function getATTStatus(payload: Payload): AppStatus {
   else {
     return att_status as AppStatus
   }
-}
-
-function getAdvertisingId(payload: Payload): string | undefined {
-  const { 
-    advertising_id,
-    device_details: { device_type } = {}
-  } = payload;
-
-  if (!advertising_id || !device_type) {
-    return undefined
-  }
-
-  const platform = device_type.toLocaleLowerCase()
-
-  if (platform === 'ios' || platform === 'android') {
-    return formatAdvertisingId(advertising_id)
-  }
-
-  return undefined
 }
 
 function getProps(payload: Payload): TTBaseProps {
