@@ -105,10 +105,6 @@ export interface Payload {
     ad_tracking_enabled?: boolean
   }
   /**
-   * Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).
-   */
-  external_id?: string[]
-  /**
    * The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).
    */
   locale?: string

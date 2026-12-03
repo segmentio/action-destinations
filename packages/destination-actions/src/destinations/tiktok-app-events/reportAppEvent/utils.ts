@@ -6,7 +6,7 @@ import {
 } from '@segment/actions-core'
 import { Payload } from './generated-types'
 import { Settings } from '../generated-types'
-import { formatEmails, formatPhones, formatUserIds, formatAdvertisingId } from './formatter'
+import { formatEmails, formatPhones, formatAdvertisingId } from './formatter'
 import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus, TTResponse } from './types'
 import {
   APP_STATUS,
@@ -92,9 +92,8 @@ function getTikTokError(code: number, message = 'Unknown error'): Error {
 function getUser(payload: Payload): TTUser {
   const { 
     phone_number, 
-    email, 
-    external_id, 
-    ip, 
+    email,
+    ip,
     user_agent, 
     locale,
     advertising_id,
@@ -106,12 +105,10 @@ function getUser(payload: Payload): TTUser {
 
   const phone_numbers = formatPhones(phone_number)
   const emails = formatEmails(email)
-  const userIds = formatUserIds(external_id)  
   const attStatus = getATTStatus(payload)
   const advertisingId = formatAdvertisingId(advertising_id)
 
   const requestUser: TTUser = {
-    ...(userIds && userIds.length > 0 ? { external_id: userIds } : {}), // Jae to check if external ids are supported with app events
     ...(phone_numbers && phone_numbers.length > 0 ? { phone: phone_numbers } : {}),
     ...(emails && emails.length > 0 ? { email: emails } : {}),
     ...(advertisingId && device_type?.toLocaleLowerCase() === 'ios' ? { idfa: advertisingId } : {}),

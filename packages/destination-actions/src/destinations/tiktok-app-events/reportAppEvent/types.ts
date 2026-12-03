@@ -20,7 +20,6 @@ interface TTDataItem {
 }
 
 export interface TTUser {
-  external_id?: string[]
   phone?: string[]
   email?: string[]
   idfa?: string

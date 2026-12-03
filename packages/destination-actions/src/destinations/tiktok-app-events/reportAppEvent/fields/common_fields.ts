@@ -370,20 +370,6 @@ export const common_fields: Record<string, InputField> = {
       }
     }
   },
-  external_id: {
-    label: 'External ID',
-    description:
-      'Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).',
-    type: 'string',
-    multiple: true,
-    default: {
-      '@if': {
-        exists: { '@path': '$.userId' },
-        then: { '@path': '$.userId' },
-        else: { '@path': '$.anonymousId' }
-      }
-    }
-  },
   locale: {
     label: 'Locale',
     description:

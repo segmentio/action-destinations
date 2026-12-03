@@ -823,42 +823,6 @@
           "format": null,
           "additionalProperties": false
         },
-        "external_id": {
-          "label": "External ID",
-          "description": "Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).",
-          "type": "string",
-          "required": false,
-          "multiple": true,
-          "allowNull": false,
-          "dynamic": false,
-          "default": {
-            "@if": {
-              "exists": {
-                "@path": "$.userId"
-              },
-              "then": {
-                "@path": "$.userId"
-              },
-              "else": {
-                "@path": "$.anonymousId"
-              }
-            }
-          },
-          "choices": null,
-          "placeholder": null,
-          "properties": null,
-          "category": null,
-          "depends_on": null,
-          "readOnly": null,
-          "hidden": null,
-          "minimum": null,
-          "maximum": null,
-          "defaultObjectUI": null,
-          "disabledInputMethods": null,
-          "displayMode": null,
-          "format": null,
-          "additionalProperties": false
-        },
         "locale": {
           "label": "Locale",
           "description": "The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).",
@@ -1495,19 +1459,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -1655,19 +1606,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -1819,19 +1757,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -1981,19 +1906,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2116,19 +2028,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2280,19 +2179,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2440,19 +2326,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2604,19 +2477,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2739,19 +2599,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2878,19 +2725,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -3013,19 +2847,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {

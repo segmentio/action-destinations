@@ -43,21 +43,6 @@ const cleanPhoneNumber = (phone: string): string => {
   return formattedPhone.substring(0, 15)
 }
 
-/**
- *
- * @param userId
- * @returns Leading/Trailing spaces are trimmed and then userId is hashed.
- */
-export function formatUserIds(userIds: string[] | undefined): string[] {
-  const result: string[] = []
-  if (userIds) {
-    userIds.forEach((userId: string) => {
-      result.push(hashAndEncode(userId.toLowerCase()))
-    })
-  }
-  return result
-}
-
 export function formatString(str: string | undefined | null): string | undefined {
   if (!str) return ''
   return hashAndEncode(str.replace(/\s/g, '').toLowerCase())
