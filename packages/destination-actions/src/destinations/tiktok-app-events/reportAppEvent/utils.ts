@@ -166,12 +166,8 @@ function getAdvertisingId(payload: Payload): string | undefined {
 
   const platform = device_type.toLocaleLowerCase()
 
-  if (platform === 'ios') {
-    return formatAdvertisingId(advertising_id, true)
-  }
-
-  if (platform === 'android') {
-    return formatAdvertisingId(advertising_id, false)
+  if (platform === 'ios' || platform === 'android') {
+    return formatAdvertisingId(advertising_id)
   }
 
   return undefined

@@ -12,10 +12,10 @@ export const formatEmails = (email_addresses: string[] | undefined): string[] =>
   return result
 }
 
-export const formatAdvertisingId = (id: string | undefined, lowerCase: boolean): string | undefined => {
-  if (!id) return undefined
-  const processed = lowerCase ? id.toLocaleLowerCase().trim() : id.trim()
-  return hashAndEncode(processed)
+export const formatAdvertisingId = (id: string | undefined): string | undefined => {
+  const cleaned = id?.trim().toLocaleLowerCase()
+  if (!cleaned || /^[0-]+$/.test(cleaned)) return undefined
+  return hashAndEncode(cleaned)
 }
 
 /**

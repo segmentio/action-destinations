@@ -543,6 +543,65 @@ describe('Tiktok App Events', () => {
     })
   })
 
+  describe('Advertising ID handling', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithDevice = async (device: Record<string, unknown>) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Application Opened',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {},
+        context: {
+          device,
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: { event: 'LaunchAPP' }
+      })
+
+      expect(responses[0].status).toBe(200)
+      return (responses[0].options.json as { data: { user: Record<string, unknown> }[] }).data[0].user
+    }
+
+    it('should not send an all-zero IDFA', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '00000000-0000-0000-0000-000000000000',
+        adTrackingEnabled: false,
+        type: 'ios'
+      })
+      expect(user.idfa).toBeUndefined()
+    })
+
+    it('should not send an all-zero GAID', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '00000000-0000-0000-0000-000000000000',
+        type: 'android'
+      })
+      expect(user.gaid).toBeUndefined()
+    })
+
+    it('should lowercase GAID before hashing', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '7A3CBEA0-BDF5-11E4-8DFC-AA07A5B093DB',
+        type: 'android'
+      })
+      expect(user.gaid).toBe('08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1')
+    })
+  })
+
   describe('TikTok response code handling', () => {
     const event = createTestEvent({
       timestamp: timestamp,
