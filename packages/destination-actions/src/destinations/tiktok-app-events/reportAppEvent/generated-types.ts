@@ -18,7 +18,7 @@ export interface Payload {
    */
   timestamp?: string
   /**
-   * A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces, symbols and leading zeros, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.
+   * A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.
    */
   phone_number?: string[]
   /**

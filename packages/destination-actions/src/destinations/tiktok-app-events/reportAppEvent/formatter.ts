@@ -23,7 +23,7 @@ export const formatAdvertisingId = (id: string | undefined): string | undefined 
 export const formatPhones = (phone_numbers: string[] | undefined): string[] => {
   const result: string[] = []
   phone_numbers?.forEach((phone: string) => {
-    const digits = phone.replace(/[^0-9]/g, '').replace(/^0+/, '').substring(0, 15)
+    const digits = phone.replace(/[^0-9]/g, '').replace(/^00/, '').substring(0, 15)
     if (digits) result.push(hashAndEncode(phone, () => `+${digits}`))
   })
   return result

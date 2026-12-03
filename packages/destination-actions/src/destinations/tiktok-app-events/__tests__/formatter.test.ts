@@ -57,6 +57,13 @@ describe('Tiktok Conversions Formatter', () => {
       expect(formatPhones(['001 415.555.0123'])).toEqual(expected)
     })
 
+    it('should keep a single leading 0 so national numbers cannot match another country', () => {
+      expect(formatPhones(['07700 900123'])).toEqual([
+        '3809ebb019acc249e8f02cc25d195cc443f44a9c28f41a83bdd2ed21313bfb88' // sha256('+07700900123')
+      ])
+      expect(formatPhones(['07700 900123'])).not.toEqual(formatPhones(['+7700900123']))
+    })
+
     it('should keep up to 15 digits', () => {
       expect(formatPhones(['+123456789012345'])).not.toEqual(formatPhones(['+12345678901234']))
       expect(formatPhones(['+1234567890123456'])).toEqual(formatPhones(['+123456789012345']))

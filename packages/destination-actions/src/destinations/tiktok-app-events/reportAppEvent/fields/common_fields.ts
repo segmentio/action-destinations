@@ -1,155 +1,35 @@
 import { InputField } from '@segment/actions-core'
 import { APP, APP_STATUS } from '../constants'
-import { StandardEventItem } from '../types' 
 
-export const PRODUCT_MAPPING_TYPE = {
-    MULTIPLE: 'MULTIPLE',
-    SINGLE: 'SINGLE',
-    NONE: 'NONE'
-} as const
-
-export const STANDARD_EVENTS: StandardEventItem[] = [
-  {
-    key: 'ACHIEVE_LEVEL',
-    ttEventName: 'AchieveLevel',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'ADD_PAYMENT_INFO',
-    ttEventName: 'AddPaymentInfo',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'ADD_TO_CART',
-    ttEventName: 'AddToCart',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-  {
-    key: 'ADD_TO_WISHLIST',
-    ttEventName: 'AddToWishlist',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-  {
-    key: 'CHECKOUT',
-    ttEventName: 'Checkout',
-    productMappingType: PRODUCT_MAPPING_TYPE.MULTIPLE,
-  },
-  {
-    key: 'COMPLETE_TUTORIAL',
-    ttEventName: 'CompleteTutorial',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'CREATE_GROUP',
-    ttEventName: 'CreateGroup',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'CREATE_ROLE',
-    ttEventName: 'CreateRole',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'GENERATE_LEAD',
-    ttEventName: 'GenerateLead',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'IN_APP_AD_CLICK',
-    ttEventName: 'InAppADClick',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'IN_APP_AD_IMPR',
-    ttEventName: 'InAppADImpr',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'INSTALL_APP',
-    ttEventName: 'InstallApp',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'JOIN_GROUP',
-    ttEventName: 'JoinGroup',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LAUNCH_APP',
-    ttEventName: 'LaunchAPP',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_APPLICATION',
-    ttEventName: 'LoanApplication',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_APPROVAL',
-    ttEventName: 'LoanApproval',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_DISBURSAL',
-    ttEventName: 'LoanDisbursal',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOGIN',
-    ttEventName: 'Login',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'PURCHASE',
-    ttEventName: 'Purchase',
-    productMappingType: PRODUCT_MAPPING_TYPE.MULTIPLE,
-  },
-  {
-    key: 'RATE',
-    ttEventName: 'Rate',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'REGISTRATION',
-    ttEventName: 'Registration',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SEARCH',
-    ttEventName: 'Search',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SPEND_CREDITS',
-    ttEventName: 'SpendCredits',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'START_TRIAL',
-    ttEventName: 'StartTrial',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SUBSCRIBE',
-    ttEventName: 'Subscribe',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'UNLOCK_ACHIEVEMENT',
-    ttEventName: 'UnlockAchievement',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'VIEW_CONTENT',
-    ttEventName: 'ViewContent',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-] as const
-
-export const APP_STANDARD_EVENT_NAMES = STANDARD_EVENTS.reduce((acc, item) => {
-  acc[item.key] = item.ttEventName
-  return acc
-}, {} as Record<string, string>)
+const STANDARD_EVENTS = [
+  'AchieveLevel',
+  'AddPaymentInfo',
+  'AddToCart',
+  'AddToWishlist',
+  'Checkout',
+  'CompleteTutorial',
+  'CreateGroup',
+  'CreateRole',
+  'GenerateLead',
+  'InAppADClick',
+  'InAppADImpr',
+  'InstallApp',
+  'JoinGroup',
+  'LaunchAPP',
+  'LoanApplication',
+  'LoanApproval',
+  'LoanDisbursal',
+  'Login',
+  'Purchase',
+  'Rate',
+  'Registration',
+  'Search',
+  'SpendCredits',
+  'StartTrial',
+  'Subscribe',
+  'UnlockAchievement',
+  'ViewContent'
+]
 
 export const common_fields: Record<string, InputField> = {
   event_source: {
@@ -173,9 +53,9 @@ export const common_fields: Record<string, InputField> = {
     description:
       'Conversion event name. Please refer to the "App Standard Events" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.',
     choices: STANDARD_EVENTS.map((event) => ({
-      label: event.ttEventName,
-      value: event.ttEventName
-    }))   
+      label: event,
+      value: event
+    }))
   },
   event_id: {
     label: 'Event ID',
@@ -197,7 +77,7 @@ export const common_fields: Record<string, InputField> = {
   phone_number: {
     label: 'Phone Number',
     description:
-      'A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces, symbols and leading zeros, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.',
+      'A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.',
     type: 'string',
     multiple: true,
     default: {
