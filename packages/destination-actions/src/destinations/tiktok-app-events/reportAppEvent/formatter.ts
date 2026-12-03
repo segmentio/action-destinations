@@ -29,16 +29,6 @@ export const formatPhones = (phone_numbers: string[] | undefined): string[] => {
   return result
 }
 
-export function formatString(str: string | undefined | null): string | undefined {
-  if (!str) return ''
-  return hashAndEncode(str.replace(/\s/g, '').toLowerCase())
-}
-
-export function formatAddress(address: string | undefined | null): string | undefined {
-  if (!address) return ''
-  return address.replace(/[^A-Za-z0-9]/g, '').toLowerCase()
-}
-
 function hashAndEncode(property: string, cleaningFunction?: (value: string) => string): string {
   return processHashing(property, 'sha256', 'hex', cleaningFunction)
 }
