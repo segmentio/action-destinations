@@ -360,7 +360,7 @@ describe('Tiktok App Events', () => {
       })
     })
 
-    it('should throw an error if any product is missing a product id / content id', async () => {
+    it('should send event when a product is missing content_id', async () => {
       const event = createTestEvent({
         timestamp: timestamp,
         event: 'Checkout Started',
@@ -420,8 +420,9 @@ describe('Tiktok App Events', () => {
         userId: 'testId123'
       })
 
-      await expect(
-        testDestination.testAction('reportAppEvent', {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
         event,
         settings,
         useDefaultMappings: true,
@@ -437,7 +438,13 @@ describe('Tiktok App Events', () => {
           }
         }
       })
-      ).rejects.toThrowError(new Error('content_id is required for event Checkout'))
+
+      expect(responses[0].status).toBe(200)
+      const contents = (responses[0].options.json as { data: { properties: { contents: Record<string, unknown>[] } }[] })
+        .data[0].properties.contents
+      expect(contents[0].content_id).toBe('prod id 1')
+      expect(contents[1].content_id).toBeUndefined()
+      expect(contents[1]).toMatchObject({ price: 99, quantity: 1, content_name: 'vroom toy' })
     })
 
   })

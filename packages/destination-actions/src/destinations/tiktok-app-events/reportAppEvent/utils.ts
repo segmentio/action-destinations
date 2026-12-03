@@ -1,6 +1,5 @@
 import {
   RequestClient,
-  PayloadValidationError,
   IntegrationError,
   InvalidAuthenticationError,
   RetryableError
@@ -17,7 +16,6 @@ import {
   TT_RETRYABLE_ERROR_CODES,
   TT_ALLOWLIST_ERROR_CODE
 } from './constants'
-import { STANDARD_EVENTS, PRODUCT_MAPPING_TYPE } from '../reportAppEvent/fields/common_fields'
 
 export async function send(request: RequestClient, payload: Payload, settings: Settings) {
   const {
@@ -181,7 +179,6 @@ function getAdvertisingId(payload: Payload): string | undefined {
 
 function getProps(payload: Payload): TTBaseProps {
   const {
-    event,
     content_type,
     currency,
     value,
@@ -191,20 +188,6 @@ function getProps(payload: Payload): TTBaseProps {
     search_string,
     contents
   } = payload
-
-  const productMappingType = STANDARD_EVENTS.find(
-    (se) => se.ttEventName === event
-  )?.productMappingType
-
-  if (
-    productMappingType && (productMappingType === PRODUCT_MAPPING_TYPE.SINGLE || productMappingType === PRODUCT_MAPPING_TYPE.MULTIPLE)
-  ) {
-    contents?.forEach(content => {
-      if (!content.content_id) {
-        throw new PayloadValidationError(`content_id is required for event ${event}`);
-      }
-    })
-  }
 
   const requestProperties: TTBaseProps = {
     contents: contents
