@@ -190,7 +190,7 @@ describe('Hubspot.upsertObject validate: hs_object_id as an associated record id
           associations: [{ ...association, id_field_name: 'hs_object_id', id_field_value: '123' }]
         })
 
-        expect(() => validate([payload], syncMode)).toThrow(PayloadValidationError)
+        expect(() => validate([payload], undefined, syncMode)).toThrow(PayloadValidationError)
       }
     )
 
@@ -199,7 +199,7 @@ describe('Hubspot.upsertObject validate: hs_object_id as an associated record id
         associations: [{ ...association, id_field_name: 'hs_object_id', id_field_value: '123' }]
       })
 
-      expect(() => validate([payload], SyncMode.Update)).not.toThrow()
+      expect(() => validate([payload], undefined, SyncMode.Update)).not.toThrow()
     })
 
     it('does not throw, matching how the fixture in validate.test.ts uses an arbitrary mode', () => {
