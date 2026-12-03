@@ -19,6 +19,16 @@ describe('Tiktok Conversions Formatter', () => {
       const result = formatEmails(emails, { 'smart-hashing': true })
       expect(result).toEqual(emails)
     })
+
+    it('should trim and lowercase email addresses before hashing', () => {
+      const result = formatEmails([' BugsBunny@WarnerBros.com '])
+      expect(result).toEqual(['67e28cdcc3e845d3a4da05ca9fe5ddb7320a83b4cc2167f0555a3b04f63511e3'])
+    })
+
+    it('should drop empty and whitespace-only email addresses', () => {
+      const result = formatEmails(['', '   ', 'bugsbunny@warnerbros.com'])
+      expect(result).toEqual(['67e28cdcc3e845d3a4da05ca9fe5ddb7320a83b4cc2167f0555a3b04f63511e3'])
+    })
   })
 
   describe('formatPhones', () => {

@@ -4,11 +4,10 @@ import { processHashing } from '../../../lib/hashing-utils'
  */
 export const formatEmails = (email_addresses: string[] | undefined): string[] => {
   const result: string[] = []
-  if (email_addresses) {
-    email_addresses.forEach((email: string) => {
-      result.push(hashAndEncode(email.toLowerCase()))
-    })
-  }
+  email_addresses?.forEach((email: string) => {
+    const cleaned = email.trim().toLowerCase()
+    if (cleaned) result.push(hashAndEncode(cleaned))
+  })
   return result
 }
 
