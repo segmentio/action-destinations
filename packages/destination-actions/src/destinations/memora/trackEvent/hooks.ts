@@ -15,8 +15,7 @@ import {
   detachSchemaVersion,
   fetchEventSchema,
   listAttachments,
-  listEventSchemas,
-  updateEventSchema
+  listEventSchemas
 } from './schema-client'
 
 export interface SchemaHookOutputs {
@@ -32,7 +31,7 @@ export interface SchemaHookOutputs {
 }
 
 interface SchemaHookInputs {
-  operation: 'create' | 'select' | 'update'
+  operation: 'create' | 'select'
   schemaId?: string
   eventName?: string
   description?: string
@@ -45,34 +44,31 @@ const isOperation = (...ops: string[]): DependsOnConditions => ({
   conditions: ops.map((op) => ({ fieldKey: 'operation', operator: 'is', value: op }))
 })
 const CREATE = isOperation('create')
-const SELECT_OR_UPDATE = isOperation('select', 'update')
-const CREATE_OR_UPDATE = isOperation('create', 'update')
+const SELECT = isOperation('select')
 
 const PROPERTY_TYPES: PropertyDataType[] = ['STRING', 'NUMBER', 'BOOLEAN', 'OBJECT', 'ARRAY', 'DATE']
 
 export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
-  label: 'Create, Select or Update Event Schema',
+  label: 'Create or Select Event Schema',
   description:
-    'Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as "in use") cannot be selected or updated here. Schemas and versions count toward Twilio limits and cannot be deleted.',
+    'Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as "in use") cannot be selected here. Schemas count toward Twilio limits and cannot be deleted.',
   inputFields: {
     operation: {
       label: 'Operation',
-      description:
-        'Create a new schema, select an existing one, or add properties to an existing one (creates a new version, attaches it, then detaches the old version).',
+      description: 'Create a new schema or select an existing one.',
       type: 'string',
       required: true,
       choices: [
         { label: 'Create a new event schema', value: 'create' },
-        { label: 'Select an existing event schema', value: 'select' },
-        { label: 'Add properties to an existing event schema', value: 'update' }
+        { label: 'Select an existing event schema', value: 'select' }
       ]
     },
     schemaId: {
       label: 'Event Schema',
       description: 'The existing event schema to use.',
       type: 'string',
-      required: SELECT_OR_UPDATE,
-      depends_on: SELECT_OR_UPDATE,
+      required: SELECT,
+      depends_on: SELECT,
       dynamic: async (request, { settings }) => {
         try {
           const schemas = await listEventSchemas(request, settings)
@@ -129,13 +125,11 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
     },
     schemaProperties: {
       label: 'Schema Properties',
-      description:
-        'The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.',
+      description: 'The event properties (up to 50).',
       type: 'object',
       multiple: true,
       defaultObjectUI: 'arrayeditor',
-      required: isOperation('update'),
-      depends_on: CREATE_OR_UPDATE,
+      depends_on: CREATE,
       properties: {
         key: { label: 'Key', description: 'The property key.', type: 'string' },
         dataType: {
@@ -190,7 +184,7 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
 /**
  * Each mapping owns one schema. A hook can't see the destination's other mappings, so a schema
  * attached to the producer counts as owned by some mapping; ownSchemaId (this mapping's last
- * saved output) is the one attached schema this mapping may still select or update.
+ * saved output) is the one attached schema this mapping may still select.
  */
 export async function runSchemaHook(
   request: RequestClient,
@@ -203,7 +197,7 @@ export async function runSchemaHook(
     return hookError('Set the Event Producer ID in the destination settings first.', 'MISSING_PRODUCER_ID')
   }
   try {
-    if ((inputs.operation === 'select' || inputs.operation === 'update') && inputs.schemaId) {
+    if (inputs.operation === 'select' && inputs.schemaId) {
       if (inputs.schemaId !== ownSchemaId && (await attachedSchemaIds(request, settings)).has(inputs.schemaId)) {
         return hookError(
           'This event schema is already used by another mapping. Each mapping needs its own schema: create a new one instead.',
@@ -220,11 +214,8 @@ export async function runSchemaHook(
       case 'select':
         result = await selectAndAttach(request, settings, producerId, inputs)
         break
-      case 'update':
-        result = await updateAndReattach(request, settings, producerId, inputs)
-        break
       default:
-        return hookError('Choose an operation: create, select or update.', 'INVALID_OPERATION')
+        return hookError('Choose an operation: create or select.', 'INVALID_OPERATION')
     }
 
     // Switched to a different schema: detach the old one so other mappings can use it.
@@ -319,104 +310,6 @@ async function selectAndAttach(
     schema,
     `Connected event schema "${schema.definition.eventName}" (v${schema.version}), attached to the producer.`
   )
-}
-
-/**
- * Adds properties as a new schema version, make-before-break:
- * 1. create the next version, 2. attach it, 3. detach the producer's older versions of this schema.
- * Detaching last means events keep validating if any step fails. Re-running with the same inputs
- * after a partial failure is safe: existing identical properties are skipped, and an
- * already-attached version is treated as attached.
- */
-async function updateAndReattach(
-  request: RequestClient,
-  settings: Settings,
-  producerId: string,
-  inputs: SchemaHookInputs
-): Promise<ActionHookResponse<SchemaHookOutputs>> {
-  if (!inputs.schemaId) return hookError('Select the event schema to update.', 'INVALID_INPUT')
-  const requested = normalizeProperties(inputs.schemaProperties)
-  if (requested.length === 0) return hookError('List at least one property to add.', 'INVALID_INPUT')
-
-  const { schema: current, etag } = await fetchEventSchema(request, settings, inputs.schemaId)
-  if (current.definition.type !== 'CUSTOM_SCHEMA') {
-    return hookError('Only custom event schemas can be updated.', 'INVALID_INPUT')
-  }
-
-  const existing = new Map(current.definition.eventProperties.map((p) => [p.key, p]))
-  const toAdd: EventSchemaProperty[] = []
-  for (const property of requested) {
-    const match = existing.get(property.key)
-    if (match) {
-      if (match.dataType !== property.dataType) {
-        return hookError(
-          `Property "${property.key}" already exists as ${match.dataType}. Changing a property type is not supported.`,
-          'INVALID_INPUT'
-        )
-      }
-      continue // already in the schema (e.g. re-run after a partial failure)
-    }
-    if (property.isRequired) {
-      return hookError(
-        `New property "${property.key}" must be optional, otherwise events already in flight would fail validation.`,
-        'INVALID_INPUT'
-      )
-    }
-    toAdd.push(property)
-  }
-
-  const merged = [...current.definition.eventProperties, ...toAdd]
-  if (merged.length > 50) return hookError('A schema can have at most 50 properties.', 'INVALID_INPUT')
-
-  let next = current
-  if (toAdd.length > 0) {
-    if (!etag) throw new ControlPlaneError('The control plane did not return an ETag for the schema.', 500)
-    try {
-      next = await updateEventSchema(request, settings, current.schemaId, etag, { eventProperties: merged })
-    } catch (error) {
-      if (error instanceof ControlPlaneError && error.code === ERROR_CODES.PRECONDITION_FAILED) {
-        return hookError('The schema changed while updating. Run this again.', 'PRECONDITION_FAILED')
-      }
-      throw error
-    }
-  }
-
-  // Step 2: attach the new version before detaching anything.
-  await attachIdempotent(request, settings, producerId, next)
-
-  // Step 3: detach this schema's other versions from the producer. The new version is already
-  // attached, so a failure here is reported as a warning, never as a failed hook.
-  const failedDetaches: number[] = []
-  let attachments: Awaited<ReturnType<typeof listAttachments>>
-  try {
-    attachments = await listAttachments(request, settings, producerId)
-  } catch (error) {
-    return success(
-      next,
-      `Event schema "${next.definition.eventName}" v${
-        next.version
-      } is attached to the producer, but older versions could not be listed for detaching (${errorMessage(
-        error
-      )}). Run this again to retry.`
-    )
-  }
-  for (const attachment of attachments) {
-    if (attachment.schemaId !== next.schemaId || attachment.version === next.version) continue
-    try {
-      await detachSchemaVersion(request, settings, producerId, attachment.attachmentId)
-    } catch (error) {
-      if (error instanceof ControlPlaneError && error.code === ERROR_CODES.ATTACHMENT_NOT_FOUND) continue
-      failedDetaches.push(attachment.version)
-    }
-  }
-
-  const name = next.definition.eventName
-  const added = toAdd.length > 0 ? `Added ${toAdd.map((p) => p.key).join(', ')}; ` : 'No new properties; '
-  const warning =
-    failedDetaches.length > 0
-      ? ` Could not detach older version(s) ${failedDetaches.join(', ')}; run this again to retry.`
-      : ''
-  return success(next, `${added}event schema "${name}" v${next.version} is attached to the producer.${warning}`)
 }
 
 async function attachIdempotent(

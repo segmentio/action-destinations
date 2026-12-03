@@ -86,7 +86,7 @@ export function getConnectedSchema(hookOutputs: Record<string, any> | undefined)
   const outputs = hookOutputs?.onMappingSave?.outputs as Partial<SchemaHookOutputs> | undefined
   if (!outputs?.schemaName) {
     throw new IntegrationError(
-      'No event schema is connected to this mapping. Run "Create, Select or Update Event Schema" in the mapping first.',
+      'No event schema is connected to this mapping. Run "Create or Select Event Schema" in the mapping first.',
       'INVALID_CONFIGURATION',
       400
     )

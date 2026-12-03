@@ -238,12 +238,12 @@
       "syncMode": null,
       "hooks": {
         "onMappingSave": {
-          "label": "Create, Select or Update Event Schema",
-          "description": "Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as \"in use\") cannot be selected or updated here. Schemas and versions count toward Twilio limits and cannot be deleted.",
+          "label": "Create or Select Event Schema",
+          "description": "Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as \"in use\") cannot be selected here. Schemas count toward Twilio limits and cannot be deleted.",
           "inputFields": {
             "operation": {
               "label": "Operation",
-              "description": "Create a new schema, select an existing one, or add properties to an existing one (creates a new version, attaches it, then detaches the old version).",
+              "description": "Create a new schema or select an existing one.",
               "type": "string",
               "required": true,
               "multiple": false,
@@ -258,10 +258,6 @@
                 {
                   "label": "Select an existing event schema",
                   "value": "select"
-                },
-                {
-                  "label": "Add properties to an existing event schema",
-                  "value": "update"
                 }
               ],
               "placeholder": null,
@@ -289,11 +285,6 @@
                     "fieldKey": "operation",
                     "operator": "is",
                     "value": "select"
-                  },
-                  {
-                    "fieldKey": "operation",
-                    "operator": "is",
-                    "value": "update"
                   }
                 ]
               },
@@ -312,11 +303,6 @@
                     "fieldKey": "operation",
                     "operator": "is",
                     "value": "select"
-                  },
-                  {
-                    "fieldKey": "operation",
-                    "operator": "is",
-                    "value": "update"
                   }
                 ]
               },
@@ -507,18 +493,9 @@
             },
             "schemaProperties": {
               "label": "Schema Properties",
-              "description": "The event properties (up to 50). When adding properties to an existing schema, list only the new ones; they must be optional so in-flight events keep validating.",
+              "description": "The event properties (up to 50).",
               "type": "object",
-              "required": {
-                "match": "any",
-                "conditions": [
-                  {
-                    "fieldKey": "operation",
-                    "operator": "is",
-                    "value": "update"
-                  }
-                ]
-              },
+              "required": false,
               "multiple": true,
               "allowNull": false,
               "dynamic": false,
@@ -656,11 +633,6 @@
                     "fieldKey": "operation",
                     "operator": "is",
                     "value": "create"
-                  },
-                  {
-                    "fieldKey": "operation",
-                    "operator": "is",
-                    "value": "update"
                   }
                 ]
               },
