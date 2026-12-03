@@ -23,6 +23,7 @@ export interface TTUser {
   phone?: string[]
   email?: string[]
   idfa?: string
+  gaid?: string
   idfv?: string
   ip?: string
   user_agent?: string
