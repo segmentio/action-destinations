@@ -49,10 +49,16 @@ const attachment = (version: number) => ({
 
 const cpError = (status: number, code: number, message: string) => ({ status, code, message, more_info: '' })
 
-const runHook = (hookInputs: Record<string, unknown>, hookSettings: Record<string, unknown> = settings) =>
+// By default the mapping already owns SCHEMA_ID, so select/update skip the in-use check.
+const runHook = (
+  hookInputs: Record<string, unknown>,
+  hookSettings: Record<string, unknown> = settings,
+  ownSchemaId: string | undefined = SCHEMA_ID
+) =>
   testDestination.actions.trackEvent.executeHook('onMappingSave', {
     settings: hookSettings as any,
     hookInputs: hookInputs as any,
+    hookOutputs: { onMappingSave: { inputs: {}, outputs: { schemaId: ownSchemaId } } } as any,
     payload: {} as any,
     mapping: {} as any
   } as any)
@@ -242,6 +248,41 @@ describe('Memora trackEvent', () => {
 
       expect(result.error).toBeUndefined()
       expect(result.savedData?.schemaVersion).toBe(2)
+    })
+
+    describe('one schema per mapping', () => {
+      const OTHER_ID = 'events_evsch_other0000000000000000000000'
+      const listAttachmentsReply = (attachments: unknown[]) =>
+        nock(EVENTS_BASE_URL)
+          .get(`${CP}/EventProducers/${PRODUCER_ID}/EventSchemaAttachments`)
+          .query(true)
+          .reply(200, { eventSchemaAttachments: attachments, meta: { key: 'x', pageSize: 50 } })
+
+      it('rejects a schema another mapping uses', async () => {
+        listAttachmentsReply([attachment(2)])
+
+        const result = await runHook({ operation: 'select', schemaId: SCHEMA_ID }, settings, OTHER_ID)
+
+        expect(result.error?.code).toBe('SCHEMA_IN_USE')
+      })
+
+      it('detaches the previous schema when the mapping switches schemas', async () => {
+        const previous = { ...attachment(1), attachmentId: 'events_evatt_previous', schemaId: OTHER_ID }
+        listAttachmentsReply([previous]) // in-use check: SCHEMA_ID is free
+        nock(EVENTS_BASE_URL).get(`${CP}/EventSchemas/${SCHEMA_ID}`).reply(200, schemaVersion(2), { ETag: '"v2"' })
+        nock(EVENTS_BASE_URL)
+          .post(`${CP}/EventProducers/${PRODUCER_ID}/EventSchemaAttachments`)
+          .reply(201, attachment(2))
+        listAttachmentsReply([previous, attachment(2)])
+        nock(EVENTS_BASE_URL)
+          .delete(`${CP}/EventProducers/${PRODUCER_ID}/EventSchemaAttachments/events_evatt_previous`)
+          .reply(204)
+
+        const result = await runHook({ operation: 'select', schemaId: SCHEMA_ID }, settings, OTHER_ID)
+
+        expect(result.error).toBeUndefined()
+        expect(result.savedData?.schemaId).toBe(SCHEMA_ID)
+      })
     })
 
     describe('update (add properties)', () => {

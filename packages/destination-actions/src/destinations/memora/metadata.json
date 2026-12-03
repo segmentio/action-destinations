@@ -239,7 +239,7 @@
       "hooks": {
         "onMappingSave": {
           "label": "Create, Select or Update Event Schema",
-          "description": "Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping sends one event type, which needs its own schema. Schemas and versions count toward Twilio limits and cannot be deleted.",
+          "description": "Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as \"in use\") cannot be selected or updated here. Schemas and versions count toward Twilio limits and cannot be deleted.",
           "inputFields": {
             "operation": {
               "label": "Operation",

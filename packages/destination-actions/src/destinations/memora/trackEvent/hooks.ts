@@ -53,7 +53,7 @@ const PROPERTY_TYPES: PropertyDataType[] = ['STRING', 'NUMBER', 'BOOLEAN', 'OBJE
 export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
   label: 'Create, Select or Update Event Schema',
   description:
-    'Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping sends one event type, which needs its own schema. Schemas and versions count toward Twilio limits and cannot be deleted.',
+    'Connect this mapping to a Twilio event schema and attach it to your Event Producer. Each mapping owns one schema: a schema already used by another mapping (shown as "in use") cannot be selected or updated here. Schemas and versions count toward Twilio limits and cannot be deleted.',
   inputFields: {
     operation: {
       label: 'Operation',
@@ -76,10 +76,16 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
       dynamic: async (request, { settings }) => {
         try {
           const schemas = await listEventSchemas(request, settings)
+          const inUse = await attachedSchemaIds(request, settings).catch(() => new Set<string>())
           return {
             choices: schemas
               .filter((s) => s.definition?.type === 'CUSTOM_SCHEMA')
-              .map((s) => ({ label: `${s.definition.eventName} (v${s.version})`, value: s.schemaId }))
+              .map((s) => ({
+                label: `${s.definition.eventName} (v${s.version})${
+                  inUse.has(s.schemaId) ? ' — in use by a mapping' : ''
+                }`,
+                value: s.schemaId
+              }))
           }
         } catch (error) {
           return { choices: [], error: { message: errorMessage(error), code: 'FETCH_SCHEMAS_FAILED' } }
@@ -175,32 +181,90 @@ export const schemaHook: ActionHookDefinition<Settings, any, any, any, any> = {
       required: true
     }
   },
-  performHook: async (request, { settings, hookInputs }) => {
-    return runSchemaHook(request, settings, (hookInputs ?? {}) as SchemaHookInputs)
+  performHook: async (request, { settings, hookInputs, hookOutputs }) => {
+    const ownSchemaId = (hookOutputs as any)?.onMappingSave?.outputs?.schemaId as string | undefined
+    return runSchemaHook(request, settings, (hookInputs ?? {}) as SchemaHookInputs, ownSchemaId)
   }
 }
 
+/**
+ * Each mapping owns one schema. A hook can't see the destination's other mappings, so a schema
+ * attached to the producer counts as owned by some mapping; ownSchemaId (this mapping's last
+ * saved output) is the one attached schema this mapping may still select or update.
+ */
 export async function runSchemaHook(
   request: RequestClient,
   settings: Settings,
-  inputs: SchemaHookInputs
+  inputs: SchemaHookInputs,
+  ownSchemaId?: string
 ): Promise<ActionHookResponse<SchemaHookOutputs>> {
-  if (!settings.producerId) {
+  const producerId = settings.producerId
+  if (!producerId) {
     return hookError('Set the Event Producer ID in the destination settings first.', 'MISSING_PRODUCER_ID')
   }
   try {
+    if ((inputs.operation === 'select' || inputs.operation === 'update') && inputs.schemaId) {
+      if (inputs.schemaId !== ownSchemaId && (await attachedSchemaIds(request, settings)).has(inputs.schemaId)) {
+        return hookError(
+          'This event schema is already used by another mapping. Each mapping needs its own schema: create a new one instead.',
+          'SCHEMA_IN_USE'
+        )
+      }
+    }
+
+    let result: ActionHookResponse<SchemaHookOutputs>
     switch (inputs.operation) {
       case 'create':
-        return await createAndAttach(request, settings, settings.producerId, inputs)
+        result = await createAndAttach(request, settings, producerId, inputs)
+        break
       case 'select':
-        return await selectAndAttach(request, settings, settings.producerId, inputs)
+        result = await selectAndAttach(request, settings, producerId, inputs)
+        break
       case 'update':
-        return await updateAndReattach(request, settings, settings.producerId, inputs)
+        result = await updateAndReattach(request, settings, producerId, inputs)
+        break
       default:
         return hookError('Choose an operation: create, select or update.', 'INVALID_OPERATION')
     }
+
+    // Switched to a different schema: detach the old one so other mappings can use it.
+    const newSchemaId = result.savedData?.schemaId
+    if (ownSchemaId && newSchemaId && newSchemaId !== ownSchemaId) {
+      const warning = await releaseSchema(request, settings, producerId, ownSchemaId)
+      if (warning) result.successMessage = `${result.successMessage ?? ''} ${warning}`.trim()
+    }
+    return result
   } catch (error) {
     return hookError(errorMessage(error), errorCode(error))
+  }
+}
+
+async function attachedSchemaIds(request: RequestClient, settings: Settings): Promise<Set<string>> {
+  if (!settings.producerId) return new Set()
+  const attachments = await listAttachments(request, settings, settings.producerId)
+  return new Set(attachments.map((a) => a.schemaId))
+}
+
+/** Detaches every version of a schema. Returns a warning on failure; never fails the hook. */
+async function releaseSchema(
+  request: RequestClient,
+  settings: Settings,
+  producerId: string,
+  schemaId: string
+): Promise<string | undefined> {
+  try {
+    const attachments = await listAttachments(request, settings, producerId)
+    for (const attachment of attachments) {
+      if (attachment.schemaId !== schemaId) continue
+      try {
+        await detachSchemaVersion(request, settings, producerId, attachment.attachmentId)
+      } catch (error) {
+        if (!(error instanceof ControlPlaneError && error.code === ERROR_CODES.ATTACHMENT_NOT_FOUND)) throw error
+      }
+    }
+    return undefined
+  } catch (error) {
+    return `The previous schema could not be detached (${errorMessage(error)}), so it still shows as in use.`
   }
 }
 
