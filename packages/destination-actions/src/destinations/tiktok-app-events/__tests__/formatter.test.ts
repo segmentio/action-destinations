@@ -19,6 +19,16 @@ describe('Tiktok Conversions Formatter', () => {
       const result = formatEmails(emails, { 'smart-hashing': true })
       expect(result).toEqual(emails)
     })
+
+    it('should trim and lowercase email addresses before hashing', () => {
+      const result = formatEmails([' BugsBunny@WarnerBros.com '])
+      expect(result).toEqual(['67e28cdcc3e845d3a4da05ca9fe5ddb7320a83b4cc2167f0555a3b04f63511e3'])
+    })
+
+    it('should drop empty and whitespace-only email addresses', () => {
+      const result = formatEmails(['', '   ', 'bugsbunny@warnerbros.com'])
+      expect(result).toEqual(['67e28cdcc3e845d3a4da05ca9fe5ddb7320a83b4cc2167f0555a3b04f63511e3'])
+    })
   })
 
   describe('formatPhones', () => {
@@ -39,22 +49,44 @@ describe('Tiktok Conversions Formatter', () => {
       const result = formatPhones(phones, { 'smart-hashing': true })
       expect(result).toEqual(phones)
     })
+
+    it('should normalize phone numbers to E.164 before hashing', () => {
+      const expected = ['36a2cef4ff9bf7a1abd2a93359136b870393be4106e6c5d19b72ff564f9deca4'] // sha256('+14155550123')
+      expect(formatPhones(['+14155550123'])).toEqual(expected)
+      expect(formatPhones(['+1 (415) 555-0123'])).toEqual(expected)
+      expect(formatPhones(['001 415.555.0123'])).toEqual(expected)
+    })
+
+    it('should keep a single leading 0 so national numbers cannot match another country', () => {
+      expect(formatPhones(['07700 900123'])).toEqual([
+        '3809ebb019acc249e8f02cc25d195cc443f44a9c28f41a83bdd2ed21313bfb88' // sha256('+07700900123')
+      ])
+      expect(formatPhones(['07700 900123'])).not.toEqual(formatPhones(['+7700900123']))
+    })
+
+    it('should keep up to 15 digits', () => {
+      expect(formatPhones(['+123456789012345'])).not.toEqual(formatPhones(['+12345678901234']))
+      expect(formatPhones(['+1234567890123456'])).toEqual(formatPhones(['+123456789012345']))
+    })
+
+    it('should drop phone numbers with no digits', () => {
+      expect(formatPhones(['', '   ', 'n/a', '+'])).toEqual([])
+    })
   })
 
   describe('formatAdvertisingId', () => {
-    it('should hash and encode iOS advertising IDs correctly by lowercasing it before hashing', () => {
-      const result = formatAdvertisingId("7A3CBEA0-BDF5-11E4-8DFC-AA07A5B093DB", true)
+    it('should lowercase and trim advertising IDs before hashing', () => {
+      const result = formatAdvertisingId(" 7A3CBEA0-BDF5-11E4-8DFC-AA07A5B093DB ")
       expect(result).toEqual('08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1')
-    })
-
-    it('should hash and encode Android advertising IDs correctly', () => {
-      const result = formatAdvertisingId("7A3CBEA0-BDF5-11E4-8DFC-AA07A5B093DB", false)
-      expect(result).toEqual('d476ca08c0b93013e1dd2ca4d59b225c927355ce5bf6e0cfd222590a89c7dedb')
     })
 
     it('should not hash and encode already hashed advertising IDs', () => {
-      const result = formatAdvertisingId("08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1", false)
+      const result = formatAdvertisingId("08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1")
       expect(result).toEqual('08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1')
+    })
+
+    it('should drop all-zero advertising IDs', () => {
+      expect(formatAdvertisingId('00000000-0000-0000-0000-000000000000')).toBeUndefined()
     })
   })
 })

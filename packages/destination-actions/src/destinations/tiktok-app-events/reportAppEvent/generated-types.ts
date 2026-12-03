@@ -10,7 +10,7 @@ export interface Payload {
    */
   event: string
   /**
-   * Any hashed ID that can identify a unique user/session.
+   * A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.
    */
   event_id?: string
   /**
@@ -18,7 +18,7 @@ export interface Payload {
    */
   timestamp?: string
   /**
-   * A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.
+   * A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.
    */
   phone_number?: string[]
   /**
@@ -30,11 +30,11 @@ export interface Payload {
    */
   advertising_id?: string
   /**
-   * Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the mobile app where the event took place.
    */
   app: {
     /**
-     * For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.
+     * For iOS apps, use the numeric App Store ID from the App Store URL (e.g. 343200656). The default mapping sends the bundle identifier, which is correct for Android only, so replace it with your App Store ID for iOS events. For Android apps, use the package name from the Google Play URL, or the package name if the app is not on Google Play.
      */
     app_id: string
     /**
@@ -47,7 +47,7 @@ export interface Payload {
     app_version?: string
   }
   /**
-   * Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the ad that led to the app event.
    */
   ad?: {
     /**
@@ -105,10 +105,6 @@ export interface Payload {
     ad_tracking_enabled?: boolean
   }
   /**
-   * Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).
-   */
-  external_id?: string[]
-  /**
    * The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).
    */
   locale?: string
@@ -125,7 +121,7 @@ export interface Payload {
    */
   user_agent?: string
   /**
-   * Related item details for the event.
+   * Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   contents?: {
     /**
@@ -133,7 +129,7 @@ export interface Payload {
      */
     price?: number
     /**
-     * Number of items.
+     * Number of items. Recommended for Checkout.
      */
     quantity?: number
     /**
@@ -162,15 +158,15 @@ export interface Payload {
    */
   num_items?: number
   /**
-   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.
+   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   content_type?: string
   /**
-   * Currency for the value specified as ISO 4217 code.
+   * ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   currency?: string
   /**
-   * Value of the order or items sold.
+   * Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   value?: number
   /**

@@ -1,5 +1,4 @@
 import { APP_STATUS } from './constants'
-import { PRODUCT_MAPPING_TYPE } from './fields/common_fields'
 export interface TTJSON {
   event_source: string
   event_source_id: string
@@ -20,10 +19,10 @@ interface TTDataItem {
 }
 
 export interface TTUser {
-  external_id?: string[]
   phone?: string[]
   email?: string[]
   idfa?: string
+  gaid?: string
   idfv?: string
   ip?: string
   user_agent?: string
@@ -51,7 +50,7 @@ export interface TTAd {
 }
 
 export interface TTBaseProps {
-  contents: TTContentItem[]
+  contents?: TTContentItem[]
   content_type?: string
   currency?: string
   value?: number
@@ -70,10 +69,8 @@ interface TTContentItem {
   brand?: string
 }
 
-export type ProductMappingType = typeof PRODUCT_MAPPING_TYPE[keyof typeof PRODUCT_MAPPING_TYPE]
-
-export interface StandardEventItem {
-  key: string,
-  ttEventName: string,
-  productMappingType: ProductMappingType
+export interface TTResponse {
+  code?: number
+  message?: string
+  request_id?: string
 }

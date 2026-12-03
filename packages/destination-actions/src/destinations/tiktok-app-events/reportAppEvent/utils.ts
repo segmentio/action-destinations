@@ -1,12 +1,23 @@
-import { RequestClient, PayloadValidationError } from '@segment/actions-core'
+import {
+  RequestClient,
+  IntegrationError,
+  InvalidAuthenticationError,
+  RetryableError
+} from '@segment/actions-core'
 import { Payload } from './generated-types'
 import { Settings } from '../generated-types'
-import { formatEmails, formatPhones, formatUserIds, formatAdvertisingId } from './formatter'
-import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus } from './types'
-import { APP_STATUS } from './constants'
-import { STANDARD_EVENTS, PRODUCT_MAPPING_TYPE } from '../reportAppEvent/fields/common_fields'
+import { formatEmails, formatPhones, formatAdvertisingId } from './formatter'
+import { TTJSON, TTBaseProps, TTUser, TTApp, TTAd, AppStatus, TTResponse } from './types'
+import {
+  APP_STATUS,
+  TT_SUCCESS_CODES,
+  TT_AUTH_ERROR_CODES,
+  TT_RATE_LIMIT_ERROR_CODES,
+  TT_RETRYABLE_ERROR_CODES,
+  TT_ALLOWLIST_ERROR_CODE
+} from './constants'
 
-export function send(request: RequestClient, payload: Payload, settings: Settings): Promise<unknown> {  
+export async function send(request: RequestClient, payload: Payload, settings: Settings) {
   const {
     event_source,
     event,
@@ -44,20 +55,48 @@ export function send(request: RequestClient, payload: Payload, settings: Setting
     ]
   }
 
-  return request('https://business-api.tiktok.com/open_api/v1.3/event/track/', {
+  const response = await request<TTResponse>('https://business-api.tiktok.com/open_api/v1.3/event/track/', {
     method: 'post',
     json: requestJson
   })
+
+  const { code, message } = response.data ?? {}
+  if (typeof code === 'number' && !TT_SUCCESS_CODES.includes(code)) {
+    throw getTikTokError(code, message)
+  }
+
+  return response
+}
+
+function getTikTokError(code: number, message = 'Unknown error'): Error {
+  const errorMessage = `TikTok error ${code}: ${message}`
+  if (TT_AUTH_ERROR_CODES.includes(code)) {
+    return new InvalidAuthenticationError(errorMessage)
+  }
+  if (TT_RATE_LIMIT_ERROR_CODES.includes(code)) {
+    return new RetryableError(errorMessage, 429)
+  }
+  if (TT_RETRYABLE_ERROR_CODES.includes(code)) {
+    return new RetryableError(errorMessage, 500)
+  }
+  if (code === TT_ALLOWLIST_ERROR_CODE) {
+    return new IntegrationError(
+      'TikTok App Events is allowlist-only. Contact your TikTok representative to enable it.',
+      `TIKTOK_${code}`,
+      400
+    )
+  }
+  return new IntegrationError(errorMessage, `TIKTOK_${code}`, 400)
 }
 
 function getUser(payload: Payload): TTUser {
   const { 
     phone_number, 
-    email, 
-    external_id, 
-    ip, 
+    email,
+    ip,
     user_agent, 
     locale,
+    advertising_id,
     device_details: {
       device_type,
       device_id
@@ -66,12 +105,10 @@ function getUser(payload: Payload): TTUser {
 
   const phone_numbers = formatPhones(phone_number)
   const emails = formatEmails(email)
-  const userIds = formatUserIds(external_id)  
   const attStatus = getATTStatus(payload)
-  const advertisingId = getAdvertisingId(payload)
+  const advertisingId = formatAdvertisingId(advertising_id)
 
   const requestUser: TTUser = {
-    ...(userIds && userIds.length > 0 ? { external_id: userIds } : {}), // Jae to check if external ids are supported with app events
     ...(phone_numbers && phone_numbers.length > 0 ? { phone: phone_numbers } : {}),
     ...(emails && emails.length > 0 ? { email: emails } : {}),
     ...(advertisingId && device_type?.toLocaleLowerCase() === 'ios' ? { idfa: advertisingId } : {}),
@@ -115,32 +152,8 @@ function getATTStatus(payload: Payload): AppStatus {
   }
 }
 
-function getAdvertisingId(payload: Payload): string | undefined {
-  const { 
-    advertising_id,
-    device_details: { device_type } = {}
-  } = payload;
-
-  if (!advertising_id || !device_type) {
-    return undefined
-  }
-
-  const platform = device_type.toLocaleLowerCase()
-
-  if (platform === 'ios') {
-    return formatAdvertisingId(advertising_id, true)
-  }
-
-  if (platform === 'android') {
-    return formatAdvertisingId(advertising_id, false)
-  }
-
-  return undefined
-}
-
 function getProps(payload: Payload): TTBaseProps {
   const {
-    event,
     content_type,
     currency,
     value,
@@ -151,31 +164,19 @@ function getProps(payload: Payload): TTBaseProps {
     contents
   } = payload
 
-  const productMappingType = STANDARD_EVENTS.find(
-    (se) => se.ttEventName === event
-  )?.productMappingType
-
-  if (
-    productMappingType && (productMappingType === PRODUCT_MAPPING_TYPE.SINGLE || productMappingType === PRODUCT_MAPPING_TYPE.MULTIPLE)
-  ) {
-    contents?.forEach(content => {
-      if (!content.content_id) {
-        throw new PayloadValidationError(`content_id is required for event ${event}`);
-      }
-    })
-  }
-
   const requestProperties: TTBaseProps = {
-    contents: contents
-      ? contents.map(({ price, quantity, content_category, content_id, content_name, brand }) => ({
-          ...(price ? { price } : {}),
-          ...(typeof quantity === 'number' ? { quantity } : {}),
-          ...(content_category ? { content_category } : {}),
-          ...(content_id ? { content_id } : {}),
-          ...(content_name ? { content_name } : {}),
-          ...(brand ? { brand } : {})
-        }))
-      : [],
+    ...(contents?.length
+      ? {
+          contents: contents.map(({ price, quantity, content_category, content_id, content_name, brand }) => ({
+            ...(typeof price === 'number' ? { price } : {}),
+            ...(typeof quantity === 'number' ? { quantity } : {}),
+            ...(content_category ? { content_category } : {}),
+            ...(content_id ? { content_id } : {}),
+            ...(content_name ? { content_name } : {}),
+            ...(brand ? { brand } : {})
+          }))
+        }
+      : {}),
     ...(content_type !== undefined && { content_type }),
     ...(currency !== undefined && { currency }),
     ...(value !== undefined && { value }),
