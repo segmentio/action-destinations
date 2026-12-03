@@ -180,7 +180,8 @@ export const common_fields: Record<string, InputField> = {
   event_id: {
     label: 'Event ID',
     type: 'string',
-    description: 'Any hashed ID that can identify a unique user/session.',
+    description:
+      'A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.',
     default: {
       '@path': '$.messageId'
     }
