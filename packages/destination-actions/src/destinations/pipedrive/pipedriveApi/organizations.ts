@@ -1,7 +1,7 @@
 import { ModifiedResponse } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
 
-export interface Organization {
+export interface Organization extends Record<string, unknown> {
   name?: string
   add_time?: string
   visible_to?: string

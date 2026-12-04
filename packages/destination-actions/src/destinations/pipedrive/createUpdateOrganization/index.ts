@@ -2,10 +2,14 @@ import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import { createOrUpdateOrganizationById, Organization } from '../pipedriveApi/organizations'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import { createOrUpdateOrganizationById } from '../pipedriveApi/organizations'
+import { buildV1, buildV2 } from '../build'
+import { organizationSpec } from '../entities'
+import { addressObject, customFieldsDescription, labelIds, optionNote, ownerId } from '../fields'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
+const optionHandler = PipedriveClient.optionHandler
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Create or Update Organization',
@@ -53,42 +57,85 @@ const action: ActionDefinition<Settings, Payload> = {
     add_time: {
       label: 'Created At',
       description:
-        'If the organization is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS',
+        'If the organization is created, use this timestamp as the creation timestamp. Ignored when the organization is updated. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime'
+    },
+    address: {
+      label: 'Address',
+      description: 'Address of the organization.',
+      type: 'object',
+      defaultObjectUI: 'keyvalue',
+      properties: addressObject('organization')
+    },
+    annual_revenue: {
+      label: 'Annual Revenue',
+      description: `Annual revenue option.${optionNote}`,
+      type: 'string',
+      dynamic: true
+    },
+    employee_count: {
+      label: 'Employee Count',
+      description: 'Number of employees.',
+      type: 'integer'
+    },
+    industry: {
+      label: 'Industry',
+      description: `Industry option.${optionNote}`,
+      type: 'string',
+      dynamic: true
+    },
+    label_ids: labelIds,
+    linkedin: {
+      label: 'LinkedIn',
+      description: 'LinkedIn URL of the organization.',
+      type: 'string'
+    },
+    owner_id: ownerId,
+    website: {
+      label: 'Website',
+      description: 'Website of the organization.',
+      type: 'string'
     },
     custom_fields: {
       label: 'Custom fields',
-      description: 'New values for custom fields.',
+      description: customFieldsDescription,
       type: 'object',
       required: false
     }
   },
 
   dynamicFields: {
-    match_field: fieldHandler('organization')
+    match_field: fieldHandler('organization'),
+    industry: optionHandler('organization', 'industry'),
+    annual_revenue: optionHandler('organization', 'annual_revenue')
   },
 
-  perform: async (request, { payload, settings }) => {
+  perform: async (request, { payload, settings, features }) => {
+    const apiV2 = useApiV2(features)
     const searchField = payload.match_field || settings.organizationField || 'id'
 
-    const client = new PipedriveClient(settings, request)
+    const client = new PipedriveClient(settings, request, apiV2)
 
     const organizationId = await client.getId('organization', searchField, payload.match_value)
 
-    const organization: Organization = {
-      name: payload.name,
-      add_time: payload.add_time ? `${payload.add_time}` : undefined,
-      visible_to: payload.visible_to
+    const input = {
+      spec: organizationSpec,
+      payload,
+      custom: payload.custom_fields,
+      // if doing a create, write the match_field and match_value data to the new Organization object
+      match:
+        !organizationId && payload.match_field && payload.match_value
+          ? { key: payload.match_field, value: payload.match_value }
+          : undefined,
+      isUpdate: !!organizationId,
+      request,
+      domain: settings.domain
     }
 
-    if (!organizationId)
-      if (payload.match_field && payload.match_value)
-        // if doing a create, write the match_field and match_value data to the new Organization object's custom field
-        Object.assign(organization, { [payload.match_field]: payload.match_value })
-
-    addCustomFieldsFromPayloadToEntity(payload, organization)
-
-    return createOrUpdateOrganizationById(request, settings.domain, organizationId, organization)
+    if (apiV2) {
+      return client.createUpdateV2('organizations', organizationId, await buildV2(input))
+    }
+    return createOrUpdateOrganizationById(request, settings.domain, organizationId, await buildV1(input))
   }
 }
 

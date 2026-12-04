@@ -3,8 +3,13 @@ import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import { Activity, createUpdateActivity } from '../pipedriveApi/activities'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
+import { buildV1, buildV2 } from '../build'
+import { activitySpec } from '../entities'
+import { optionNote, ownerId } from '../fields'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
+const optionHandler = PipedriveClient.optionHandler
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Create or update an Activity',
@@ -142,6 +147,36 @@ const action: ActionDefinition<Settings, Payload> = {
       default: {
         '@path': '$.properties.done'
       }
+    },
+    add_time: {
+      label: 'Created At',
+      description: 'If the activity is created, use this timestamp as the creation timestamp. Ignored on updates.',
+      type: 'datetime'
+    },
+    busy: {
+      label: 'Busy',
+      description: 'Whether the activity marks the assignee as busy in the calendar.',
+      type: 'boolean'
+    },
+    lead_id: {
+      label: 'Lead ID',
+      description: 'ID of the lead to link the activity to. Only used when the activity is created.',
+      type: 'string'
+    },
+    marked_as_done_time: {
+      label: 'Marked As Done Time',
+      description: 'When the activity was marked as done.',
+      type: 'datetime'
+    },
+    owner_id: {
+      ...ownerId,
+      description: 'ID of the Pipedrive user who owns the activity.'
+    },
+    priority: {
+      label: 'Priority',
+      description: `Priority option.${optionNote}`,
+      type: 'string',
+      dynamic: true
     }
   },
 
@@ -152,11 +187,13 @@ const action: ActionDefinition<Settings, Payload> = {
     type: async (request, { settings }) => {
       const client = new PipedriveClient(settings, request)
       return client.getActivityTypes()
-    }
+    },
+    priority: optionHandler('activity', 'priority')
   },
 
-  perform: async (request, { payload, settings }) => {
-    const client = new PipedriveClient(settings, request)
+  perform: async (request, { payload, settings, features }) => {
+    const apiV2 = useApiV2(features)
+    const client = new PipedriveClient(settings, request, apiV2)
 
     const personSearchField = payload.person_match_field || settings.personField || 'id'
     const organizationSearchField = payload.organization_match_field || settings.organizationField || 'id'
@@ -168,21 +205,24 @@ const action: ActionDefinition<Settings, Payload> = {
       client.getId('deal', dealSearchField, payload.deal_match_value)
     ])
 
-    const activity: Activity = {
-      id: payload.activity_id,
-      subject: payload.subject,
-      type: payload.type,
-      public_description: payload.description,
-      note: payload.note,
-      due_date: payload.due_date,
-      due_time: payload.due_time,
-      duration: payload.duration,
-      done: payload.done,
-      person_id: personId || undefined,
-      org_id: organizationId || undefined,
-      deal_id: dealId || undefined
+    const input = {
+      spec: activitySpec,
+      payload: {
+        ...payload,
+        public_description: payload.description,
+        person_id: personId || undefined,
+        org_id: organizationId || undefined,
+        deal_id: dealId || undefined
+      },
+      isUpdate: !!payload.activity_id,
+      request,
+      domain: settings.domain
     }
 
+    if (apiV2) {
+      return client.createUpdateV2('activities', payload.activity_id, await buildV2(input))
+    }
+    const activity: Activity = { id: payload.activity_id, ...(await buildV1(input)) }
     return createUpdateActivity(client, activity)
   }
 }

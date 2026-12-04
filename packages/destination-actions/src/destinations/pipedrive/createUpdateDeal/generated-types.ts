@@ -62,11 +62,47 @@ export interface Payload {
    */
   visible_to?: string
   /**
-   * If the deal is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS
+   * If the deal is created, use this timestamp as the creation timestamp. Ignored when the deal is updated. Format: YYY-MM-DD HH:MM:SS
    */
   add_time?: string | number
   /**
-   * New values for custom fields.
+   * Source channel option. Pick an option, or enter an option ID or an option name (exact match).
+   */
+  channel?: string
+  /**
+   * ID of the source channel.
+   */
+  channel_id?: string
+  /**
+   * When the deal was closed.
+   */
+  close_time?: string | number
+  /**
+   * Whether the deal is archived.
+   */
+  is_archived?: boolean
+  /**
+   * Labels to set. Enter label IDs or exact label names.
+   */
+  label_ids?: string[]
+  /**
+   * When the deal was marked as lost.
+   */
+  lost_time?: string | number
+  /**
+   * ID of the Pipedrive user who owns the deal.
+   */
+  owner_id?: number
+  /**
+   * ID of the pipeline the deal is in.
+   */
+  pipeline_id?: number
+  /**
+   * When the deal was marked as won.
+   */
+  won_time?: string | number
+  /**
+   * New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.
    */
   custom_fields?: {
     [k: string]: unknown

@@ -4,9 +4,13 @@ import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
 import { createUpdateDeal, Deal } from '../pipedriveApi/deals'
 import { IntegrationError } from '@segment/actions-core'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import { buildV1, buildV2 } from '../build'
+import { dealSpec } from '../entities'
+import { customFieldsDescription, labelIds, ownerId } from '../fields'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
+const optionHandler = PipedriveClient.optionHandler
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Create or update a Deal',
@@ -154,14 +158,55 @@ const action: ActionDefinition<Settings, Payload> = {
     },
     add_time: {
       label: 'Created At',
-      description: 'If the deal is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS',
+      description:
+        'If the deal is created, use this timestamp as the creation timestamp. Ignored when the deal is updated. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime',
       required: false
     },
-
+    channel: {
+      label: 'Channel',
+      description: 'Source channel option. Pick an option, or enter an option ID or an option name (exact match).',
+      type: 'string',
+      dynamic: true
+    },
+    channel_id: {
+      label: 'Channel ID',
+      description: 'ID of the source channel.',
+      type: 'string'
+    },
+    close_time: {
+      label: 'Close Time',
+      description: 'When the deal was closed.',
+      type: 'datetime'
+    },
+    is_archived: {
+      label: 'Archived',
+      description: 'Whether the deal is archived.',
+      type: 'boolean'
+    },
+    label_ids: labelIds,
+    lost_time: {
+      label: 'Lost Time',
+      description: 'When the deal was marked as lost.',
+      type: 'datetime'
+    },
+    owner_id: {
+      ...ownerId,
+      description: 'ID of the Pipedrive user who owns the deal.'
+    },
+    pipeline_id: {
+      label: 'Pipeline ID',
+      description: 'ID of the pipeline the deal is in.',
+      type: 'integer'
+    },
+    won_time: {
+      label: 'Won Time',
+      description: 'When the deal was marked as won.',
+      type: 'datetime'
+    },
     custom_fields: {
       label: 'Custom fields',
-      description: 'New values for custom fields.',
+      description: customFieldsDescription,
       type: 'object',
       required: false
     }
@@ -170,11 +215,13 @@ const action: ActionDefinition<Settings, Payload> = {
   dynamicFields: {
     person_match_field: fieldHandler('person'),
     organization_match_field: fieldHandler('organization'),
-    deal_match_field: fieldHandler('deal')
+    deal_match_field: fieldHandler('deal'),
+    channel: optionHandler('deal', 'channel')
   },
 
-  perform: async (request, { payload, settings }) => {
-    const client = new PipedriveClient(settings, request)
+  perform: async (request, { payload, settings, features }) => {
+    const apiV2 = useApiV2(features)
+    const client = new PipedriveClient(settings, request, apiV2)
 
     const personSearchField = payload.person_match_field || settings.personField || 'id'
     const organizationSearchField = payload.organization_match_field || settings.organizationField || 'id'
@@ -186,36 +233,33 @@ const action: ActionDefinition<Settings, Payload> = {
       client.getId('deal', dealSearchField, payload.deal_match_value)
     ])
 
-    const deal: Deal = {
-      id: dealId || undefined,
-      title: payload.title,
-      value: payload.value,
-      currency: payload.currency,
-      stage_id: payload.stage_id,
-      status: payload.status,
-      expected_close_date: payload.expected_close_date,
-      probability: payload.probability,
-      lost_reason: payload.lost_reason,
-      visible_to: payload.visible_to,
-      add_time: payload.add_time ? `${payload.add_time}` : undefined,
-      person_id: personId || undefined,
-      org_id: organizationId || undefined
-    }
-
-    if (!deal.id && !deal.person_id && !deal.org_id) {
+    if (!dealId && !personId && !organizationId) {
       throw new IntegrationError(
         'No related organization or person, unable to create deal!',
         'INVALID_REQUEST_DATA',
         400
       )
     }
-    if (!deal.id)
-      if (payload.deal_match_field && payload.deal_match_value)
-        // if there's no deal.id then we're doing a create operation, so we should include the deal_match field info so it's recorded on the new entity
-        Object.assign(deal, { [payload.deal_match_field]: payload.deal_match_value })
 
-    addCustomFieldsFromPayloadToEntity(payload, deal)
+    const input = {
+      spec: dealSpec,
+      payload: { ...payload, person_id: personId || undefined, org_id: organizationId || undefined },
+      custom: payload.custom_fields,
+      // if there's no deal id then we're doing a create operation, so we should include the deal_match field info so it's recorded on the new entity
+      match:
+        !dealId && payload.deal_match_field && payload.deal_match_value
+          ? { key: payload.deal_match_field, value: payload.deal_match_value }
+          : undefined,
+      isUpdate: !!dealId,
+      request,
+      domain: settings.domain
+    }
 
+    if (apiV2) {
+      return client.createUpdateV2('deals', dealId, await buildV2(input))
+    }
+    const deal: Deal = { title: payload.title, ...(await buildV1(input)) }
+    if (dealId) deal.id = dealId
     return createUpdateDeal(client, deal)
   }
 }

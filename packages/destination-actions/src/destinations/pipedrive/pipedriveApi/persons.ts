@@ -1,7 +1,7 @@
 import { ModifiedResponse } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
 
-export interface Person {
+export interface Person extends Record<string, unknown> {
   name?: string
   email?: string[]
   phone?: string[]

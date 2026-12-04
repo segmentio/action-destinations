@@ -18,11 +18,48 @@ export interface Payload {
    */
   visible_to?: string
   /**
-   * If the organization is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS
+   * If the organization is created, use this timestamp as the creation timestamp. Ignored when the organization is updated. Format: YYY-MM-DD HH:MM:SS
    */
   add_time?: string | number
   /**
-   * New values for custom fields.
+   * Address of the organization.
+   */
+  address?: {
+    /**
+     * Full organization address.
+     */
+    value: string
+  }
+  /**
+   * Annual revenue option. Pick an option, or enter an option ID or an option name (exact match).
+   */
+  annual_revenue?: string
+  /**
+   * Number of employees.
+   */
+  employee_count?: number
+  /**
+   * Industry option. Pick an option, or enter an option ID or an option name (exact match).
+   */
+  industry?: string
+  /**
+   * Labels to set. Enter label IDs or exact label names.
+   */
+  label_ids?: string[]
+  /**
+   * LinkedIn URL of the organization.
+   */
+  linkedin?: string
+  /**
+   * ID of the Pipedrive user who owns the record.
+   */
+  owner_id?: number
+  /**
+   * Website of the organization.
+   */
+  website?: string
+  /**
+   * New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.
    */
   custom_fields?: {
     [k: string]: unknown
