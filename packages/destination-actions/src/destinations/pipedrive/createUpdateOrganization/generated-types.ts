@@ -59,7 +59,7 @@ export interface Payload {
    */
   website?: string
   /**
-   * New values for custom fields, keyed by the Pipedrive field key. Only custom fields belong here. Pipedrive standard fields such as job_title, label or org_id must be set with the dedicated fields above.
+   * New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.
    */
   custom_fields?: {
     [k: string]: unknown

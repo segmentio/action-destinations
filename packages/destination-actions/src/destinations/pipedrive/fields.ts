@@ -55,24 +55,23 @@ export const personFields: Record<string, InputField> = {
   owner_id: ownerId,
   job_title: {
     label: 'Job Title',
-    description:
-      'Job title. On API v2 Pipedrive only accepts this when contact sync is enabled in the account. It cannot be changed on an existing person.',
+    description: 'Job title. Pipedrive only accepts this when contact sync is enabled in the account.',
     type: 'string'
   },
   notes: {
     label: 'Notes',
-    description: 'Notes about the person. On API v2 Pipedrive only accepts this when contact sync is enabled.',
+    description: 'Notes about the person. Pipedrive only accepts this when contact sync is enabled.',
     type: 'string'
   },
   birthday: {
     label: 'Birthday',
-    description: 'Birthday. Format: YYYY-MM-DD. On API v2 Pipedrive only accepts this when contact sync is enabled.',
+    description: 'Birthday. Format: YYYY-MM-DD. Pipedrive only accepts this when contact sync is enabled.',
     type: 'string'
   },
   postal_address: {
     label: 'Postal Address',
     description:
-      'Postal address of the person. On API v2 Pipedrive only accepts this when contact sync is enabled in the account.',
+      'Postal address of the person. Pipedrive only accepts this when contact sync is enabled in the account.',
     type: 'object',
     defaultObjectUI: 'keyvalue',
     properties: addressObject('postal')
@@ -112,18 +111,6 @@ export const organizationFields: Record<string, InputField> = {
   website: { label: 'Website', description: 'Website of the organization.', type: 'string' }
 }
 
-export const dealFields: Record<string, InputField> = {
-  channel: { label: 'Channel', description: `Source channel option.${optionNote}`, type: 'string', dynamic: true },
-  channel_id: { label: 'Channel ID', description: 'ID of the source channel.', type: 'string' },
-  close_time: { label: 'Close Time', description: 'When the deal was closed.', type: 'datetime' },
-  is_archived: { label: 'Archived', description: 'Whether the deal is archived.', type: 'boolean' },
-  label_ids: labelIds,
-  lost_time: { label: 'Lost Time', description: 'When the deal was marked as lost.', type: 'datetime' },
-  owner_id: { ...ownerId, description: 'ID of the Pipedrive user who owns the deal. Sent as user_id on API v1.' },
-  pipeline_id: { label: 'Pipeline ID', description: 'ID of the pipeline the deal is in.', type: 'integer' },
-  won_time: { label: 'Won Time', description: 'When the deal was marked as won.', type: 'datetime' }
-}
-
 export const activityFields: Record<string, InputField> = {
   add_time: {
     label: 'Created At',
@@ -145,9 +132,9 @@ export const activityFields: Record<string, InputField> = {
     description: 'When the activity was marked as done.',
     type: 'datetime'
   },
-  owner_id: { ...ownerId, description: 'ID of the Pipedrive user who owns the activity. Sent as user_id on API v1.' },
+  owner_id: { ...ownerId, description: 'ID of the Pipedrive user who owns the activity.' },
   priority: { label: 'Priority', description: `Priority option.${optionNote}`, type: 'string', dynamic: true }
 }
 
 export const customFieldsDescription =
-  'New values for custom fields, keyed by the Pipedrive field key. Only custom fields belong here. Pipedrive standard fields such as job_title, label or org_id must be set with the dedicated fields above.'
+  'New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.'

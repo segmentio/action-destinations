@@ -90,7 +90,7 @@ export interface Payload {
    */
   lost_time?: string | number
   /**
-   * ID of the Pipedrive user who owns the deal. Sent as user_id on API v1.
+   * ID of the Pipedrive user who owns the deal.
    */
   owner_id?: number
   /**
@@ -102,7 +102,7 @@ export interface Payload {
    */
   won_time?: string | number
   /**
-   * New values for custom fields, keyed by the Pipedrive field key. Only custom fields belong here. Pipedrive standard fields such as job_title, label or org_id must be set with the dedicated fields above.
+   * New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.
    */
   custom_fields?: {
     [k: string]: unknown

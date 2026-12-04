@@ -78,7 +78,7 @@ export interface Payload {
    */
   marked_as_done_time?: string | number
   /**
-   * ID of the Pipedrive user who owns the activity. Sent as user_id on API v1.
+   * ID of the Pipedrive user who owns the activity.
    */
   owner_id?: number
   /**

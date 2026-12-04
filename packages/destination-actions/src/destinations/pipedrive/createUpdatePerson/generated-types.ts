@@ -84,19 +84,19 @@ export interface Payload {
    */
   owner_id?: number
   /**
-   * Job title. On API v2 Pipedrive only accepts this when contact sync is enabled in the account. It cannot be changed on an existing person.
+   * Job title. Pipedrive only accepts this when contact sync is enabled in the account.
    */
   job_title?: string
   /**
-   * Notes about the person. On API v2 Pipedrive only accepts this when contact sync is enabled.
+   * Notes about the person. Pipedrive only accepts this when contact sync is enabled.
    */
   notes?: string
   /**
-   * Birthday. Format: YYYY-MM-DD. On API v2 Pipedrive only accepts this when contact sync is enabled.
+   * Birthday. Format: YYYY-MM-DD. Pipedrive only accepts this when contact sync is enabled.
    */
   birthday?: string
   /**
-   * Postal address of the person. On API v2 Pipedrive only accepts this when contact sync is enabled in the account.
+   * Postal address of the person. Pipedrive only accepts this when contact sync is enabled in the account.
    */
   postal_address?: {
     /**
@@ -109,7 +109,7 @@ export interface Payload {
    */
   marketing_status?: string
   /**
-   * New values for custom fields, keyed by the Pipedrive field key. Only custom fields belong here. Pipedrive standard fields such as job_title, label or org_id must be set with the dedicated fields above.
+   * New values for custom fields, keyed by the Pipedrive field key. Do not map standard Pipedrive fields here (for example job_title, label or org_id). Instead, use the dedicated field for each one.
    */
   custom_fields?: {
     [k: string]: unknown
