@@ -169,14 +169,41 @@ const action: ActionDefinition<Settings, Payload> = {
       type: 'string',
       dynamic: true
     },
-    channel_id: { label: 'Channel ID', description: 'ID of the source channel.', type: 'string' },
-    close_time: { label: 'Close Time', description: 'When the deal was closed.', type: 'datetime' },
-    is_archived: { label: 'Archived', description: 'Whether the deal is archived.', type: 'boolean' },
+    channel_id: {
+      label: 'Channel ID',
+      description: 'ID of the source channel.',
+      type: 'string'
+    },
+    close_time: {
+      label: 'Close Time',
+      description: 'When the deal was closed.',
+      type: 'datetime'
+    },
+    is_archived: {
+      label: 'Archived',
+      description: 'Whether the deal is archived.',
+      type: 'boolean'
+    },
     label_ids: labelIds,
-    lost_time: { label: 'Lost Time', description: 'When the deal was marked as lost.', type: 'datetime' },
-    owner_id: { ...ownerId, description: 'ID of the Pipedrive user who owns the deal.' },
-    pipeline_id: { label: 'Pipeline ID', description: 'ID of the pipeline the deal is in.', type: 'integer' },
-    won_time: { label: 'Won Time', description: 'When the deal was marked as won.', type: 'datetime' },
+    lost_time: {
+      label: 'Lost Time',
+      description: 'When the deal was marked as lost.',
+      type: 'datetime'
+    },
+    owner_id: {
+      ...ownerId,
+      description: 'ID of the Pipedrive user who owns the deal.'
+    },
+    pipeline_id: {
+      label: 'Pipeline ID',
+      description: 'ID of the pipeline the deal is in.',
+      type: 'integer'
+    },
+    won_time: {
+      label: 'Won Time',
+      description: 'When the deal was marked as won.',
+      type: 'datetime'
+    },
     custom_fields: {
       label: 'Custom fields',
       description: customFieldsDescription,

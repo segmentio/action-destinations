@@ -1,17 +1,31 @@
 import type { InputField } from '@segment/actions-core'
 
 const contactItem = (what: string): InputField['properties'] => ({
-  value: { label: `${what}`, description: `The ${what.toLowerCase()}.`, type: 'string', required: true },
+  value: {
+    label: `${what}`,
+    description: `The ${what.toLowerCase()}.`,
+    type: 'string',
+    required: true
+  },
   primary: {
     label: 'Primary',
     description: 'Whether this is the primary one. Only one can be primary.',
     type: 'boolean'
   },
-  label: { label: 'Label', description: 'Label, for example work, home or other.', type: 'string' }
+  label: {
+    label: 'Label',
+    description: 'Label, for example work, home or other.',
+    type: 'string'
+  }
 })
 
 const addressObject = (what: string): InputField['properties'] => ({
-  value: { label: 'Address', description: `Full ${what} address.`, type: 'string', required: true }
+  value: {
+    label: 'Address',
+    description: `Full ${what} address.`,
+    type: 'string',
+    required: true
+  }
 })
 
 const optionNote = ' Pick an option, or enter an option ID or an option name (exact match).'
@@ -48,10 +62,22 @@ export const personFields: Record<string, InputField> = {
     defaultObjectUI: 'arrayeditor',
     properties: contactItem('Phone')
   },
-  first_name: { label: 'First Name', description: 'First name. If set, Person Name is not sent.', type: 'string' },
-  last_name: { label: 'Last Name', description: 'Last name. If set, Person Name is not sent.', type: 'string' },
+  first_name: {
+    label: 'First Name',
+    description: 'First name. If set, Person Name is not sent.',
+    type: 'string'
+  },
+  last_name: {
+    label: 'Last Name',
+    description: 'Last name. If set, Person Name is not sent.',
+    type: 'string'
+  },
   label_ids: labelIds,
-  org_id: { label: 'Organization ID', description: 'ID of the organization the person belongs to.', type: 'integer' },
+  org_id: {
+    label: 'Organization ID',
+    description: 'ID of the organization the person belongs to.',
+    type: 'integer'
+  },
   owner_id: ownerId,
   job_title: {
     label: 'Job Title',
@@ -103,12 +129,29 @@ export const organizationFields: Record<string, InputField> = {
     type: 'string',
     dynamic: true
   },
-  employee_count: { label: 'Employee Count', description: 'Number of employees.', type: 'integer' },
-  industry: { label: 'Industry', description: `Industry option.${optionNote}`, type: 'string', dynamic: true },
+  employee_count: {
+    label: 'Employee Count',
+    description: 'Number of employees.',
+    type: 'integer'
+  },
+  industry: {
+    label: 'Industry',
+    description: `Industry option.${optionNote}`,
+    type: 'string',
+    dynamic: true
+  },
   label_ids: labelIds,
-  linkedin: { label: 'LinkedIn', description: 'LinkedIn URL of the organization.', type: 'string' },
+  linkedin: {
+    label: 'LinkedIn',
+    description: 'LinkedIn URL of the organization.',
+    type: 'string'
+  },
   owner_id: ownerId,
-  website: { label: 'Website', description: 'Website of the organization.', type: 'string' }
+  website: {
+    label: 'Website',
+    description: 'Website of the organization.',
+    type: 'string'
+  }
 }
 
 export const activityFields: Record<string, InputField> = {
@@ -132,8 +175,16 @@ export const activityFields: Record<string, InputField> = {
     description: 'When the activity was marked as done.',
     type: 'datetime'
   },
-  owner_id: { ...ownerId, description: 'ID of the Pipedrive user who owns the activity.' },
-  priority: { label: 'Priority', description: `Priority option.${optionNote}`, type: 'string', dynamic: true }
+  owner_id: {
+    ...ownerId,
+    description: 'ID of the Pipedrive user who owns the activity.'
+  },
+  priority: {
+    label: 'Priority',
+    description: `Priority option.${optionNote}`,
+    type: 'string',
+    dynamic: true
+  }
 }
 
 export const customFieldsDescription =
