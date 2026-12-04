@@ -4,6 +4,7 @@ import get from 'lodash/get'
 import { ActivityTypes, PipedriveFields } from './domain'
 import { validateDomain } from '../utils'
 import { DynamicFieldResponse } from '@segment/actions-core'
+import { EntityKind, getDefinitions } from '../v2/definitions'
 
 interface SearchFieldTypes {
   deal: 'dealField'
@@ -51,11 +52,13 @@ const cache = {}
 class PipedriveClient {
   private settings: Settings
   private _request: RequestClient
+  private apiV2: boolean
 
-  constructor(settings: Settings, request: RequestClient) {
+  constructor(settings: Settings, request: RequestClient, apiV2 = false) {
     validateDomain(settings.domain)
     this.settings = settings
     this._request = request
+    this.apiV2 = apiV2
   }
 
   async getId(item: ItemType, fieldName: string, term?: string): Promise<number | null> {
@@ -71,13 +74,23 @@ class PipedriveClient {
 
     let result = null
     try {
-      const search = await this._request(`https://${this.settings.domain}.pipedrive.com/api/v1/itemSearch/field`, {
-        searchParams: {
-          ...searchParams,
-          exact_match: true,
-          return_item_ids: true
-        }
-      })
+      const search = this.apiV2
+        ? await this._request(`https://${this.settings.domain}.pipedrive.com/api/v2/itemSearch/field`, {
+            searchParams: {
+              term,
+              field: fieldName,
+              entity_type: item,
+              match: 'exact',
+              return_item_ids: true
+            }
+          })
+        : await this._request(`https://${this.settings.domain}.pipedrive.com/api/v1/itemSearch/field`, {
+            searchParams: {
+              ...searchParams,
+              exact_match: true,
+              return_item_ids: true
+            }
+          })
       result = get(search, 'data.data[0].id', null)
     } catch (e) {
       return result
@@ -158,8 +171,39 @@ class PipedriveClient {
     })
   }
 
+  async createUpdateV2(
+    itemPath: 'persons' | 'organizations' | 'deals' | 'activities',
+    id: number | null | undefined,
+    item: Record<string, unknown>
+  ): Promise<ModifiedResponse> {
+    PipedriveClient.filterPayload(item)
+    const urlBase = `https://${this.settings.domain}.pipedrive.com/api/v2/${itemPath}`
+    if (id) {
+      return this._request(`${urlBase}/${id}`, { method: 'patch', json: item })
+    }
+    return this._request(urlBase, { method: 'post', json: item })
+  }
+
   static filterPayload(payload: Record<string, unknown>) {
     Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key])
+  }
+
+  static optionHandler(entity: EntityKind, definition: string) {
+    return async (
+      request: RequestClient,
+      { settings }: ExecuteInput<Settings, unknown>
+    ): Promise<DynamicFieldResponse> => {
+      validateDomain(settings.domain)
+      const definitions = await getDefinitions(request, settings.domain, entity)
+      if (!definitions) {
+        return {
+          choices: [],
+          error: { code: 'OPTIONS_UNAVAILABLE', message: 'Could not load the options from Pipedrive.' }
+        }
+      }
+      const options = definitions.get(definition)?.options ?? []
+      return { choices: options.map((option) => ({ label: option.label, value: String(option.id) })) }
+    }
   }
 
   static fieldHandler(fieldType: keyof PipedriveFieldTypes) {

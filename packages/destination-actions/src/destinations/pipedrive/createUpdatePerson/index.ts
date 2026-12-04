@@ -2,8 +2,11 @@ import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import { createOrUpdatePersonById, Person } from '../pipedriveApi/persons'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import { createOrUpdatePersonById } from '../pipedriveApi/persons'
+import { buildV1, buildV2 } from '../build'
+import { personSpec } from '../entities'
+import { customFieldsDescription, personFields } from '../fields'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -72,13 +75,14 @@ const action: ActionDefinition<Settings, Payload> = {
     },
     add_time: {
       label: 'Created At',
-      description: 'If the person is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS',
+      description:
+        'If the person is created, use this timestamp as the creation timestamp. Ignored when the person is updated. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime'
     },
-
+    ...personFields,
     custom_fields: {
       label: 'Custom fields',
-      description: 'New values for custom fields.',
+      description: customFieldsDescription,
       type: 'object',
       required: false
     }
@@ -88,29 +92,29 @@ const action: ActionDefinition<Settings, Payload> = {
     match_field: fieldHandler('person')
   },
 
-  perform: async (request, { payload, settings }) => {
+  perform: async (request, { payload, settings, features }) => {
+    const apiV2 = useApiV2(features)
     const searchField = payload.match_field || settings.personField || 'id'
 
-    const client = new PipedriveClient(settings, request)
+    const client = new PipedriveClient(settings, request, apiV2)
 
     const personId = await client.getId('person', searchField, payload.match_value)
 
-    const person: Person = {
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      add_time: payload.add_time ? `${payload.add_time}` : undefined,
-      visible_to: payload.visible_to
+    const input = {
+      spec: personSpec,
+      payload,
+      custom: payload.custom_fields,
+      // if doing a create, include the match_field and match_value data so that it gets written to the new object
+      match: !personId && payload.match_field ? { key: payload.match_field, value: payload.match_value } : undefined,
+      isUpdate: !!personId,
+      request,
+      domain: settings.domain
     }
 
-    if (!personId)
-      if (payload.match_field)
-        // if doing a create, include the match_field and match_value data so that it gets written to the new object
-        Object.assign(person, { [payload.match_field]: payload.match_value })
-
-    addCustomFieldsFromPayloadToEntity(payload, person)
-
-    return createOrUpdatePersonById(request, settings.domain, personId, person)
+    if (apiV2) {
+      return client.createUpdateV2('persons', personId, await buildV2(input))
+    }
+    return createOrUpdatePersonById(request, settings.domain, personId, await buildV1(input))
   }
 }
 

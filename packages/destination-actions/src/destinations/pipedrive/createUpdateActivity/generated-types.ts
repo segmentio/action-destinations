@@ -61,4 +61,28 @@ export interface Payload {
    * Whether the Activity is done or not.
    */
   done?: boolean
+  /**
+   * If the activity is created, use this timestamp as the creation timestamp. Ignored on updates.
+   */
+  add_time?: string | number
+  /**
+   * Whether the activity marks the assignee as busy in the calendar.
+   */
+  busy?: boolean
+  /**
+   * ID of the lead to link the activity to. Only used when the activity is created.
+   */
+  lead_id?: string
+  /**
+   * When the activity was marked as done.
+   */
+  marked_as_done_time?: string | number
+  /**
+   * ID of the Pipedrive user who owns the activity. Sent as user_id on API v1.
+   */
+  owner_id?: number
+  /**
+   * Priority option. Pick an option, or enter an option ID or an option name (exact match).
+   */
+  priority?: string
 }
