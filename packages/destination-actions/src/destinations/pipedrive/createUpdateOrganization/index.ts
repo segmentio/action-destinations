@@ -5,7 +5,7 @@ import PipedriveClient from '../pipedriveApi/pipedrive-client'
 import { createOrUpdateOrganizationById } from '../pipedriveApi/organizations'
 import { buildV1, buildV2 } from '../build'
 import { organizationSpec } from '../entities'
-import { customFieldsDescription, organizationFields } from '../fields'
+import { addressObject, customFieldsDescription, labelIds, optionNote, ownerId } from '../fields'
 import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
@@ -60,7 +60,42 @@ const action: ActionDefinition<Settings, Payload> = {
         'If the organization is created, use this timestamp as the creation timestamp. Ignored when the organization is updated. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime'
     },
-    ...organizationFields,
+    address: {
+      label: 'Address',
+      description: 'Address of the organization.',
+      type: 'object',
+      defaultObjectUI: 'keyvalue',
+      properties: addressObject('organization')
+    },
+    annual_revenue: {
+      label: 'Annual Revenue',
+      description: `Annual revenue option.${optionNote}`,
+      type: 'string',
+      dynamic: true
+    },
+    employee_count: {
+      label: 'Employee Count',
+      description: 'Number of employees.',
+      type: 'integer'
+    },
+    industry: {
+      label: 'Industry',
+      description: `Industry option.${optionNote}`,
+      type: 'string',
+      dynamic: true
+    },
+    label_ids: labelIds,
+    linkedin: {
+      label: 'LinkedIn',
+      description: 'LinkedIn URL of the organization.',
+      type: 'string'
+    },
+    owner_id: ownerId,
+    website: {
+      label: 'Website',
+      description: 'Website of the organization.',
+      type: 'string'
+    },
     custom_fields: {
       label: 'Custom fields',
       description: customFieldsDescription,

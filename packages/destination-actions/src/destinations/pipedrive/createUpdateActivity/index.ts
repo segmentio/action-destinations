@@ -5,7 +5,7 @@ import { Activity, createUpdateActivity } from '../pipedriveApi/activities'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
 import { buildV1, buildV2 } from '../build'
 import { activitySpec } from '../entities'
-import { activityFields } from '../fields'
+import { optionNote, ownerId } from '../fields'
 import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
@@ -148,7 +148,36 @@ const action: ActionDefinition<Settings, Payload> = {
         '@path': '$.properties.done'
       }
     },
-    ...activityFields
+    add_time: {
+      label: 'Created At',
+      description: 'If the activity is created, use this timestamp as the creation timestamp. Ignored on updates.',
+      type: 'datetime'
+    },
+    busy: {
+      label: 'Busy',
+      description: 'Whether the activity marks the assignee as busy in the calendar.',
+      type: 'boolean'
+    },
+    lead_id: {
+      label: 'Lead ID',
+      description: 'ID of the lead to link the activity to. Only used when the activity is created.',
+      type: 'string'
+    },
+    marked_as_done_time: {
+      label: 'Marked As Done Time',
+      description: 'When the activity was marked as done.',
+      type: 'datetime'
+    },
+    owner_id: {
+      ...ownerId,
+      description: 'ID of the Pipedrive user who owns the activity.'
+    },
+    priority: {
+      label: 'Priority',
+      description: `Priority option.${optionNote}`,
+      type: 'string',
+      dynamic: true
+    }
   },
 
   dynamicFields: {

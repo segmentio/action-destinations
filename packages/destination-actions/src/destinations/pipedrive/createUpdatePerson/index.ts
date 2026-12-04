@@ -1,14 +1,33 @@
-import type { ActionDefinition } from '@segment/actions-core'
+import type { ActionDefinition, InputField } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
 import { createOrUpdatePersonById } from '../pipedriveApi/persons'
 import { buildV1, buildV2 } from '../build'
 import { personSpec } from '../entities'
-import { customFieldsDescription, personFields } from '../fields'
+import { addressObject, customFieldsDescription, labelIds, ownerId } from '../fields'
 import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
+
+const contactItem = (what: string): InputField['properties'] => ({
+  value: {
+    label: `${what}`,
+    description: `The ${what.toLowerCase()}.`,
+    type: 'string',
+    required: true
+  },
+  primary: {
+    label: 'Primary',
+    description: 'Whether this is the primary one. Only one can be primary.',
+    type: 'boolean'
+  },
+  label: {
+    label: 'Label',
+    description: 'Label, for example work, home or other.',
+    type: 'string'
+  }
+})
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Create or Update Person',
@@ -79,7 +98,75 @@ const action: ActionDefinition<Settings, Payload> = {
         'If the person is created, use this timestamp as the creation timestamp. Ignored when the person is updated. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime'
     },
-    ...personFields,
+    emails: {
+      label: 'Emails',
+      description:
+        'Email addresses, each with an optional label and primary flag. If set, this is used instead of Email Address.',
+      type: 'object',
+      multiple: true,
+      defaultObjectUI: 'arrayeditor',
+      properties: contactItem('Email')
+    },
+    phones: {
+      label: 'Phones',
+      description:
+        'Phone numbers, each with an optional label and primary flag. If set, this is used instead of Phone Number.',
+      type: 'object',
+      multiple: true,
+      defaultObjectUI: 'arrayeditor',
+      properties: contactItem('Phone')
+    },
+    first_name: {
+      label: 'First Name',
+      description: 'First name. If set, Person Name is not sent.',
+      type: 'string'
+    },
+    last_name: {
+      label: 'Last Name',
+      description: 'Last name. If set, Person Name is not sent.',
+      type: 'string'
+    },
+    label_ids: labelIds,
+    org_id: {
+      label: 'Organization ID',
+      description: 'ID of the organization the person belongs to.',
+      type: 'integer'
+    },
+    owner_id: ownerId,
+    job_title: {
+      label: 'Job Title',
+      description: 'Job title. Pipedrive only accepts this when contact sync is enabled in the account.',
+      type: 'string'
+    },
+    notes: {
+      label: 'Notes',
+      description: 'Notes about the person. Pipedrive only accepts this when contact sync is enabled.',
+      type: 'string'
+    },
+    birthday: {
+      label: 'Birthday',
+      description: 'Birthday. Format: YYYY-MM-DD. Pipedrive only accepts this when contact sync is enabled.',
+      type: 'string'
+    },
+    postal_address: {
+      label: 'Postal Address',
+      description:
+        'Postal address of the person. Pipedrive only accepts this when contact sync is enabled in the account.',
+      type: 'object',
+      defaultObjectUI: 'keyvalue',
+      properties: addressObject('postal')
+    },
+    marketing_status: {
+      label: 'Marketing Status',
+      description: 'Marketing status. Only accepted when the Pipedrive marketing feature is enabled in the account.',
+      type: 'string',
+      choices: [
+        { label: 'No consent', value: 'no_consent' },
+        { label: 'Unsubscribed', value: 'unsubscribed' },
+        { label: 'Subscribed', value: 'subscribed' },
+        { label: 'Archived', value: 'archived' }
+      ]
+    },
     custom_fields: {
       label: 'Custom fields',
       description: customFieldsDescription,
