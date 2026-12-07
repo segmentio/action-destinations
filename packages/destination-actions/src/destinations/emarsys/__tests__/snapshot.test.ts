@@ -37,7 +37,12 @@ describe(`Testing snapshot for ${destinationSlug} destination:`, () => {
       nock(API_HOST).persist().post(/.*/).reply(200, { replyCode: 0 })
       nock(API_HOST).persist().put(/.*/).reply(200, { replyCode: 0 })
 
-      const event = createTestEvent({ properties: eventData })
+      const event = createTestEvent({
+        properties:
+          actionSlug === 'triggerEngagementEvent'
+            ? { ...eventData, integrationId: 'snapshot-integration', eventConfigurationId: 'snapshot-event' }
+            : eventData
+      })
 
       const responses = await testDestination.testAction(actionSlug, {
         event,
@@ -73,7 +78,12 @@ describe(`Testing snapshot for ${destinationSlug} destination:`, () => {
       nock(API_HOST).persist().post(/.*/).reply(200, { replyCode: 0 })
       nock(API_HOST).persist().put(/.*/).reply(200, { replyCode: 0 })
 
-      const event = createTestEvent({ properties: eventData })
+      const event = createTestEvent({
+        properties:
+          actionSlug === 'triggerEngagementEvent'
+            ? { ...eventData, integrationId: 'snapshot-integration', eventConfigurationId: 'snapshot-event' }
+            : eventData
+      })
 
       const responses = await testDestination.testAction(actionSlug, {
         event,

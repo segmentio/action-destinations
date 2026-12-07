@@ -1,9 +1,10 @@
-import { APIError, ActionDefinition, RetryableError } from '@segment/actions-core'
+import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import {
   getFields,
-  getAuthHeader,
+  createEmarsysRequest,
+  handleEmarsysResponse,
   getApiBaseUrl,
   ContactData,
   ContactsApiPayload,
@@ -50,7 +51,7 @@ const action: ActionDefinition<Settings, Payload> = {
     }
   },
   perform: async (request, data) => {
-    const authHeader = await getAuthHeader(request, data.settings)
+    const emarsysRequest = createEmarsysRequest(request, data.settings)
     const contact: ContactData = {}
 
     contact[data.payload.key_field] = data.payload.key_value
@@ -59,36 +60,17 @@ const action: ActionDefinition<Settings, Payload> = {
       key_id: data.payload.key_field,
       contacts: [contact]
     }
-    const response = await request(`${getApiBaseUrl(data.settings)}contact/?create_if_not_exists=1`, {
+    const response = await emarsysRequest(`${getApiBaseUrl(data.settings)}contact/?create_if_not_exists=1`, {
       method: 'put',
       json: payload,
-      headers: authHeader,
       throwHttpErrors: false
     })
 
-    switch (response?.status) {
-      case 200:
-        try {
-          const body = await response.json()
-          if (body.replyCode === 0) return response
-          else
-            throw new APIError(`Something went wrong while upserting the contact: ${body?.replyText ?? 'UNKNOWN'}`, 500)
-        } catch (err) {
-          throw new APIError('Invalid JSON response', 400)
-        }
-      case 400:
-        throw new APIError('Contact could not be upserted', 400)
-      case 403:
-        throw new APIError('Please check the permission of your API credentials', 403)
-      case 429:
-        throw new RetryableError('Rate limit reached.')
-      default:
-        throw new RetryableError('There seems to be an API issue.')
-    }
+    return handleEmarsysResponse(response, 'Contact could not be upserted')
   },
   performBatch: async (request, data) => {
     if (data && data.payload && Array.isArray(data.payload)) {
-      const authHeader = await getAuthHeader(request, data.settings)
+      const emarsysRequest = createEmarsysRequest(request, data.settings)
       const batches: BufferBatchContacts = {}
       data.payload.forEach((payload: Payload) => {
         if (!batches[`${payload.key_field}`]) {
@@ -110,13 +92,12 @@ const action: ActionDefinition<Settings, Payload> = {
           key_id: batch.key_id,
           contacts: batch.contacts
         }
-        const response = request(`${getApiBaseUrl(data.settings)}contact/?create_if_not_exists=1`, {
+        const response = emarsysRequest(`${getApiBaseUrl(data.settings)}contact/?create_if_not_exists=1`, {
           method: 'put',
           json: payload,
-          headers: authHeader,
           throwHttpErrors: false
         })
-        requests.push(response)
+        requests.push(response.then((result) => handleEmarsysResponse(result, 'Contact could not be upserted')))
       }
       if (requests.length > 0) {
         return Promise.all(requests)

@@ -1,7 +1,13 @@
-import { APIError, ActionDefinition, RetryableError } from '@segment/actions-core'
+import {
+  APIError,
+  ActionDefinition,
+  RetryableError,
+  InvalidAuthenticationError,
+  PayloadValidationError
+} from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import { getAuthHeader, getApiBaseUrl, TriggerEventData } from '../emarsys-helper'
+import { createEmarsysRequest, getApiBaseUrl, isLegacyAuth, TriggerEventData } from '../emarsys-helper'
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Trigger Engagement Event',
@@ -32,13 +38,19 @@ const action: ActionDefinition<Settings, Payload> = {
     }
   },
   perform: async (request, data) => {
-    const integrationId = String(data.payload.integrationId).replace(/[^a-z0-9-]/g, '')
-    const eventConfigurationId = String(data.payload.eventConfigurationId).replace(/[^a-z0-9-]/g, '')
-
-    const authHeader = await getAuthHeader(request, data.settings)
+    if (isLegacyAuth(data.settings)) {
+      throw new InvalidAuthenticationError('Trigger Engagement Event requires Emarsys OAuth authentication.')
+    }
+    const { integrationId, eventConfigurationId } = data.payload
+    if (![integrationId, eventConfigurationId].every((id) => /^[A-Za-z0-9-]+$/.test(id))) {
+      throw new PayloadValidationError(
+        'Integration and event configuration IDs must contain only letters, numbers and hyphens.'
+      )
+    }
+    const emarsysRequest = createEmarsysRequest(request, data.settings)
     const payload = <TriggerEventData>data.payload.event_payload ?? null
 
-    const response = await request(
+    const response = await emarsysRequest(
       `${getApiBaseUrl(
         data.settings,
         '/api/engagementevent/v1/'
@@ -46,7 +58,6 @@ const action: ActionDefinition<Settings, Payload> = {
       {
         method: 'post',
         json: payload,
-        headers: authHeader,
         throwHttpErrors: false
       }
     )
@@ -56,23 +67,32 @@ const action: ActionDefinition<Settings, Payload> = {
       case 202:
         return response
       case 400:
-        throw new APIError('The event could not be triggered (event not connected to a program?)', 400)
+        throw new APIError(
+          'The engagement event could not be triggered. Check its configuration and program connection.',
+          400
+        )
+      case 401:
+        throw new InvalidAuthenticationError('Emarsys rejected the API credentials.')
       case 403:
-        throw new APIError('Please check the permission of your API credentials', 403)
+        throw new APIError('Please check the permissions of your API credentials.', 403)
       case 422: {
         let errorbody: { error?: { message?: string } } = {}
         try {
           errorbody = await response.json()
-        } catch (err) {
+        } catch {
           throw new APIError('Unprocessable entity. Invalid JSON response', 422)
         }
-        throw new APIError(`Unprocessable entity: ${errorbody.error?.message}`, 422)
+        throw new APIError(
+          `Unprocessable entity: ${errorbody?.error?.message ?? 'Emarsys rejected the event payload.'}`,
+          422
+        )
       }
 
       case 429:
         throw new RetryableError('Rate limit reached.')
       default:
-        throw new RetryableError('There seems to be an API issue.')
+        if (response.status >= 500) throw new RetryableError('Emarsys API is temporarily unavailable.')
+        throw new APIError('The engagement event could not be triggered.', response.status)
     }
   }
 }

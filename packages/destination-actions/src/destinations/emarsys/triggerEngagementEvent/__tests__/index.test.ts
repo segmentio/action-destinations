@@ -1,5 +1,11 @@
 import nock from 'nock'
-import { APIError, createTestIntegration, RetryableError } from '@segment/actions-core'
+import {
+  APIError,
+  createTestIntegration,
+  PayloadValidationError,
+  InvalidAuthenticationError,
+  RetryableError
+} from '@segment/actions-core'
 import Destination from '../../index'
 import { tokenCache } from '../../emarsys-helper'
 
@@ -120,21 +126,49 @@ describe('Emarsys.triggerEngagementEvent', () => {
     ).rejects.toThrowError(RetryableError)
   })
 
-  it('should sanitize integrationId and eventConfigurationId by stripping non-alphanumeric characters', async () => {
-    mockAuth()
-    // The regex matches a-z0-9- only, special chars should be stripped
-    nock(API_HOST).post(regex).reply(200, {})
+  it.each([
+    { integrationId: 'my-integration-id!!!' },
+    { eventConfigurationId: 'my-event-config-id###' },
+    { integrationId: '../other-integration' },
+    { eventConfigurationId: 'event/config' }
+  ])('rejects invalid identifiers without an API request: %j', async (invalid) => {
     await expect(
       testDestination.testAction('triggerEngagementEvent', {
-        mapping: {
-          ...TESTPAYLOAD,
-          integrationId: 'my-integration-id!!!',
-          eventConfigurationId: 'my-event-config-id###'
-        },
+        mapping: { ...TESTPAYLOAD, ...invalid },
         settings: SETTINGS
       })
-    ).resolves.not.toThrowError()
+    ).rejects.toThrowError(PayloadValidationError)
+    expect(tokenCache.size).toBe(0)
+    expect(nock.pendingMocks()).toEqual([])
   })
+
+  it.each(['legacy', undefined])('rejects Engagement calls using %s authentication', async (authType) => {
+    await expect(
+      testDestination.testAction('triggerEngagementEvent', {
+        mapping: TESTPAYLOAD,
+        settings: { ...SETTINGS, auth_type: authType, api_user: 'legacy-user', api_password: 'legacy-password' }
+      })
+    ).rejects.toThrowError(InvalidAuthenticationError)
+    expect(tokenCache.size).toBe(0)
+  })
+
+  it.each(['https://api.example.com/custom/path', 'https://api.example.com/api/v3/'])(
+    'preserves identifier case and routes Engagement from the origin of %s',
+    async (apiBaseUrl) => {
+      mockAuth()
+      const api = nock(API_HOST)
+        .post(
+          '/api/engagementevent/v1/integrations/Integration-ABC/eventConfigurations/Event-DEF/events',
+          TESTPAYLOAD.event_payload
+        )
+        .reply(202, {})
+      await testDestination.testAction('triggerEngagementEvent', {
+        mapping: { ...TESTPAYLOAD, integrationId: 'Integration-ABC', eventConfigurationId: 'Event-DEF' },
+        settings: { ...SETTINGS, apiBaseUrl }
+      })
+      expect(api.isDone()).toBe(true)
+    }
+  )
 
   it('should work without an event_payload', async () => {
     mockAuth()

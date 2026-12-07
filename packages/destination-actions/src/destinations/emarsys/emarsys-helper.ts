@@ -1,7 +1,13 @@
-import { IntegrationError } from '@segment/actions-core'
+import {
+  APIError,
+  HTTPError,
+  IntegrationError,
+  InvalidAuthenticationError,
+  RetryableError
+} from '@segment/actions-core'
+import type { DynamicFieldResponse, ModifiedResponse, RequestClient, RequestOptions } from '@segment/actions-core'
+import { LRUCache } from 'lru-cache'
 import type { Settings } from './generated-types'
-import type { RequestClient } from '@segment/actions-core'
-import { DynamicFieldResponse } from '@segment/actions-core'
 import getAccessToken from './auth'
 import { randomBytes } from 'crypto'
 import { processHashing } from '../../lib/hashing-utils'
@@ -10,133 +16,149 @@ export const LEGACY_API_BASE = 'https://api.emarsys.net/api/v2/'
 
 interface CachedToken {
   accessToken: string
-  expiresAt: number // Unix timestamp in ms
+  expiresAt: number
 }
 
-export const tokenCache = new Map<string, CachedToken>()
-const TOKEN_EXPIRY_BUFFER_MS = 60 * 1000 // 60 seconds
-const MAX_CACHE_SIZE = 1000 // Maximum number of cached tokens
-
-function cleanupExpiredTokens(): void {
-  const now = Date.now()
-  const keysToDelete: string[] = []
-
-  tokenCache.forEach((value, key) => {
-    if (value.expiresAt <= now) {
-      keysToDelete.push(key)
-    }
-  })
-
-  keysToDelete.forEach((key) => tokenCache.delete(key))
-}
-
-function evictOldestToken(): void {
-  let oldestKey: string | null = null
-  let oldestTime = Infinity
-
-  tokenCache.forEach((value, key) => {
-    if (value.expiresAt < oldestTime) {
-      oldestTime = value.expiresAt
-      oldestKey = key
-    }
-  })
-
-  if (oldestKey) {
-    tokenCache.delete(oldestKey)
-  }
-}
-
-function getCacheKey(settings: Settings): string {
-  return `${settings.apiAuthEndpoint}::${settings.apiClientId}`
-}
+// Pending promises coalesce concurrent misses; LRU eviction bounds per-worker memory.
+export const tokenCache = new LRUCache<string, Promise<CachedToken>>({ max: 1000 })
 
 export const isLegacyAuth = (settings: Settings): boolean => {
-  return Boolean(settings.auth_type !== 'new')
+  if (settings.auth_type === undefined || settings.auth_type === 'legacy') return true
+  if (settings.auth_type === 'new') return false
+  throw new IntegrationError('Select a supported Emarsys authentication method.', 'INVALID_AUTH_TYPE', 400)
+}
+
+const validateUrl = (value: string | undefined, name: string): string => {
+  if (!value) throw new InvalidAuthenticationError(`${name} is required.`)
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+      throw new InvalidAuthenticationError(`${name} must be an HTTPS URL without credentials, query or fragment.`)
+    }
+    return url.toString()
+  } catch (error) {
+    if (error instanceof InvalidAuthenticationError) throw error
+    throw new InvalidAuthenticationError(`${name} must be a valid HTTPS URL.`)
+  }
 }
 
 export const getApiBaseUrl = (settings: Settings, specialPath?: string): string => {
-  if (isLegacyAuth(settings)) {
-    if (specialPath) {
-      return LEGACY_API_BASE.replace(/\/api\/v2\//, specialPath)
-    } else {
-      return LEGACY_API_BASE
-    }
-  }
-  if (!settings.apiBaseUrl) {
-    throw new IntegrationError('API base URL is required', 'MISSING_API_BASE_URL', 400)
-  }
-  const apiBaseUrl = settings.apiBaseUrl.endsWith('/') ? settings.apiBaseUrl : `${settings.apiBaseUrl}/`
-  if (specialPath) {
-    return apiBaseUrl.replace(/\/api\/v\d+\//, specialPath)
-  } else {
-    return apiBaseUrl
-  }
+  const base = isLegacyAuth(settings) ? LEGACY_API_BASE : validateUrl(settings.apiBaseUrl, 'API base URL')
+  if (specialPath) return new URL(specialPath, base).toString()
+  return base.endsWith('/') ? base : `${base}/`
 }
 
 export const createWsseHeader = (settings: Settings): string => {
   if (!settings.api_user || !settings.api_password) {
-    throw new IntegrationError('Username and password must be specified.', 'MISSING_CREDENTIALS', 400)
+    throw new InvalidAuthenticationError('Provide the Emarsys legacy API username and password.')
   }
   const nonce = randomBytes(16).toString('hex')
   const ts = new Date().toISOString()
   const secret = nonce + ts + settings.api_password
   const secretHex = processHashing(secret, 'sha1', 'hex')
-  const secret_hash = Buffer.from(secretHex, 'utf8').toString('base64')
-  return `UsernameToken Username="${settings.api_user}", PasswordDigest="${secret_hash}", Nonce="${nonce}", Created="${ts}"`
+  const secretHash = Buffer.from(secretHex, 'utf8').toString('base64')
+  return `UsernameToken Username="${settings.api_user}", PasswordDigest="${secretHash}", Nonce="${nonce}", Created="${ts}"`
 }
 
-export const getAuthHeader = async (
-  request: RequestClient,
-  settings: Settings
-): Promise<{ Authorization: string } | { 'X-WSSE': string }> => {
-  if (isLegacyAuth(settings)) {
-    return { 'X-WSSE': createWsseHeader(settings) }
-  }
-
-  const cacheKey = getCacheKey(settings)
-  const cached = tokenCache.get(cacheKey)
-  const now = Date.now()
-
-  if (cached) {
-    if (cached.expiresAt - now > TOKEN_EXPIRY_BUFFER_MS) {
-      return { Authorization: `Bearer ${cached.accessToken}` }
-    }
-    tokenCache.delete(cacheKey)
-  }
-
-  if (!settings.apiAuthEndpoint) {
-    throw new IntegrationError('Auth endpoint is required', 'MISSING_AUTH_ENDPOINT', 400)
-  }
-
+const getOAuthSettings = (settings: Settings) => {
+  const endpoint = validateUrl(settings.apiAuthEndpoint, 'Authentication endpoint')
+  const base = getApiBaseUrl(settings)
   if (!settings.apiClientId || !settings.apiClientSecret) {
-    throw new IntegrationError(
-      'OIDC client credentials (Client ID and Client Secret) are required',
-      'MISSING_CLIENT_CREDENTIALS',
-      400
-    )
+    throw new InvalidAuthenticationError('Provide both the Emarsys OAuth client ID and client secret.')
   }
-
-  const { accessToken, expiresIn } = await getAccessToken(
-    request,
-    settings.apiAuthEndpoint.replace(/\/$/, ''),
-    settings.apiClientId,
-    settings.apiClientSecret
+  const key = processHashing(
+    JSON.stringify([endpoint, base, settings.apiClientId, settings.apiClientSecret]),
+    'sha256',
+    'hex'
   )
+  return { endpoint, key, clientId: settings.apiClientId, clientSecret: settings.apiClientSecret }
+}
 
-  // Clean up expired tokens periodically
-  cleanupExpiredTokens()
-
-  // If cache is at max size, evict the oldest token
-  if (tokenCache.size >= MAX_CACHE_SIZE) {
-    evictOldestToken()
+const getToken = async (settings: Settings): Promise<CachedToken> => {
+  // Validate before cache lookup, including when credentials have changed.
+  const { endpoint, key, clientId, clientSecret } = getOAuthSettings(settings)
+  const cached = tokenCache.get(key)
+  if (cached) {
+    const token = await cached
+    if (Date.now() < token.expiresAt) return token
+    if (tokenCache.get(key) === cached) tokenCache.delete(key)
+    const replacement = tokenCache.get(key)
+    if (replacement) return replacement
   }
+  const pending = (async (): Promise<CachedToken> => {
+    const { accessToken, expiresIn } = await getAccessToken(endpoint, clientId, clientSecret)
+    return {
+      accessToken,
+      // Short-lived tokens still have a usable lifetime; measure from receipt.
+      expiresAt: Date.now() + (expiresIn - Math.min(60, expiresIn / 2)) * 1000
+    }
+  })()
+  tokenCache.set(key, pending)
+  try {
+    return await pending
+  } catch (error) {
+    if (tokenCache.get(key) === pending) tokenCache.delete(key)
+    throw error
+  }
+}
 
-  tokenCache.set(cacheKey, {
-    accessToken,
-    expiresAt: now + expiresIn * 1000
-  })
+export const getAuthHeader = async (settings: Settings): Promise<{ Authorization: string } | { 'X-WSSE': string }> => {
+  if (isLegacyAuth(settings)) return { 'X-WSSE': createWsseHeader(settings) }
+  return { Authorization: `Bearer ${(await getToken(settings)).accessToken}` }
+}
 
-  return { Authorization: `Bearer ${accessToken}` }
+export const createEmarsysRequest = (request: RequestClient, settings: Settings): RequestClient => {
+  const legacy = isLegacyAuth(settings)
+  return async <Data = unknown>(url: string, options?: RequestOptions) => {
+    const token = legacy ? undefined : await getToken(settings)
+    const headers: Record<string, string> = token
+      ? { Authorization: `Bearer ${token.accessToken}` }
+      : { 'X-WSSE': createWsseHeader(settings) }
+    const invalidate = async () => {
+      const key = getOAuthSettings(settings).key
+      const cached = tokenCache.get(key)
+      if (cached && (await cached) === token && tokenCache.get(key) === cached) tokenCache.delete(key)
+    }
+    try {
+      const response = await request<Data>(url, { ...options, headers: { ...options?.headers, ...headers } })
+      if (!legacy && response.status === 401) await invalidate()
+      return response
+    } catch (error) {
+      if (!legacy && error instanceof HTTPError && error.response.status === 401) await invalidate()
+      // The platform owns delivery retries; never replay a write here.
+      throw error
+    }
+  }
+}
+
+export const handleEmarsysResponse = async (
+  response: ModifiedResponse,
+  failureMessage: string
+): Promise<ModifiedResponse> => {
+  switch (response.status) {
+    case 200: {
+      let body: { replyCode?: number; replyText?: string }
+      try {
+        body = JSON.parse(response.content)
+      } catch {
+        throw new APIError('Invalid JSON response', 400)
+      }
+      if (body?.replyCode === 0) return response
+      // Keep API failures outside the JSON parsing catch.
+      throw new APIError(`${failureMessage}: ${body?.replyText ?? 'UNKNOWN'}`, 500)
+    }
+    case 400:
+      throw new APIError(failureMessage, 400)
+    case 401:
+      throw new InvalidAuthenticationError('Emarsys rejected the API credentials.')
+    case 403:
+      throw new APIError('Please check the permissions of your API credentials.', 403)
+    case 429:
+      throw new RetryableError('Rate limit reached.')
+    default:
+      if (response.status >= 500) throw new RetryableError('Emarsys API is temporarily unavailable.')
+      throw new APIError(failureMessage, response.status)
+  }
 }
 
 /**
@@ -213,76 +235,27 @@ export interface ContactsApiPayload {
   contacts: ContactData[]
 }
 
-export const getEvents = async (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> => {
-  const authHeader = await getAuthHeader(request, settings)
-  const data = await request(`${getApiBaseUrl(settings)}event`, { headers: authHeader })
-  const choices = []
-  if (data && data.content) {
-    const api_data = JSON.parse(data.content)
-    if (api_data && api_data.replyCode !== undefined && api_data.replyCode == 0) {
-      if (api_data.data && Array.isArray(api_data.data) && api_data.data.length > 0) {
-        for (let a = 0; a < api_data.data.length; a++) {
-          choices.push({
-            label: api_data.data[a].name,
-            value: api_data.data[a].id
-          })
-        }
-      }
-    }
+const getChoices = async (request: RequestClient, settings: Settings, path: string): Promise<DynamicFieldResponse> => {
+  const response = await createEmarsysRequest(request, settings)(`${getApiBaseUrl(settings)}${path}`, {
+    throwHttpErrors: false
+  })
+  await handleEmarsysResponse(response, 'Unable to fetch Emarsys choices')
+  const body: { data?: { name: string; id: string | number }[] } = JSON.parse(response.content)
+  return {
+    choices: Array.isArray(body.data)
+      ? body.data.map((item: { name: string; id: string | number }) => ({
+          label: item.name,
+          value: String(item.id)
+        }))
+      : []
   }
-  const fields = {
-    choices: choices
-  }
-  return fields
 }
 
-export const getFields = async (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> => {
-  const authHeader = await getAuthHeader(request, settings)
-  let data
-  try {
-    data = await request(`${getApiBaseUrl(settings)}field/translate/en`, { headers: authHeader })
-  } catch (err) {
-    throw new IntegrationError(`Failed to fetch Emarsys fields: ${(err as Error).message}`, 'FIELD_FETCH_FAILED', 400)
-  }
-  const choices = []
-  if (data && data.content) {
-    const api_data = JSON.parse(data.content)
-    if (api_data && api_data.replyCode !== undefined && api_data.replyCode == 0) {
-      if (api_data.data && Array.isArray(api_data.data) && api_data.data.length > 0) {
-        for (let a = 0; a < api_data.data.length; a++) {
-          choices.push({
-            label: api_data.data[a].name,
-            value: api_data.data[a].id
-          })
-        }
-      }
-    }
-  }
-  const fields = {
-    choices: choices
-  }
-  return fields
-}
+export const getEvents = (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> =>
+  getChoices(request, settings, 'event')
 
-export const getContactLists = async (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> => {
-  const authHeader = await getAuthHeader(request, settings)
-  const data = await request(`${getApiBaseUrl(settings)}contactlist`, { headers: authHeader })
-  const choices = []
-  if (data && data.content) {
-    const api_data = JSON.parse(data.content)
-    if (api_data && api_data.replyCode !== undefined && api_data.replyCode == 0) {
-      if (api_data.data && Array.isArray(api_data.data) && api_data.data.length > 0) {
-        for (let a = 0; a < api_data.data.length; a++) {
-          choices.push({
-            label: api_data.data[a].name,
-            value: api_data.data[a].id
-          })
-        }
-      }
-    }
-  }
-  const fields = {
-    choices: choices
-  }
-  return fields
-}
+export const getFields = (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> =>
+  getChoices(request, settings, 'field/translate/en')
+
+export const getContactLists = (request: RequestClient, settings: Settings): Promise<DynamicFieldResponse> =>
+  getChoices(request, settings, 'contactlist')

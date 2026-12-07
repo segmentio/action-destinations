@@ -1,10 +1,11 @@
+import { InvalidAuthenticationError } from '@segment/actions-core'
 import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
 import addToContactList from './addToContactList'
 import removeFromContactList from './removeFromContactList'
 import triggerEvent from './triggerEvent'
 import upsertContact from './upsertContact'
-import { isLegacyAuth, createWsseHeader, getApiBaseUrl, getAuthHeader } from './emarsys-helper'
+import { getApiBaseUrl, createEmarsysRequest } from './emarsys-helper'
 import { USER_AGENT_HEADER } from './constants'
 
 import triggerEngagementEvent from './triggerEngagementEvent'
@@ -95,38 +96,19 @@ const destination: DestinationDefinition<Settings> = {
       }
     },
     testAuthentication: async (request, { settings }) => {
-      if (isLegacyAuth(settings)) {
-        if (!settings.api_user) {
-          throw new Error('The API username (legacy) is required')
-        }
-        if (!settings.api_password) {
-          throw new Error('The API password (legacy) is required')
-        }
-      } else {
-        if (!settings.apiAuthEndpoint) {
-          throw new Error('The authentication endpoint URL is required')
-        }
-        if (!settings.apiBaseUrl) {
-          throw new Error('The base URL is required')
-        }
-        if (!settings.apiClientId || !settings.apiClientSecret) {
-          throw new Error('OIDC client credentials are required')
-        }
-      }
-
-      const authHeader = await getAuthHeader(request, settings)
-      const data = await request(`${getApiBaseUrl(settings)}settings`, {
+      const response = await createEmarsysRequest(request, settings)(`${getApiBaseUrl(settings)}settings`, {
         method: 'get',
-        headers: authHeader,
         throwHttpErrors: false
       })
-      if (data && data.content) {
-        const api_data = JSON.parse(data.content)
-        if (api_data?.replyCode === 0 && api_data?.data?.id > 0) {
-          return true
+      if (response.status === 200) {
+        try {
+          const body = await response.json()
+          if (body?.replyCode === 0 && body?.data?.id > 0) return true
+        } catch {
+          throw new InvalidAuthenticationError('Emarsys returned an invalid authentication response.')
         }
       }
-      throw new Error('Authentication failed')
+      throw new InvalidAuthenticationError('Emarsys authentication failed.')
     }
   },
 
@@ -138,25 +120,9 @@ const destination: DestinationDefinition<Settings> = {
     triggerEngagementEvent
   },
 
-  extendRequest: ({ settings }) => {
-    let extendRequestReturn = {}
-    if (isLegacyAuth(settings)) {
-      extendRequestReturn = {
-        headers: {
-          'User-Agent': USER_AGENT_HEADER,
-          'X-WSSE': createWsseHeader(settings)
-        },
-        responseType: 'json'
-      }
-    } else {
-      extendRequestReturn = {
-        headers: {
-          'User-Agent': USER_AGENT_HEADER
-        }
-      }
-    }
-    return extendRequestReturn
-  }
+  extendRequest: () => ({
+    headers: { 'User-Agent': USER_AGENT_HEADER }
+  })
 }
 
 export default destination
