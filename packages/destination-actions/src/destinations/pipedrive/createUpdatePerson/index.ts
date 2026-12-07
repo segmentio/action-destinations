@@ -3,6 +3,8 @@ import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
+import { buildPersonV2 } from './v2/functions'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -87,12 +89,17 @@ const action: ActionDefinition<Settings, Payload> = {
     match_field: fieldHandler('person')
   },
 
-  perform: async (request, { payload, settings }) => {
+  perform: async (request, { payload, settings, features }) => {
+    const apiV2 = useApiV2(features)
     const searchField = payload.match_field || settings.personField || 'id'
 
-    const client = new PipedriveClient(settings, request)
+    const client = new PipedriveClient(settings, request, apiV2)
 
     const personId = await client.getId('person', searchField, payload.match_value)
+
+    if (apiV2) {
+      return client.createUpdateV2('persons', personId, { ...buildPersonV2(payload, personId) })
+    }
 
     const person = buildPerson(payload, personId)
 

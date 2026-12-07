@@ -3,7 +3,8 @@ import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
 import {
   settings,
-  versions,
+  personVersions,
+  featuresFor,
   mockCreate,
   mockFailedLookup,
   mockLookup,
@@ -13,7 +14,7 @@ import {
 const testDestination = createTestIntegration(Destination)
 const PERSON_ID = 33333
 
-describe.each(versions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)', (version) => {
+describe.each(personVersions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)', (version) => {
   afterEach(() => nock.cleanAll())
 
   it('creates the person when no match is found', async () => {
@@ -22,6 +23,7 @@ describe.each(versions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)
 
     await testDestination.testAction('createUpdatePerson', {
       settings,
+      features: featuresFor(version),
       mapping: { match_value: 'u1', name: 'Ann' }
     })
 
@@ -34,6 +36,7 @@ describe.each(versions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)
 
     await testDestination.testAction('createUpdatePerson', {
       settings,
+      features: featuresFor(version),
       mapping: { match_value: 'u1', name: 'Ann' }
     })
 
@@ -46,6 +49,7 @@ describe.each(versions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)
 
     await testDestination.testAction('createUpdatePerson', {
       settings,
+      features: featuresFor(version),
       mapping: { match_value: PERSON_ID, name: 'Ann' }
     })
 
@@ -58,6 +62,7 @@ describe.each(versions)('Pipedrive.createUpdatePerson shared behaviour (API v%i)
 
     await testDestination.testAction('createUpdatePerson', {
       settings,
+      features: featuresFor(version),
       mapping: { match_field: 'person_external_id', match_value: 'ext-1', name: 'Ann' }
     })
 
