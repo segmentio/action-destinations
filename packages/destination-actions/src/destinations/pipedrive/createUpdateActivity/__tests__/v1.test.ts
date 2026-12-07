@@ -1,32 +1,23 @@
 import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
+import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
-const API_KEY = 'random string'
-const DOMAIN = 'companydomain'
 const ACTIVITY_ID = 65536
 const PERSON_ID = 420
 const ORGANIZATION_ID = 777
 const DEAL_ID = 1337
-const settings = { apiToken: API_KEY, domain: DOMAIN }
 const base = `https://${DOMAIN}.pipedrive.com/api/v1`
-
-function mockLookup(fieldType: string, fieldKey: string, term: string, ids: number[]) {
-  nock(base)
-    .get(/.*/)
-    .query((q) => q.field_key === fieldKey && q.field_type === fieldType && q.term === term)
-    .reply(200, { data: ids.map((id) => ({ id })) })
-}
 
 describe('Pipedrive.createUpdateActivity (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field and the related records on create, with done as 1', async () => {
-    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
-    mockLookup('dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
+    mockLookup(1, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup(1, 'organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup(1, 'dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
     const create = nock(base)
       .post('/activities', {
         subject: 'Call',
@@ -76,7 +67,7 @@ describe('Pipedrive.createUpdateActivity (API v1)', () => {
   })
 
   it('updates by activity id, leaves the id out of the body and sends related records', async () => {
-    mockLookup('personField', 'name', 'John Doe', [PERSON_ID])
+    mockLookup(1, 'personField', 'name', 'John Doe', [PERSON_ID])
     const update = nock(base)
       .put(`/activities/${ACTIVITY_ID}`, { subject: 'Call', done: 1, person_id: PERSON_ID })
       .query({ api_token: API_KEY })
@@ -113,9 +104,9 @@ describe('Pipedrive.createUpdateActivity (API v1)', () => {
   })
 
   it('sends the related records as top-level person_id, org_id and deal_id', async () => {
-    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
-    mockLookup('dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
+    mockLookup(1, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup(1, 'organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup(1, 'dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
     const create = nock(base)
       .post('/activities', { person_id: PERSON_ID, org_id: ORGANIZATION_ID, deal_id: DEAL_ID })
       .query({ api_token: API_KEY })

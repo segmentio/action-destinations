@@ -1,30 +1,21 @@
 import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
+import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
-const API_KEY = 'random string'
-const DOMAIN = 'companydomain'
 const LEAD_ID = '31337'
 const PERSON_ID = 420
 const ORGANIZATION_ID = 777
-const settings = { apiToken: API_KEY, domain: DOMAIN }
 const base = `https://${DOMAIN}.pipedrive.com/api/v1`
-
-function mockLookup(fieldType: string, fieldKey: string, term: string, ids: number[]) {
-  nock(base)
-    .get(/.*/)
-    .query((q) => q.field_key === fieldKey && q.field_type === fieldType && q.term === term)
-    .reply(200, { data: ids.map((id) => ({ id })) })
-}
 
 describe('Pipedrive.createUpdateLead (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every field and the related person and organization on create', async () => {
-    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup(1, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup(1, 'organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
     const create = nock(base)
       .post('/leads', {
         title: 'Big lead',
@@ -54,7 +45,7 @@ describe('Pipedrive.createUpdateLead (API v1)', () => {
   })
 
   it('leaves the value out unless both amount and currency are set', async () => {
-    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup(1, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
     const create = nock(base)
       .post('/leads', { title: 'Big lead', person_id: PERSON_ID })
       .query({ api_token: API_KEY })
@@ -80,8 +71,8 @@ describe('Pipedrive.createUpdateLead (API v1)', () => {
   })
 
   it('leaves out related records that are not found', async () => {
-    mockLookup('personField', 'id', 'p1', [])
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup(1, 'personField', 'id', 'p1', [])
+    mockLookup(1, 'organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
     const create = nock(base)
       .post('/leads', { title: 'Big lead', organization_id: ORGANIZATION_ID })
       .query({ api_token: API_KEY })
@@ -96,7 +87,7 @@ describe('Pipedrive.createUpdateLead (API v1)', () => {
   })
 
   it('throws before sending when a new lead has no related person or organization', async () => {
-    mockLookup('personField', 'id', 'p1', [])
+    mockLookup(1, 'personField', 'id', 'p1', [])
     const create = nock(base).post('/leads').query(true).reply(200)
 
     await expect(

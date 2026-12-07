@@ -1,27 +1,18 @@
 import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
+import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
-const API_KEY = 'random string'
-const DOMAIN = 'companydomain'
 const ORGANIZATION_ID = 44444
-const settings = { apiToken: API_KEY, domain: DOMAIN }
 const base = `https://${DOMAIN}.pipedrive.com/api/v1`
-
-function mockLookup(fieldKey: string, term: string, ids: number[]) {
-  nock(base)
-    .get(/.*/)
-    .query((q) => q.field_key === fieldKey && q.field_type === 'organizationField' && q.term === term)
-    .reply(200, { data: ids.map((id) => ({ id })) })
-}
 
 describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field on create', async () => {
-    mockLookup('id', 'g1', [])
+    mockLookup(1, 'organizationField', 'id', 'g1', [])
     const create = nock(base)
       .post('/organizations', { name: 'Acme', add_time: '2021-01-02T03:04:05.000Z', visible_to: '3' })
       .query({ api_token: API_KEY })
@@ -36,7 +27,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('merges custom fields into the body and lets them override typed fields', async () => {
-    mockLookup('id', 'g1', [])
+    mockLookup(1, 'organizationField', 'id', 'g1', [])
     const create = nock(base)
       .post('/organizations', { name: 'Override', abc123: 'custom value' })
       .query({ api_token: API_KEY })
@@ -51,7 +42,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('sends add_time and custom fields on update', async () => {
-    mockLookup('id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup(1, 'organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
     const update = nock(base)
       .put(`/organizations/${ORGANIZATION_ID}`, { name: 'Acme', add_time: '2021-01-02T03:04:05.000Z', abc123: 'v' })
       .query({ api_token: API_KEY })
@@ -71,7 +62,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('writes the match field and value onto the new organization on create', async () => {
-    mockLookup('org_external_id', 'ext-1', [])
+    mockLookup(1, 'organizationField', 'org_external_id', 'ext-1', [])
     const create = nock(base)
       .post('/organizations', { name: 'Acme', org_external_id: 'ext-1' })
       .query({ api_token: API_KEY })
@@ -86,7 +77,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('sends visible_to as a string', async () => {
-    mockLookup('id', 'g1', [])
+    mockLookup(1, 'organizationField', 'id', 'g1', [])
     const create = nock(base).post('/organizations', { visible_to: '3' }).query({ api_token: API_KEY }).reply(200)
 
     await testDestination.testAction('createUpdateOrganization', {
@@ -98,7 +89,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('sends add_time with milliseconds exactly as received', async () => {
-    mockLookup('id', 'g1', [])
+    mockLookup(1, 'organizationField', 'id', 'g1', [])
     const create = nock(base)
       .post('/organizations', { add_time: '2021-01-02T03:04:05.678Z' })
       .query({ api_token: API_KEY })
@@ -113,7 +104,7 @@ describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   })
 
   it('sends custom field values without converting their types', async () => {
-    mockLookup('id', 'g1', [])
+    mockLookup(1, 'organizationField', 'id', 'g1', [])
     const create = nock(base)
       .post('/organizations', {
         numeric_text: '123',

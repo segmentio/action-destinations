@@ -1,27 +1,18 @@
 import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
+import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
-const API_KEY = 'random string'
-const DOMAIN = 'companydomain'
 const PERSON_ID = 33333
-const settings = { apiToken: API_KEY, domain: DOMAIN }
 const base = `https://${DOMAIN}.pipedrive.com/api/v1`
-
-function mockLookup(fieldKey: string, term: string, ids: number[]) {
-  nock(base)
-    .get(/.*/)
-    .query((q) => q.field_key === fieldKey && q.field_type === 'personField' && q.term === term)
-    .reply(200, { data: ids.map((id) => ({ id })) })
-}
 
 describe('Pipedrive.createUpdatePerson (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field on create', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', {
         name: 'Ann',
@@ -49,7 +40,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('merges custom fields into the body and lets them override typed fields', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', { name: 'Override', abc123: 'custom value', email: [{ value: 'a@b.com', primary: true }] })
       .query({ api_token: API_KEY })
@@ -69,7 +60,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('writes the match field and value onto the new person on create', async () => {
-    mockLookup('person_external_id', 'ext-1', [])
+    mockLookup(1, 'personField', 'person_external_id', 'ext-1', [])
     const create = nock(base)
       .post('/persons', { name: 'Ann', person_external_id: 'ext-1' })
       .query({ api_token: API_KEY })
@@ -84,7 +75,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends add_time and custom fields on update', async () => {
-    mockLookup('id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup(1, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
     const update = nock(base)
       .put(`/persons/${PERSON_ID}`, { name: 'Ann', add_time: '2021-01-02T03:04:05.000Z', abc123: 'v' })
       .query({ api_token: API_KEY })
@@ -104,7 +95,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends email and phone as flat arrays of strings under email and phone', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', { email: ['ann@example.com'], phone: ['+353851234567'] })
       .query({ api_token: API_KEY })
@@ -119,7 +110,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends visible_to as a string', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base).post('/persons', { visible_to: '3' }).query({ api_token: API_KEY }).reply(200)
 
     await testDestination.testAction('createUpdatePerson', {
@@ -131,7 +122,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends add_time with milliseconds exactly as received', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', { add_time: '2021-01-02T03:04:05.678Z' })
       .query({ api_token: API_KEY })
@@ -146,7 +137,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends the match value as a plain string under email, replacing the email array', async () => {
-    mockLookup('email', 'match@example.com', [])
+    mockLookup(1, 'personField', 'email', 'match@example.com', [])
     const create = nock(base).post('/persons', { email: 'match@example.com' }).query({ api_token: API_KEY }).reply(200)
 
     await testDestination.testAction('createUpdatePerson', {
@@ -158,7 +149,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends standard keys placed in custom_fields at the top level, unchanged', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', {
         job_title: 'Engineer',
@@ -190,7 +181,7 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
   })
 
   it('sends custom field values without converting their types', async () => {
-    mockLookup('id', 'u1', [])
+    mockLookup(1, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', {
         numeric_text: '123',
