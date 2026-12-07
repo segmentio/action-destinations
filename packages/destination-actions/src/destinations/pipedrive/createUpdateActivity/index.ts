@@ -1,7 +1,7 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import { Activity, createUpdateActivity } from '../pipedriveApi/activities'
+import { buildActivity, createUpdateActivity } from '../v1/activities'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
 
 const fieldHandler = PipedriveClient.fieldHandler
@@ -168,20 +168,7 @@ const action: ActionDefinition<Settings, Payload> = {
       client.getId('deal', dealSearchField, payload.deal_match_value)
     ])
 
-    const activity: Activity = {
-      id: payload.activity_id,
-      subject: payload.subject,
-      type: payload.type,
-      public_description: payload.description,
-      note: payload.note,
-      due_date: payload.due_date,
-      due_time: payload.due_time,
-      duration: payload.duration,
-      done: payload.done,
-      person_id: personId || undefined,
-      org_id: organizationId || undefined,
-      deal_id: dealId || undefined
-    }
+    const activity = buildActivity(payload, { personId, organizationId, dealId })
 
     return createUpdateActivity(client, activity)
   }
