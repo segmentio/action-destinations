@@ -1,7 +1,7 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import { resolveIdentifiers, sendBatch, sendSingle, validateIdentifiers, VALIDATE_IDENTIFIERS_FLAG } from '../utils'
+import { resolveIdentifiers, sendBatch, sendSingle, validateIdentifiers } from '../utils'
 import { eventProperties } from '../customerio-properties'
 
 const action: ActionDefinition<Settings, Payload> = {
@@ -51,22 +51,21 @@ const action: ActionDefinition<Settings, Payload> = {
     ...eventProperties
   },
 
-  performBatch: (request, { payload: payloads, settings }) => {
+  performBatch: (request, { payload: payloads, settings, features }) => {
     return sendBatch(
       request,
       payloads.map((payload) => ({
         action: 'delete_relationships',
         settings,
         ...mapPayload(payload)
-      }))
+      })),
+      features
     )
   },
 
-  perform: (request, { payload, settings, features }) => {
+  perform: (request, { payload, settings }) => {
     // The root identifiers of a relationship request are the object's; the person goes in `cio_relationships`.
-    if (features && features[VALIDATE_IDENTIFIERS_FLAG]) {
-      validateIdentifiers({ object_id: payload.object_id, object_type_id: payload.object_type_id }, ['Object ID'])
-    }
+    validateIdentifiers({ object_id: payload.object_id, object_type_id: payload.object_type_id }, ['Object ID'])
 
     return sendSingle(request, {
       action: 'delete_relationships',
