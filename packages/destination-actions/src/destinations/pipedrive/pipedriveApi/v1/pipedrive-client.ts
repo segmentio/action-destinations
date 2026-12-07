@@ -51,13 +51,11 @@ const cache = {}
 class PipedriveClient {
   private settings: Settings
   private _request: RequestClient
-  private apiV2: boolean
 
-  constructor(settings: Settings, request: RequestClient, apiV2 = false) {
+  constructor(settings: Settings, request: RequestClient) {
     validateDomain(settings.domain)
     this.settings = settings
     this._request = request
-    this.apiV2 = apiV2
   }
 
   async getId(item: ItemType, fieldName: string, term?: string): Promise<number | null> {
@@ -73,23 +71,13 @@ class PipedriveClient {
 
     let result = null
     try {
-      const search = this.apiV2
-        ? await this._request(`https://${this.settings.domain}.pipedrive.com/api/v2/itemSearch/field`, {
-            searchParams: {
-              term,
-              field: fieldName,
-              entity_type: item,
-              match: 'exact',
-              return_item_ids: true
-            }
-          })
-        : await this._request(`https://${this.settings.domain}.pipedrive.com/api/v1/itemSearch/field`, {
-            searchParams: {
-              ...searchParams,
-              exact_match: true,
-              return_item_ids: true
-            }
-          })
+      const search = await this._request(`https://${this.settings.domain}.pipedrive.com/api/v1/itemSearch/field`, {
+        searchParams: {
+          ...searchParams,
+          exact_match: true,
+          return_item_ids: true
+        }
+      })
       result = get(search, 'data.data[0].id', null)
     } catch (e) {
       return result
