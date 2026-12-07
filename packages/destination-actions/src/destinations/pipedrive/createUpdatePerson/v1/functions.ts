@@ -2,14 +2,7 @@ import { ModifiedResponse } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
 import type { Payload } from '../generated-types'
 import { addCustomFieldsFromPayloadToEntity } from '../../utils'
-
-export interface Person {
-  name?: string
-  email?: string[]
-  phone?: string[]
-  add_time?: string
-  visible_to?: string
-}
+import type { Person } from './types'
 
 export function buildPerson(payload: Payload, personId: number | null): Person {
   const person: Person = {

@@ -2,12 +2,7 @@ import { ModifiedResponse } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
 import type { Payload } from '../generated-types'
 import { addCustomFieldsFromPayloadToEntity } from '../../utils'
-
-export interface Organization {
-  name?: string
-  add_time?: string
-  visible_to?: string
-}
+import type { Organization } from './types'
 
 export function buildOrganization(payload: Payload, organizationId: number | null): Organization {
   const organization: Organization = {
