@@ -1,7 +1,7 @@
 {
   "name": "@segment/action-destinations",
   "description": "Destination Actions engine and definitions.",
-  "version": "3.540.1-staging-2301d9916.0",
+  "version": "3.540.1-staging-dbdd89a52.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/segmentio/action-destinations",
