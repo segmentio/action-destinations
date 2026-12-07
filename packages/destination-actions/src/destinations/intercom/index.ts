@@ -32,8 +32,8 @@ const destination: DestinationDefinition<Settings> = {
   },
 
   /**
-   * We search for a unique contact using the userId as the exteralId and then delete. If a contact
-   * is not found, throw a 404
+   * We search for a unique contact using the userId as the external_id and delete it by its Intercom contact id.
+   * If no contact, or more than one, is found, nothing is deleted and no error is thrown.
    */
   onDelete: async (request, { payload }) => {
     const external_id = payload.userId as string
