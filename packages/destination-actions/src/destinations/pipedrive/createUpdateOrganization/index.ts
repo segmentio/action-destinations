@@ -2,8 +2,7 @@ import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import { createOrUpdateOrganizationById, Organization } from '../pipedriveApi/organizations'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import { buildOrganization, createOrUpdateOrganizationById } from './v1/functions'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -75,18 +74,7 @@ const action: ActionDefinition<Settings, Payload> = {
 
     const organizationId = await client.getId('organization', searchField, payload.match_value)
 
-    const organization: Organization = {
-      name: payload.name,
-      add_time: payload.add_time ? `${payload.add_time}` : undefined,
-      visible_to: payload.visible_to
-    }
-
-    if (!organizationId)
-      if (payload.match_field && payload.match_value)
-        // if doing a create, write the match_field and match_value data to the new Organization object's custom field
-        Object.assign(organization, { [payload.match_field]: payload.match_value })
-
-    addCustomFieldsFromPayloadToEntity(payload, organization)
+    const organization = buildOrganization(payload, organizationId)
 
     return createOrUpdateOrganizationById(request, settings.domain, organizationId, organization)
   }

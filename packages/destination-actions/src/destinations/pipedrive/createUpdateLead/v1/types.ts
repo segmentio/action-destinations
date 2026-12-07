@@ -1,6 +1,3 @@
-import { ModifiedResponse } from '@segment/actions-core'
-import PipedriveClient from './pipedrive-client'
-
 export interface Lead extends Record<string, unknown> {
   title: string
 
@@ -17,6 +14,7 @@ export type LeadValue = {
   currency?: string
 }
 
-export async function createUpdateLead(client: PipedriveClient, lead: Lead): Promise<ModifiedResponse> {
-  return client.createUpdate('leads', lead)
+export interface LeadRelatedIds {
+  personId: number | null
+  organizationId: number | null
 }
