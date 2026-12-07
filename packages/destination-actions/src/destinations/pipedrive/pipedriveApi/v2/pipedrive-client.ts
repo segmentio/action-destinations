@@ -1,4 +1,3 @@
-import { HTTPError, IntegrationError } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
 import type { Settings } from '../../generated-types'
 import { validateDomain } from '../../utils'
@@ -27,23 +26,12 @@ class PipedriveClientV2 {
       return_item_ids: true
     }
 
-    try {
-      const search = await this._request<ItemSearchFieldResponse>(
-        `https://${this.settings.domain}.pipedrive.com/api/v2/itemSearch/field`,
-        { searchParams }
-      )
+    const search = await this._request<ItemSearchFieldResponse>(
+      `https://${this.settings.domain}.pipedrive.com/api/v2/itemSearch/field`,
+      { searchParams }
+    )
 
-      return search.data.data?.[0]?.id ?? null
-    } catch (e) {
-      if (e instanceof HTTPError && e.response.status === 400) {
-        throw new IntegrationError(
-          `Pipedrive could not search ${item}s by field "${fieldName}". The field must be a searchable field (text, number, phone, address or monetary) and the value must be at most 100 characters.`,
-          'INVALID_REQUEST_DATA',
-          400
-        )
-      }
-      throw e
-    }
+    return search.data.data?.[0]?.id ?? null
   }
 }
 
