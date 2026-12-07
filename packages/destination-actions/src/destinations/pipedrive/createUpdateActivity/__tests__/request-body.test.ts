@@ -108,3 +108,58 @@ describe('Pipedrive.createUpdateActivity request bodies', () => {
     expect(create.isDone()).toBe(true)
   })
 })
+
+describe('Pipedrive.createUpdateActivity request bodies that change with the v2 upgrade', () => {
+  afterEach(() => nock.cleanAll())
+
+  it('sends done as the number 1 or 0 rather than a boolean', async () => {
+    const create = nock(base).post('/activities', { done: 1 }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdateActivity', { settings, mapping: { done: true } })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('leaves done out when it is not mapped', async () => {
+    const create = nock(base).post('/activities', { subject: 'Call' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdateActivity', { settings, mapping: { subject: 'Call' } })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends the related records as top-level person_id, org_id and deal_id', async () => {
+    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
+    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
+    mockLookup('dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
+    const create = nock(base)
+      .post('/activities', { person_id: PERSON_ID, org_id: ORGANIZATION_ID, deal_id: DEAL_ID })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdateActivity', {
+      settings,
+      mapping: {
+        person_match_value: PERSON_ID,
+        organization_match_value: ORGANIZATION_ID,
+        deal_match_value: DEAL_ID
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends due_date, due_time and duration exactly as received', async () => {
+    const create = nock(base)
+      .post('/activities', { due_date: '2030-01-02T10:00:00Z', due_time: '10:00:00', duration: '1h' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdateActivity', {
+      settings,
+      mapping: { due_date: '2030-01-02T10:00:00Z', due_time: '10:00:00', duration: '1h' }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+})

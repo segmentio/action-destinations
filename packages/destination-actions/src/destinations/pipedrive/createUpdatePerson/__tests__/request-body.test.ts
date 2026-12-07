@@ -130,3 +130,149 @@ describe('Pipedrive.createUpdatePerson request bodies', () => {
     expect(create.isDone()).toBe(true)
   })
 })
+
+describe('Pipedrive.createUpdatePerson request bodies that change with the v2 upgrade', () => {
+  afterEach(() => nock.cleanAll())
+
+  it('sends email and phone as flat arrays of strings under email and phone', async () => {
+    mockLookup('id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { email: ['ann@example.com'], phone: ['+353851234567'] })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: { match_value: 'u1', email: ['ann@example.com'], phone: ['+353851234567'] }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends visible_to as a string', async () => {
+    mockLookup('id', 'u1', [])
+    const create = nock(base).post('/persons', { visible_to: '3' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: { match_value: 'u1', visible_to: '3' }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends add_time with milliseconds exactly as received', async () => {
+    mockLookup('id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { add_time: '2021-01-02T03:04:05.678Z' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: { match_value: 'u1', add_time: '2021-01-02T03:04:05.678Z' }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends the match value as a plain string under email, replacing the email array', async () => {
+    mockLookup('email', 'match@example.com', [])
+    const create = nock(base).post('/persons', { email: 'match@example.com' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: { match_field: 'email', match_value: 'match@example.com', email: ['other@example.com'] }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends standard keys placed in custom_fields at the top level, unchanged', async () => {
+    mockLookup('id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        job_title: 'Engineer',
+        first_name: 'Ann',
+        last_name: 'Smith',
+        label: 'Hot lead',
+        marketing_status: 'subscribed',
+        org_id: '7'
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: {
+        match_value: 'u1',
+        custom_fields: {
+          job_title: 'Engineer',
+          first_name: 'Ann',
+          last_name: 'Smith',
+          label: 'Hot lead',
+          marketing_status: 'subscribed',
+          org_id: '7'
+        }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends custom field values without converting their types', async () => {
+    mockLookup('id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        numeric_text: '123',
+        number: 5,
+        spaced_date: '2023-12-10 04:08:31',
+        monetary: 10,
+        cleared: null,
+        empty: ''
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: {
+        match_value: 'u1',
+        custom_fields: {
+          numeric_text: '123',
+          number: 5,
+          spaced_date: '2023-12-10 04:08:31',
+          monetary: 10,
+          cleared: null,
+          empty: ''
+        }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('looks the person up with the v1 search parameters', async () => {
+    let received: Record<string, unknown> = {}
+    nock(base)
+      .get('/itemSearch/field')
+      .query((query) => {
+        received = query
+        return true
+      })
+      .reply(200, { data: { data: [] } })
+    nock(base).post('/persons').query(true).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', { settings, mapping: { match_value: 'u1', name: 'Ann' } })
+
+    expect(received).toEqual({
+      term: 'u1',
+      field_key: 'id',
+      exact_match: 'true',
+      field_type: 'personField',
+      return_item_ids: 'true',
+      api_token: API_KEY,
+      headers: '[object Object]'
+    })
+  })
+})
