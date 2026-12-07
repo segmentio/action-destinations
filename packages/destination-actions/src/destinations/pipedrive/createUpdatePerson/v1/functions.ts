@@ -1,7 +1,7 @@
 import { ModifiedResponse } from '@segment/actions-core'
 import type { RequestClient } from '@segment/actions-core'
-import type { Payload } from './generated-types'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import type { Payload } from '../generated-types'
+import { addCustomFieldsFromPayloadToEntity } from '../../utils'
 
 export interface Person {
   name?: string

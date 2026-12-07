@@ -1,6 +1,6 @@
 import { ModifiedResponse } from '@segment/actions-core'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import type { Payload } from './generated-types'
+import PipedriveClient from '../../pipedriveApi/pipedrive-client'
+import type { Payload } from '../generated-types'
 
 export interface Activity extends Record<string, unknown> {
   id?: number
