@@ -2,7 +2,14 @@ import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
 import { PIPEDRIVE_API_V2_FLAG } from '../../flags'
-import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
+import {
+  API_KEY,
+  DOMAIN,
+  settings,
+  mockLookup,
+  mockCreate,
+  mockFailedLookup
+} from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
@@ -12,6 +19,53 @@ const features = { [PIPEDRIVE_API_V2_FLAG]: true }
 
 describe('Pipedrive.createUpdatePerson (API v2)', () => {
   afterEach(() => nock.cleanAll())
+
+  it('rejects with a clear error and writes nothing when the lookup returns 400', async () => {
+    mockFailedLookup(2)
+    const create = mockCreate(2, '/persons')
+
+    await expect(
+      testDestination.testAction('createUpdatePerson', {
+        settings,
+        features,
+        mapping: { match_value: 'u1', name: 'Ann' }
+      })
+    ).rejects.toMatchObject({
+      code: 'INVALID_REQUEST_DATA',
+      status: 400,
+      message: expect.stringContaining('could not search persons by field "id"')
+    })
+
+    expect(create.isDone()).toBe(false)
+  })
+
+  it.each([500, 429])('propagates a %i from the lookup so it can be retried, and writes nothing', async (status) => {
+    nock(base).get('/itemSearch/field').query(true).reply(status, { success: false })
+    const create = mockCreate(2, '/persons')
+
+    await expect(
+      testDestination.testAction('createUpdatePerson', {
+        settings,
+        features,
+        mapping: { match_value: 'u1', name: 'Ann' }
+      })
+    ).rejects.toMatchObject({ response: { status } })
+
+    expect(create.isDone()).toBe(false)
+  })
+
+  it('creates the person when the lookup returns null data', async () => {
+    nock(base).get('/itemSearch/field').query(true).reply(200, { success: true, data: null })
+    const create = mockCreate(2, '/persons', { name: 'Ann' })
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: { match_value: 'u1', name: 'Ann' }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
 
   it('sends every typed field on create in the v2 format', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])

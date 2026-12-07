@@ -6,7 +6,6 @@ import {
   personVersions,
   featuresFor,
   mockCreate,
-  mockFailedLookup,
   mockLookup,
   mockUpdate
 } from '../../__tests__/__helpers__/versions'
@@ -19,19 +18,6 @@ describe.each(personVersions)('Pipedrive.createUpdatePerson shared behaviour (AP
 
   it('creates the person when no match is found', async () => {
     mockLookup(version, 'personField', 'id', 'u1', [])
-    const create = mockCreate(version, '/persons', { name: 'Ann' })
-
-    await testDestination.testAction('createUpdatePerson', {
-      settings,
-      features: featuresFor(version),
-      mapping: { match_value: 'u1', name: 'Ann' }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-
-  it('creates the person when the lookup fails', async () => {
-    mockFailedLookup(version)
     const create = mockCreate(version, '/persons', { name: 'Ann' })
 
     await testDestination.testAction('createUpdatePerson', {
