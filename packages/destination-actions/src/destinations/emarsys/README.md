@@ -1,42 +1,55 @@
-# Emarsys authentication and V3 migration
+# Migrate Emarsys from V2 to V3
 
-The destination supports OAuth client credentials (OpenID Connect) for Emarsys V3 and preserves WSSE/V2 for existing configurations. Select the authentication method explicitly when migrating.
+The Emarsys (Actions) destination supports V3 OAuth authentication and legacy V2 WSSE authentication. Existing configurations continue to use V2 until you select the new authentication method. New installations default to V3.
 
-## Customer setup
+## Before migrating
 
-1. Ask the Emarsys account owner to create **V3 OpenID Connect API credentials** under **Management > Security Settings**. Save the client secret securely: it is displayed only once. Existing WSSE credentials cannot be reused as OAuth credentials.
-2. Grant permission to the endpoints used by your actions: account settings for the authentication check, contact fields for key-field dropdowns, contacts for upserts, contact lists for dropdowns and membership changes, and external events for dropdowns and triggers. Engagement events also require integration/event-configuration permissions and a JSON schema configured in Engagement Cloud.
-3. Set **Authentication Method** (`auth_type`) to **New (Recommended)** (`new`), enter **API Client ID** (`apiClientId`) and **API Client Secret** (`apiClientSecret`), and use the standard endpoints below unless your Emarsys account requires different ones.
-4. Run the destination authentication check and refresh dropdowns. Send representative contact, list and event operations; verify contact values, list membership and the resulting automation in Emarsys. Test engagement events against a non-production integration and event configuration.
-5. Pilot a small group before migrating remaining configurations. Retain usable WSSE credentials during the transition, then revoke them only when no other integration needs them and the rollback plan is agreed.
+Ask your Emarsys account owner to create **V3 OpenID Connect API credentials** under **Management > Security Settings**. Save the client secret securely: it is displayed only once. Your existing WSSE username and password cannot be reused as OAuth credentials.
 
-| Setting                        | Default / behavior                                      |
-| ------------------------------ | ------------------------------------------------------- |
-| `auth_type: new`               | OAuth/V3; requires a complete client ID and secret pair |
-| `auth_type: legacy` or missing | WSSE/V2; requires `api_user` and `api_password`         |
-| `apiAuthEndpoint`              | `https://auth.emarsys.net/oauth2/token`                 |
-| `apiBaseUrl`                   | `https://api.emarsys.net/api/v3/`                       |
+Grant access to the endpoints used by your destination:
 
-The selector determines authentication; adding OAuth credentials alone does not migrate a legacy configuration. New installations default to `new`. **Trigger Engagement Event** requires new authentication. Existing contact, list and external-event mappings remain applicable.
+- Account settings, for the authentication check.
+- Contact fields and contacts, for identifier dropdowns and contact upserts.
+- Contact lists, for list dropdowns and membership changes.
+- External events, for event dropdowns and triggers.
+- Integration and event-configuration endpoints, if you use **Trigger Engagement Event**. This action also needs a configured event JSON schema.
 
-Custom authentication/API endpoints are configurable. The token request sends `grant_type=client_credentials`, with the client ID and secret in Basic authentication. Custom identity-provider/audience compatibility requires separate validation; additional audience or scope parameters are not implemented.
+Retain your existing WSSE credentials during the transition so you can switch back while legacy access remains available.
 
-## Token reuse and rate limits
+## Update your Segment destination
 
-OAuth tokens are reused in a bounded per-process cache. Concurrent token acquisitions share one request. Expiry refreshes early, and credential rotation selects a new cache entry. An API 401 invalidates the token for the next request; the destination does not immediately replay writes, which could duplicate event triggers. Token exchanges use a separate request client to exclude credentials and token response bodies from delivery tracing, and token errors are sanitized.
+1. Open your Emarsys (Actions) destination settings in Segment.
+2. Set **Authentication Method** to **New (Recommended)**.
+3. Enter your new **API ClientId** and **API Client Secret**.
+4. Use the default endpoints below unless your Emarsys account owner supplies different URLs.
+5. Save the settings and run the authentication check. Refresh any contact-field, contact-list and external-event dropdowns used by your mappings.
 
-The cache does **not** coordinate across workers or pods. Restarts, autoscaling and eviction can increase token-fetch counts. The Emarsys [authentication guide](https://dev.emarsys.com/docs/emarsys-core-api-guides/b3c3a1eba8515-authentication-in-v3-api) lists token-fetch limits of **50/minute and 200/hour per client ID, and 10,000/day per customer**. Reconfirm these limits and validate Segment's worker lifecycle against them before broad rollout.
+| Setting                               | V3 value                                |
+| ------------------------------------- | --------------------------------------- |
+| Authentication Method (`auth_type`)   | `new`                                   |
+| API ClientId (`apiClientId`)          | Your V3 client ID                       |
+| API Client Secret (`apiClientSecret`) | Your V3 client secret                   |
+| Auth endpoint (`apiAuthEndpoint`)     | `https://auth.emarsys.net/oauth2/token` |
+| API base URL (`apiBaseUrl`)           | `https://api.emarsys.net/api/v3/`       |
 
-## Deadline and rollback
+Adding OAuth credentials alone does not migrate an existing V2 configuration; you must change **Authentication Method**. The destination obtains and reuses access tokens automatically. You do not need to supply an access token or fetch one for each event.
 
-Earlier source checks on December 7, 2026 found a discrepancy: the [WSSE lifecycle notice](https://dev.emarsys.com/docs/emarsys-core-api-guides/0947127867701-good-to-know) specifies **February 1, 2027** EOL, while the [V3 authentication guide](https://dev.emarsys.com/docs/emarsys-core-api-guides/b3c3a1eba8515-authentication-in-v3-api) says **end of 2026**. Plan year-end migration and confirm the schedule with Emarsys. These notices do not establish a guaranteed January 1 shutdown. The lifecycle notice says existing WSSE credentials may remain functional after EOL without support or a functional guarantee, and may later be throttled or decommissioned.
+Existing contact, contact-list and external-event mappings remain applicable. **Trigger Engagement Event** requires V3 authentication.
 
-During the supported transition, roll back an individual destination by selecting `auth_type: legacy` and restoring complete, valid WSSE credentials. Reverting code alone cannot restore OAuth-only installations. Rehearse this configuration switch in staging before release; WSSE retirement or restrictions can make it unavailable.
+## Verify the migration
 
-If legacy access is restricted, contact updates, list changes and event-triggered automation may fail or become stale. Deploying this code does not migrate customer credentials. Segment must agree retention and replay handling for failed deliveries; avoid replaying event triggers until their downstream state is checked.
+Start with a test destination or a small group of configurations. Send representative contact updates, list additions/removals and events. Confirm the expected contact values, list membership and automation results in Emarsys before migrating the remaining configurations. Use a non-production integration and event configuration when testing engagement events.
 
-## Validation
+If authentication or delivery fails, check that **New (Recommended)** is selected, both OAuth credentials are populated, the endpoints match your account, and the credentials have the required permissions. Review failed deliveries in Segment before replaying events; replaying a trigger that already reached Emarsys can start duplicate automation.
 
-Local validation on December 7, 2026 with Node 22.13.1: **14 suites, 170 tests and 40 snapshots pass** with `TZ=UTC` and CI snapshot checking. Focused TypeScript checking reports no diagnostics, ESLint reports no errors (existing test warnings remain), and destination definition validation passes. Settings/action metadata was regenerated; generated types already match the definitions.
+Revoke legacy credentials only after migration is verified and other integrations no longer need them.
 
-Mocked tests cover legacy/default-legacy/OAuth authentication, cache reuse and concurrency, expiry, credential rotation and isolation, sanitized token failures, API 401 invalidation without replay, single/batch action payloads and failures, dropdowns, and engagement-event validation/routing. They do not establish live endpoint payload compatibility, credential permissions or distributed rate-limit behavior. Live Emarsys validation, staging bake time and an Action Tester recording remain release evidence to collect. The [Emarsys Postman collection](https://github.com/emartech/Emarsys-postman-collection) confirms endpoint paths; empty operation bodies do not prove payload compatibility.
+## Switch back to V2
+
+While Emarsys still permits legacy access, set **Authentication Method** to **Legacy** and restore your valid **API username (legacy)** and **API password (legacy)**. Save, run the authentication check, and verify a representative contact or list operation.
+
+Switching back requires usable WSSE credentials. It will not restore delivery after Emarsys restricts or retires legacy access, and **Trigger Engagement Event** is unavailable with legacy authentication.
+
+## Migration deadline
+
+The [Emarsys WSSE lifecycle notice](https://dev.emarsys.com/docs/emarsys-core-api-guides/0947127867701-good-to-know) lists February 1, 2027 as end of life, while the [V3 authentication guide](https://dev.emarsys.com/docs/emarsys-core-api-guides/b3c3a1eba8515-authentication-in-v3-api) refers to the end of 2026. Plan to migrate by the end of 2026 and confirm the applicable deadline with your Emarsys account team. Continued WSSE access after end of life is not guaranteed.
