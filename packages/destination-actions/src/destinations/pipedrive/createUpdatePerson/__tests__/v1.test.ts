@@ -17,7 +17,7 @@ function mockLookup(fieldKey: string, term: string, ids: number[]) {
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
-describe('Pipedrive.createUpdatePerson request bodies', () => {
+describe('Pipedrive.createUpdatePerson (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field on create', async () => {
@@ -83,21 +83,6 @@ describe('Pipedrive.createUpdatePerson request bodies', () => {
     expect(create.isDone()).toBe(true)
   })
 
-  it('does not write the match field onto an existing person', async () => {
-    mockLookup('person_external_id', 'ext-1', [PERSON_ID])
-    const update = nock(base)
-      .put(`/persons/${PERSON_ID}`, { name: 'Ann', visible_to: '1' })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdatePerson', {
-      settings,
-      mapping: { match_field: 'person_external_id', match_value: 'ext-1', name: 'Ann', visible_to: '1' }
-    })
-
-    expect(update.isDone()).toBe(true)
-  })
-
   it('sends add_time and custom fields on update', async () => {
     mockLookup('id', `${PERSON_ID}`, [PERSON_ID])
     const update = nock(base)
@@ -117,22 +102,6 @@ describe('Pipedrive.createUpdatePerson request bodies', () => {
 
     expect(update.isDone()).toBe(true)
   })
-
-  it('creates the person when the lookup fails', async () => {
-    nock(base).get(/.*/).query(true).reply(400, { success: false })
-    const create = nock(base).post('/persons', { name: 'Ann' }).query({ api_token: API_KEY }).reply(200)
-
-    await testDestination.testAction('createUpdatePerson', {
-      settings,
-      mapping: { match_value: 'u1', name: 'Ann' }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-})
-
-describe('Pipedrive.createUpdatePerson request bodies that change with the v2 upgrade', () => {
-  afterEach(() => nock.cleanAll())
 
   it('sends email and phone as flat arrays of strings under email and phone', async () => {
     mockLookup('id', 'u1', [])

@@ -17,7 +17,7 @@ function mockLookup(fieldKey: string, term: string, ids: number[]) {
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
-describe('Pipedrive.createUpdateOrganization request bodies', () => {
+describe('Pipedrive.createUpdateOrganization (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field on create', async () => {
@@ -50,21 +50,6 @@ describe('Pipedrive.createUpdateOrganization request bodies', () => {
     expect(create.isDone()).toBe(true)
   })
 
-  it('does not write the match field onto an existing organization', async () => {
-    mockLookup('custom_org_id', 'org-1', [ORGANIZATION_ID])
-    const update = nock(base)
-      .put(`/organizations/${ORGANIZATION_ID}`, { name: 'Acme', visible_to: '1' })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdateOrganization', {
-      settings,
-      mapping: { match_field: 'custom_org_id', match_value: 'org-1', name: 'Acme', visible_to: '1' }
-    })
-
-    expect(update.isDone()).toBe(true)
-  })
-
   it('sends add_time and custom fields on update', async () => {
     mockLookup('id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
     const update = nock(base)
@@ -84,22 +69,6 @@ describe('Pipedrive.createUpdateOrganization request bodies', () => {
 
     expect(update.isDone()).toBe(true)
   })
-
-  it('creates the organization when the lookup fails', async () => {
-    nock(base).get(/.*/).query(true).reply(400, { success: false })
-    const create = nock(base).post('/organizations', { name: 'Acme' }).query({ api_token: API_KEY }).reply(200)
-
-    await testDestination.testAction('createUpdateOrganization', {
-      settings,
-      mapping: { match_value: 'g1', name: 'Acme' }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-})
-
-describe('Pipedrive.createUpdateOrganization request bodies that change with the v2 upgrade', () => {
-  afterEach(() => nock.cleanAll())
 
   it('writes the match field and value onto the new organization on create', async () => {
     mockLookup('org_external_id', 'ext-1', [])

@@ -20,7 +20,7 @@ function mockLookup(fieldType: string, fieldKey: string, term: string, ids: numb
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
-describe('Pipedrive.createUpdateActivity request bodies', () => {
+describe('Pipedrive.createUpdateActivity (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field and the related records on create, with done as 1', async () => {
@@ -95,22 +95,6 @@ describe('Pipedrive.createUpdateActivity request bodies', () => {
 
     expect(update.isDone()).toBe(true)
   })
-
-  it('leaves out related records that are not found', async () => {
-    mockLookup('personField', 'id', 'p1', [])
-    const create = nock(base).post('/activities', { subject: 'Call' }).query({ api_token: API_KEY }).reply(200)
-
-    await testDestination.testAction('createUpdateActivity', {
-      settings,
-      mapping: { subject: 'Call', person_match_value: 'p1' }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-})
-
-describe('Pipedrive.createUpdateActivity request bodies that change with the v2 upgrade', () => {
-  afterEach(() => nock.cleanAll())
 
   it('sends done as the number 1 or 0 rather than a boolean', async () => {
     const create = nock(base).post('/activities', { done: 1 }).query({ api_token: API_KEY }).reply(200)

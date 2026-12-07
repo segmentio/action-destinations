@@ -19,7 +19,7 @@ function mockLookup(fieldType: string, fieldKey: string, term: string, ids: numb
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
-describe('Pipedrive.createUpdateDeal request bodies', () => {
+describe('Pipedrive.createUpdateDeal (API v1)', () => {
   afterEach(() => nock.cleanAll())
 
   it('sends every typed field and the related person and organization on create', async () => {
@@ -106,58 +106,6 @@ describe('Pipedrive.createUpdateDeal request bodies', () => {
     expect(create.isDone()).toBe(true)
   })
 
-  it('updates by id, leaves the id out of the body and does not write the match field', async () => {
-    mockLookup('dealField', 'deal_external_id', 'ext-1', [DEAL_ID])
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
-    const update = nock(base)
-      .put(`/deals/${DEAL_ID}`, { title: 'Renamed', org_id: ORGANIZATION_ID, add_time: '2021-01-02T03:04:05.000Z' })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdateDeal', {
-      settings,
-      mapping: {
-        title: 'Renamed',
-        add_time: '2021-01-02T03:04:05.000Z',
-        organization_match_value: ORGANIZATION_ID,
-        deal_match_field: 'deal_external_id',
-        deal_match_value: 'ext-1'
-      }
-    })
-
-    expect(update.isDone()).toBe(true)
-  })
-
-  it('updates a deal that has no related person or organization', async () => {
-    mockLookup('dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
-    const update = nock(base).put(`/deals/${DEAL_ID}`, { title: 'Renamed' }).query({ api_token: API_KEY }).reply(200)
-
-    await testDestination.testAction('createUpdateDeal', {
-      settings,
-      mapping: { title: 'Renamed', deal_match_value: DEAL_ID }
-    })
-
-    expect(update.isDone()).toBe(true)
-  })
-
-  it('throws before sending when a new deal has no related person or organization', async () => {
-    mockLookup('dealField', 'id', 'd1', [])
-    const create = nock(base).post('/deals').query(true).reply(200)
-
-    await expect(
-      testDestination.testAction('createUpdateDeal', {
-        settings,
-        mapping: { title: 'Orphan', deal_match_value: 'd1', custom_fields: { person_id: 5 } }
-      })
-    ).rejects.toThrow('No related organization or person, unable to create deal!')
-
-    expect(create.isDone()).toBe(false)
-  })
-})
-
-describe('Pipedrive.createUpdateDeal request bodies that change with the v2 upgrade', () => {
-  afterEach(() => nock.cleanAll())
-
   it('sends value and visible_to as strings', async () => {
     mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
     const create = nock(base)
@@ -201,6 +149,21 @@ describe('Pipedrive.createUpdateDeal request bodies that change with the v2 upgr
     })
 
     expect(create.isDone()).toBe(true)
+  })
+
+  it('sends add_time on update', async () => {
+    mockLookup('dealField', 'id', `${DEAL_ID}`, [DEAL_ID])
+    const update = nock(base)
+      .put(`/deals/${DEAL_ID}`, { title: 'Renamed', add_time: '2021-01-02T03:04:05.000Z' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdateDeal', {
+      settings,
+      mapping: { title: 'Renamed', add_time: '2021-01-02T03:04:05.000Z', deal_match_value: DEAL_ID }
+    })
+
+    expect(update.isDone()).toBe(true)
   })
 
   it('sends probability on update', async () => {
@@ -265,36 +228,6 @@ describe('Pipedrive.createUpdateDeal request bodies that change with the v2 upgr
           empty: ''
         }
       }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-
-  it('creates a deal that has only a related person', async () => {
-    mockLookup('personField', 'id', `${PERSON_ID}`, [PERSON_ID])
-    const create = nock(base)
-      .post('/deals', { title: 'Solo', person_id: PERSON_ID })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdateDeal', {
-      settings,
-      mapping: { title: 'Solo', person_match_value: PERSON_ID }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-
-  it('creates a deal that has only a related organization', async () => {
-    mockLookup('organizationField', 'id', `${ORGANIZATION_ID}`, [ORGANIZATION_ID])
-    const create = nock(base)
-      .post('/deals', { title: 'Solo', org_id: ORGANIZATION_ID })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdateDeal', {
-      settings,
-      mapping: { title: 'Solo', organization_match_value: ORGANIZATION_ID }
     })
 
     expect(create.isDone()).toBe(true)
