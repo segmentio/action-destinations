@@ -39,7 +39,8 @@ const destination: DestinationDefinition<Settings> = {
     const external_id = payload.userId as string
     const contact = await getUniqueIntercomContact(request, { external_id })
     if (contact) {
-      return request(`https://api.intercom.io/contacts/${payload.userId}`, {
+      // DELETE /contacts/{contact_id} needs Intercom's own contact id, not the external_id (Segment userId).
+      return request(`https://api.intercom.io/contacts/${contact.id}`, {
         method: 'DELETE'
       })
     }

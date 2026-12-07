@@ -25,31 +25,88 @@ describe('Intercom (actions)', () => {
   })
 
   describe('onDelete', () => {
-    it('should delete a user by searching for a user using the userId', async () => {
-      const userId = '9999'
-      const event = createTestEvent({ userId: '9999' })
-      nock(endpoint).delete(`/contacts/${userId}`).reply(200, {})
-      nock(`${endpoint}`)
-        .post(`/contacts/search`)
-        .reply(200, { total_count: 1, data: [{ id: 1 }] })
+    const onDelete = (event: Parameters<NonNullable<typeof testDestination.onDelete>>[0]) => {
+      if (!testDestination.onDelete) throw new Error('Intercom destination must define onDelete')
+      return testDestination.onDelete(event, {})
+    }
 
-      if (testDestination.onDelete) {
-        const response = await testDestination.onDelete(event, {})
-        const resp = response as DecoratedResponse
-        expect(resp.status).toBe(200)
-        expect(resp.data).toMatchObject({})
-      }
+    afterEach(() => {
+      nock.cleanAll()
     })
 
-    it('should throw an error when no user is found', async () => {
-      const userId = '9999'
-      const event = createTestEvent({ userId: '9999' })
-      nock(endpoint).delete(`/contacts/${userId}`).reply(200, {})
-      nock(`${endpoint}`).post(`/contacts/search`).reply(200, { total_count: 0, data: [] })
+    it('should search by external_id and delete the contact by its Intercom contact id', async () => {
+      const userId = 'user-123'
+      const intercomContactId = '6762f1571bb69f9f2193bbbb'
+      const event = createTestEvent({ userId })
 
-      if (testDestination.onDelete) {
-        await expect(testDestination.onDelete(event, {})).resolves.not.toThrow()
-      }
+      const search = nock(endpoint)
+        .post('/contacts/search', { query: { field: 'external_id', operator: '=', value: userId } })
+        .reply(200, { total_count: 1, data: [{ id: intercomContactId, external_id: userId }] })
+      const deleteByContactId = nock(endpoint)
+        .delete(`/contacts/${intercomContactId}`)
+        .reply(200, { type: 'contact', id: intercomContactId, external_id: userId, deleted: true })
+
+      const resp = (await onDelete(event)) as DecoratedResponse
+
+      expect(search.isDone()).toBe(true)
+      expect(deleteByContactId.isDone()).toBe(true)
+      expect(resp.status).toBe(200)
+      expect(resp.data).toMatchObject({ id: intercomContactId, deleted: true })
+    })
+
+    it('should not call DELETE with the Segment userId', async () => {
+      const userId = 'user-123'
+      const intercomContactId = '6762f1571bb69f9f2193bbbb'
+      const event = createTestEvent({ userId })
+
+      nock(endpoint)
+        .post('/contacts/search')
+        .reply(200, { total_count: 1, data: [{ id: intercomContactId, external_id: userId }] })
+      nock(endpoint).delete(`/contacts/${intercomContactId}`).reply(200, { deleted: true })
+      const deleteByUserId = nock(endpoint).delete(`/contacts/${userId}`).reply(404, {})
+
+      await onDelete(event)
+
+      expect(deleteByUserId.isDone()).toBe(false)
+    })
+
+    it('should surface a 404 from Intercom as an error', async () => {
+      const userId = 'user-123'
+      const intercomContactId = '6762f1571bb69f9f2193bbbb'
+      const event = createTestEvent({ userId })
+
+      nock(endpoint)
+        .post('/contacts/search')
+        .reply(200, { total_count: 1, data: [{ id: intercomContactId, external_id: userId }] })
+      nock(endpoint)
+        .delete(`/contacts/${intercomContactId}`)
+        .reply(404, { type: 'error.list', errors: [{ code: 'not_found', message: 'User Not Found' }] })
+
+      await expect(onDelete(event)).rejects.toThrow()
+    })
+
+    it('should not call DELETE when no contact is found', async () => {
+      const event = createTestEvent({ userId: '9999' })
+      nock(endpoint).post('/contacts/search').reply(200, { total_count: 0, data: [] })
+      const anyDelete = nock(endpoint)
+        .delete(/\/contacts\/.*/)
+        .reply(200, {})
+
+      await expect(onDelete(event)).resolves.not.toThrow()
+      expect(anyDelete.isDone()).toBe(false)
+    })
+
+    it('should not call DELETE when multiple contacts match', async () => {
+      const event = createTestEvent({ userId: '9999' })
+      nock(endpoint)
+        .post('/contacts/search')
+        .reply(200, { total_count: 2, data: [{ id: 'a' }, { id: 'b' }] })
+      const anyDelete = nock(endpoint)
+        .delete(/\/contacts\/.*/)
+        .reply(200, {})
+
+      await expect(onDelete(event)).resolves.not.toThrow()
+      expect(anyDelete.isDone()).toBe(false)
     })
   })
 })
