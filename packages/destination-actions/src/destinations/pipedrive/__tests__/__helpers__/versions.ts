@@ -40,13 +40,13 @@ export function mockLookup(version: Version, fieldType: LookupType, fieldKey: st
           q.field === fieldKey && q.entity_type === entityTypes[fieldType] && q.term === term
       : (q: Record<string, unknown>) => q.field_key === fieldKey && q.field_type === fieldType && q.term === term
   nock(config[version].base)
-    .get(/.*/)
+    .get('/itemSearch/field')
     .query(matches)
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
 export function mockFailedLookup(version: Version) {
-  nock(config[version].base).get(/.*/).query(true).reply(400, { success: false })
+  nock(config[version].base).get('/itemSearch/field').query(true).reply(400, { success: false })
 }
 
 export function mockCreate(version: Version, path: string, body?: nock.RequestBodyMatcher) {
