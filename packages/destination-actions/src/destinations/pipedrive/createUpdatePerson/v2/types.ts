@@ -1,9 +1,7 @@
-import type { Contact } from '../../v2/convert'
-
 export interface PersonV2 {
   name?: string
-  emails?: Contact[]
-  phones?: Contact[]
+  emails?: { value: string; primary: boolean }[]
+  phones?: { value: string; primary: boolean }[]
   add_time?: string
   visible_to?: number
   first_name?: string
