@@ -19,7 +19,7 @@ The destination supports OAuth client credentials (OpenID Connect) for Emarsys V
 
 The selector determines authentication; adding OAuth credentials alone does not migrate a legacy configuration. New installations default to `new`. **Trigger Engagement Event** requires new authentication. Existing contact, list and external-event mappings remain applicable.
 
-Custom authentication/API endpoints are configurable, but SAP Cloud Identity and custom identity-provider/audience compatibility require separate validation.
+Custom authentication/API endpoints are configurable, but SAP Cloud Identity and custom identity-provider/audience compatibility require separate validation. The token request sends only `grant_type=client_credentials`, with the client ID and secret in Basic authentication. It does not send additional Business Area, audience or scope parameters. Accounts requiring those parameters need additional implementation and validation; changing the token URL alone does not supply them. The Postman collection documents changing the token URL for SAP Cloud Identity but contains no explicit Business Area configuration.
 
 ## Token reuse and rate limits
 
