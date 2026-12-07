@@ -27,8 +27,6 @@ beforeEach(() => {
 describe('Emarsys triggerEngagementEvent snapshots', () => {
   it.each([true, false])('body and headers (requiredOnly: %s)', async (requiredOnly: boolean) => {
     const [eventData] = generateTestData(seedName, destination, destination.actions[actionSlug], requiredOnly)
-    // The generic fixture generator includes any field whose name contains "id".
-    if (requiredOnly) delete eventData.business_area_id
     const mapping = { ...eventData, integrationId: 'Snapshot-Integration', eventConfigurationId: 'Snapshot-Event' }
     const apiPath =
       '/api/engagementevent/v1/integrations/Snapshot-Integration/eventConfigurations/Snapshot-Event/events'

@@ -28,13 +28,6 @@ const action: ActionDefinition<Settings, Payload> = {
       required: true,
       dynamic: false
     },
-    business_area_id: {
-      label: 'Business Area ID',
-      description:
-        'Optional Business Area ID for Enterprise event schemas that use event.business_area_id. Use the ID of the campaign or resource associated with this event. Leave empty for other schemas.',
-      type: 'string',
-      required: false
-    },
     event_payload: {
       label: 'Event payload',
       description: 'A JSON object that will be passed to the Engagement Cloud',
@@ -54,23 +47,8 @@ const action: ActionDefinition<Settings, Payload> = {
         'Integration and event configuration IDs must contain only letters, numbers and hyphens.'
       )
     }
-    let payload = <TriggerEventData>data.payload.event_payload ?? null
-    const businessAreaId = data.payload.business_area_id
-    if (businessAreaId !== undefined) {
-      if (!businessAreaId.trim()) {
-        throw new PayloadValidationError('Business Area ID must be a non-empty string.')
-      }
-      const event = payload?.event
-      if (event !== undefined && (event === null || typeof event !== 'object' || Array.isArray(event))) {
-        throw new PayloadValidationError('The event payload must contain an event object when using Business Area ID.')
-      }
-      const eventData = (event ?? {}) as TriggerEventData
-      if (eventData.business_area_id !== undefined && eventData.business_area_id !== businessAreaId) {
-        throw new PayloadValidationError('Business Area ID must match event.business_area_id in the event payload.')
-      }
-      payload = { ...payload, event: { ...eventData, business_area_id: businessAreaId } }
-    }
     const emarsysRequest = createEmarsysRequest(request, data.settings)
+    const payload = <TriggerEventData>data.payload.event_payload ?? null
 
     const response = await emarsysRequest(
       `${getApiBaseUrl(

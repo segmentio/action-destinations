@@ -18,7 +18,7 @@ export interface Settings {
    */
   apiAuthEndpoint?: string
   /**
-   * The Suite API base URL, including /api/v3/. Use the regional host supplied for your Emarsys or SAP Engagement Cloud account. Engagement Events and Enterprise Contacts use their service paths on this host. Required when using new (OIDC) authentication.
+   * The base URL for API requests. Required when using new (OIDC) authentication.
    */
   apiBaseUrl?: string
   /**
