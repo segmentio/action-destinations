@@ -1,7 +1,7 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
 import { useApiV2 } from '../flags'
