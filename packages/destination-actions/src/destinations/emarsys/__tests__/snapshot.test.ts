@@ -31,11 +31,21 @@ describe(`Testing snapshot for ${destinationSlug} destination:`, () => {
       const seedName = `${destinationSlug}#${actionSlug}`
       const action = destination.actions[actionSlug]
       const [eventData] = generateTestData(seedName, destination, action, true)
+      if (actionSlug === 'triggerEngagementEvent') delete eventData.business_area_id
+      if (actionSlug === 'upsertEnterpriseContact') {
+        eventData.key_field = 'primaryEmail'
+        eventData.key_value = 'snapshot@example.com'
+        eventData.contact_data = { primaryEmail: 'snapshot@example.com', firstName: 'Snapshot' }
+        delete eventData.businessAreaIds
+      }
 
       nock(AUTH_HOST).post(AUTH_PATH).reply(200, { token_type: 'Bearer', access_token: 'test-token', expires_in: 3600 })
       nock(API_HOST).persist().get(/.*/).reply(200, { replyCode: 0 })
       nock(API_HOST).persist().post(/.*/).reply(200, { replyCode: 0 })
-      nock(API_HOST).persist().put(/.*/).reply(200, { replyCode: 0 })
+      nock(API_HOST)
+        .persist()
+        .put(/.*/)
+        .reply(actionSlug === 'upsertEnterpriseContact' ? 204 : 200, { replyCode: 0 })
 
       const event = createTestEvent({
         properties:
@@ -72,11 +82,20 @@ describe(`Testing snapshot for ${destinationSlug} destination:`, () => {
       const seedName = `${destinationSlug}#${actionSlug}`
       const action = destination.actions[actionSlug]
       const [eventData] = generateTestData(seedName, destination, action, false)
+      if (actionSlug === 'upsertEnterpriseContact') {
+        eventData.key_field = 'primaryEmail'
+        eventData.key_value = 'snapshot@example.com'
+        eventData.contact_data = { primaryEmail: 'snapshot@example.com', firstName: 'Snapshot' }
+        eventData.businessAreaIds = ['DE']
+      }
 
       nock(AUTH_HOST).post(AUTH_PATH).reply(200, { token_type: 'Bearer', access_token: 'test-token', expires_in: 3600 })
       nock(API_HOST).persist().get(/.*/).reply(200, { replyCode: 0 })
       nock(API_HOST).persist().post(/.*/).reply(200, { replyCode: 0 })
-      nock(API_HOST).persist().put(/.*/).reply(200, { replyCode: 0 })
+      nock(API_HOST)
+        .persist()
+        .put(/.*/)
+        .reply(actionSlug === 'upsertEnterpriseContact' ? 204 : 200, { replyCode: 0 })
 
       const event = createTestEvent({
         properties:

@@ -5,6 +5,7 @@ import addToContactList from './addToContactList'
 import removeFromContactList from './removeFromContactList'
 import triggerEvent from './triggerEvent'
 import upsertContact from './upsertContact'
+import upsertEnterpriseContact from './upsertEnterpriseContact'
 import { getApiBaseUrl, createEmarsysRequest } from './emarsys-helper'
 import { USER_AGENT_HEADER } from './constants'
 
@@ -67,7 +68,8 @@ const destination: DestinationDefinition<Settings> = {
       },
       apiBaseUrl: {
         label: 'API base URL',
-        description: 'The base URL for API requests. Required when using new (OIDC) authentication.',
+        description:
+          'The Suite API base URL, including /api/v3/. Use the regional host supplied for your Emarsys or SAP Engagement Cloud account. Engagement Events and Enterprise Contacts use their service paths on this host. Required when using new (OIDC) authentication.',
         type: 'string',
         format: 'uri',
         required: false,
@@ -114,6 +116,7 @@ const destination: DestinationDefinition<Settings> = {
 
   actions: {
     upsertContact,
+    upsertEnterpriseContact,
     addToContactList,
     removeFromContactList,
     triggerEvent,

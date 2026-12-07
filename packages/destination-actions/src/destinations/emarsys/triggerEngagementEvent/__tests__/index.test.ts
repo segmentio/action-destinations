@@ -6,6 +6,7 @@ import {
   InvalidAuthenticationError,
   RetryableError
 } from '@segment/actions-core'
+import type { JSONObject } from '@segment/actions-core'
 import Destination from '../../index'
 import { tokenCache } from '../../emarsys-helper'
 
@@ -182,5 +183,76 @@ describe('Emarsys.triggerEngagementEvent', () => {
         settings: SETTINGS
       })
     ).resolves.not.toThrowError()
+  })
+
+  it('sends the optional Business Area in the event object on the configured Enterprise host', async () => {
+    const host = 'https://enterprise.example.com'
+    const auth = nock(AUTH_HOST)
+      .post(AUTH_PATH, 'grant_type=client_credentials')
+      .basicAuth({ user: SETTINGS.apiClientId, pass: SETTINGS.apiClientSecret })
+      .reply(200, { token_type: 'Bearer', access_token: 'test-token', expires_in: 3600 })
+    const api = nock(host)
+      .post(regex, {
+        contact: { email: 'jane@example.com' },
+        event: { name: 'registered', business_area_id: 'DE' }
+      })
+      .matchHeader('Authorization', 'Bearer test-token')
+      .reply(202, {})
+    await testDestination.testAction('triggerEngagementEvent', {
+      settings: { ...SETTINGS, apiBaseUrl: `${host}/api/v3/` },
+      mapping: {
+        ...TESTPAYLOAD,
+        business_area_id: 'DE',
+        event_payload: { contact: { email: 'jane@example.com' }, event: { name: 'registered' } }
+      }
+    })
+    expect(auth.isDone()).toBe(true)
+    expect(api.isDone()).toBe(true)
+  })
+
+  it.each<JSONObject | null | undefined>([
+    undefined,
+    null,
+    { contact: { id: 'contact-1' } },
+    { event: { business_area_id: 'DE' } }
+  ])('adds a Business Area to an absent or matching event object: %j', async (event_payload) => {
+    mockAuth()
+    const api = nock(API_HOST)
+      .post(regex, { ...event_payload, event: { business_area_id: 'DE' } })
+      .reply(202, {})
+    await testDestination.testAction('triggerEngagementEvent', {
+      settings: SETTINGS,
+      mapping: {
+        ...TESTPAYLOAD,
+        event_payload: event_payload ?? null,
+        business_area_id: 'DE'
+      }
+    })
+    expect(api.isDone()).toBe(true)
+  })
+
+  it('preserves a Business Area already mapped in the payload when the optional field is omitted', async () => {
+    mockAuth()
+    const mapping = { ...TESTPAYLOAD, event_payload: { event: { business_area_id: 'DE' } } }
+    const api = nock(API_HOST).post(regex, mapping.event_payload).reply(202, {})
+    await testDestination.testAction('triggerEngagementEvent', { settings: SETTINGS, mapping })
+    expect(api.isDone()).toBe(true)
+  })
+
+  it.each([
+    { business_area_id: '   ' },
+    { event_payload: { event: null } },
+    { event_payload: { event: [] } },
+    { event_payload: { event: 'registered' } },
+    { event_payload: { event: { business_area_id: 'US' } } }
+  ])('rejects invalid or conflicting Business Area mappings before fetching a token: %j', async (invalid) => {
+    await expect(
+      testDestination.testAction('triggerEngagementEvent', {
+        settings: SETTINGS,
+        mapping: { ...TESTPAYLOAD, business_area_id: 'DE', ...invalid }
+      })
+    ).rejects.toThrowError(PayloadValidationError)
+    expect(tokenCache.size).toBe(0)
+    expect(nock.pendingMocks()).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-# Emarsys authentication and V3 migration
+# Emarsys / SAP Engagement Cloud authentication and migration
 
 The destination supports OAuth client credentials (OpenID Connect) for Emarsys V3 and preserves WSSE/V2 for existing configurations. Select the authentication method explicitly when migrating.
 
@@ -19,7 +19,61 @@ The destination supports OAuth client credentials (OpenID Connect) for Emarsys V
 
 The selector determines authentication; adding OAuth credentials alone does not migrate a legacy configuration. New installations default to `new`. **Trigger Engagement Event** requires new authentication. Existing contact, list and external-event mappings remain applicable.
 
-Custom authentication/API endpoints are configurable, but SAP Cloud Identity and custom identity-provider/audience compatibility require separate validation. The token request sends only `grant_type=client_credentials`, with the client ID and secret in Basic authentication. It does not send additional Business Area, audience or scope parameters. Accounts requiring those parameters need additional implementation and validation; changing the token URL alone does not supply them. The Postman collection documents changing the token URL for SAP Cloud Identity but contains no explicit Business Area configuration.
+Custom authentication/API endpoints are configurable. The token request sends `grant_type=client_credentials`, with the client ID and secret in Basic authentication. Business Area IDs belong to resource payloads; the reviewed Enterprise collection does not document them as token parameters or global headers. SAP Cloud Identity and custom identity-provider/audience compatibility require separate live validation. Additional audience or scope parameters are not implemented.
+
+## SAP Engagement Cloud Enterprise and Business Areas
+
+SAP Engagement Cloud is the renamed product. The [Enterprise Edition Postman collection](https://github.com/emartech/SAP-Engagement-Cloud-postman-collection/tree/28deda7c2f33048a3e9c16d522603f9213e43ec4) is separate from the standard [Emarsys collection](https://github.com/emartech/Emarsys-postman-collection). Its README instructs customers to obtain the regional endpoint from API user management. Use your tenant's actual HTTPS host: for example, if the supplied host is `https://api.sap.emarsys.net`, set `apiBaseUrl` to `https://api.sap.emarsys.net/api/v3/`. Enterprise Contacts use /api/contact/v1/ on that host. The destination routes Engagement Events to `/api/engagementevent/v1/` on that same host, independently of the Suite base path. Set `apiAuthEndpoint` separately to the token URL supplied with the credentials. Changing a host does not change an API's payload contract.
+
+Business Area fields differ by operation:
+
+| Operation               | Documented Business Area placement                                         | Destination support                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Enterprise contacts     | `businessAreaIds: string[]` in contact JSON at `/api/contact/v1/contacts…` | **Upsert Enterprise Contact** sends optional IDs. Existing **Upsert Contact** retains the Suite numeric-field contract.           |
+| Create a contact list   | `business_area_id` in the creation payload                                 | No list-creation action.                                                                                                          |
+| Add/remove list members | No Business Area request parameter                                         | Existing actions use the list's Business Area. Contacts must belong to the same area when adding; inactive areas prevent removal. |
+| Engagement events       | JSON matching the configured event schema                                  | Optional `business_area_id` maps to `event.business_area_id` for schemas using that path.                                         |
+
+For **Trigger Engagement Event**, map the optional **Business Area ID** to the campaign/resource's Business Area when your event configuration expects `event.business_area_id`. This placement is used in the internal [Enterprise API migration guide](https://wiki.one.int.sap/wiki/spaces/ProfessionalServices/pages/6461905757) and [engagement-event payload guide](https://wiki.one.int.sap/wiki/spaces/ProfessionalServices/pages/6461904283). The public collection accepts schema-defined JSON and does not establish this path as universal for every event configuration. If your schema uses a different path, map it directly in **Event payload** and leave the optional field unset.
+
+Example mapping:
+
+```json
+{
+  "integrationId": "integration-id",
+  "eventConfigurationId": "event-configuration-id",
+  "business_area_id": "DE",
+  "event_payload": {
+    "event": { "name": "registered" },
+    "contact": { "email": "jane@example.com" }
+  }
+}
+```
+
+The API receives `event.business_area_id: "DE"` alongside the existing event/contact fields. Omitting the optional field preserves the event payload exactly. Whitespace-only IDs, a non-object `event` block, or an ID conflicting with one already in the payload fail before a token/API request. Empty optional mapping values are treated as omitted by Segment. Business Area IDs are strings; do not substitute display names or assume the Business Area lookup's `uuid` is its `id`. Confirm the configured schema and resource's area with the account owner.
+
+### Enterprise contact mapping
+
+Use **Upsert Enterprise Contact** only for accounts exposing the Enterprise Contact Data API. It uses the [documented PUT upsert](https://github.com/emartech/SAP-Engagement-Cloud-postman-collection/blob/28deda7c2f33048a3e9c16d522603f9213e43ec4/sap_engagement_cloud_postman_collection.json#L4849), `PUT /api/contact/v1/contacts({key_field}={key_value})`, on the configured tenant host. It requires OAuth and accepts HTTP 201 (created) or 204 (updated), including empty responses. It has no batch handler because the reviewed collection documents only single-contact upsert.
+
+```json
+{
+  "key_field": "primaryEmail",
+  "key_value": "jane@example.com",
+  "businessAreaIds": ["DE", "US"],
+  "contact_data": {
+    "primaryEmail": "jane@example.com",
+    "firstName": "Jane",
+    "extensionFields": { "loyaltyTier": "gold", "points": 42 }
+  }
+}
+```
+
+The optional IDs are sent as `businessAreaIds` alongside the named contact fields. Omit them for tenants without Business Areas; the destination supplies no default area. You can also map them directly in **Contact Data**. If both inputs are set, their arrays must match, including order. Supplied arrays must contain at least one non-empty string; whitespace-only IDs, invalid arrays and conflicts fail before any token/API request. JSON types in named/custom fields are preserved.
+
+Existing numeric keys such as `3` for email are not Enterprise field names: migrate them to `primaryEmail` and other documented named fields explicitly. This action sends the supplied PUT payload directly; it does not emulate a PATCH or guarantee preservation of omitted server fields. Verify create/update behavior, required identifier fields, omitted/null field handling and Business Area assignment in a non-production tenant before migrating a live mapping. Authentication checks still require access to Suite `/api/v3/settings`.
+
+To obtain known IDs, use the account UI or the documented `GET /api/businessarea/v1/businessAreas` endpoint with `$top`/`$skip` pagination and appropriate permission. The destination does not fetch areas on every delivery or infer their availability from the account edition.
 
 ## Token reuse and rate limits
 
@@ -37,6 +91,6 @@ If legacy access is restricted, contact updates, list changes and event-triggere
 
 ## Validation
 
-Local validation on December 7, 2026 with Node 22.13.1: **14 suites, 170 tests and 40 snapshots pass** with `TZ=UTC` and CI snapshot checking. Focused TypeScript checking reports no diagnostics, ESLint reports no errors (existing test warnings remain), and destination definition validation passes. Settings/action metadata was regenerated; generated types already match the definitions.
+Local validation on December 7, 2026 with Node 22.13.1: **15 suites, 216 tests and 44 snapshots pass** with `TZ=UTC` and CI snapshot checking. Focused TypeScript checking reports no diagnostics, ESLint reports no errors (existing test warnings remain), and destination definition validation passes. Settings/action metadata was regenerated; generated types already match the definitions.
 
-Mocked tests cover legacy/default-legacy/OAuth authentication, cache reuse and concurrency, expiry, credential rotation and isolation, sanitized token failures, API 401 invalidation without replay, single/batch action payloads and failures, dropdowns, and engagement-event validation/routing. They do not establish live endpoint payload compatibility, credential permissions or distributed rate-limit behavior. Live Emarsys validation, staging bake time and an Action Tester recording remain release evidence to collect. The [Emarsys Postman collection](https://github.com/emartech/Emarsys-postman-collection) confirms endpoint paths; empty operation bodies do not prove payload compatibility.
+Mocked tests cover legacy/default-legacy/OAuth authentication, cache reuse and concurrency, expiry, credential rotation and isolation, sanitized token failures, API 401 invalidation without replay, single/batch action payloads and failures, dropdowns, and engagement-event validation/routing, optional Business Area placement/conflicts, and Enterprise contact PUT routing, named JSON, identifier encoding and empty 201/204 responses. They do not establish live endpoint payload compatibility, credential permissions or distributed rate-limit behavior. Live Emarsys validation, staging bake time and an Action Tester recording remain release evidence to collect. The [Emarsys Postman collection](https://github.com/emartech/Emarsys-postman-collection) confirms endpoint paths; empty operation bodies do not prove payload compatibility.

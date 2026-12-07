@@ -2,6 +2,9 @@
 
 exports[`Emarsys triggerEngagementEvent snapshots body and headers (requiredOnly: false) 1`] = `
 Object {
+  "event": Object {
+    "business_area_id": "qG5eY(",
+  },
   "testType": "qG5eY(",
 }
 `;
