@@ -170,19 +170,6 @@ class PipedriveClient {
     })
   }
 
-  async createUpdateV2(
-    itemPath: 'persons',
-    id: number | null,
-    item: Record<string, unknown>
-  ): Promise<ModifiedResponse> {
-    PipedriveClient.filterPayload(item)
-    const urlBase = `https://${this.settings.domain}.pipedrive.com/api/v2/${itemPath}`
-    if (id) {
-      return this._request(`${urlBase}/${id}`, { method: 'patch', json: item })
-    }
-    return this._request(urlBase, { method: 'post', json: item })
-  }
-
   static filterPayload(payload: Record<string, unknown>) {
     Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key])
   }

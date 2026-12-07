@@ -1,3 +1,4 @@
+import type { ModifiedResponse, RequestClient } from '@segment/actions-core'
 import type { Payload } from '../generated-types'
 import { toContacts, toInteger, toRfc3339 } from '../../v2/convert'
 import { hoistPersonFields } from './hoist'
@@ -30,4 +31,25 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
   if (Object.keys(customFields).length > 0) person.custom_fields = customFields
 
   return person
+}
+
+export async function createOrUpdatePersonByIdV2(
+  request: RequestClient,
+  domain: string,
+  personId: number | null,
+  person: PersonV2
+): Promise<ModifiedResponse<void>> {
+  if (personId) {
+    // Update a person
+    return request(`https://${domain}.pipedrive.com/api/v2/persons/${personId}`, {
+      method: 'patch',
+      json: person
+    })
+  } else {
+    // Create a person
+    return request(`https://${domain}.pipedrive.com/api/v2/persons`, {
+      method: 'post',
+      json: person
+    })
+  }
 }
