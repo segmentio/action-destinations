@@ -299,10 +299,10 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
         field: 'id',
         entity_type: 'person',
         match: 'exact',
-        return_item_ids: 'true',
         api_token: API_KEY
       })
     )
+    expect(received).not.toHaveProperty('return_item_ids')
     expect(received).not.toHaveProperty('field_key')
     expect(received).not.toHaveProperty('field_type')
     expect(received).not.toHaveProperty('exact_match')

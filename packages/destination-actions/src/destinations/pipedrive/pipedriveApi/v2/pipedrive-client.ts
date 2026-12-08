@@ -22,8 +22,7 @@ class PipedriveClientV2 {
       term,
       field: fieldName,
       entity_type: item,
-      match: 'exact',
-      return_item_ids: true
+      match: 'exact'
     }
 
     const search = await this._request<ItemSearchFieldResponse>(

@@ -5,7 +5,6 @@ export type ItemSearchFieldParams = {
   field: string
   entity_type: ItemType
   match: 'exact'
-  return_item_ids: boolean
 }
 
 export type ItemSearchFieldItem = {
