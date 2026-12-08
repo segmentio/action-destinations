@@ -1,10 +1,12 @@
-import { APIError, ActionDefinition, PayloadValidationError, RetryableError } from '@segment/actions-core'
+import { ActionDefinition, PayloadValidationError } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import {
   getEvents,
   getFields,
-  API_BASE,
+  createEmarsysRequest,
+  handleEmarsysResponse,
+  getApiBaseUrl,
   BufferBatchTriggerEvent,
   BufferBatchTriggerEventItem,
   TriggerEventData,
@@ -49,55 +51,38 @@ const action: ActionDefinition<Settings, Payload> = {
     }
   },
   dynamicFields: {
-    eventid: async (request) => {
-      return getEvents(request)
+    eventid: async (request, data) => {
+      return getEvents(request, data.settings)
     },
-    key_field: async (request) => {
-      return getFields(request)
+    key_field: async (request, data) => {
+      return getFields(request, data.settings)
     }
   },
   perform: async (request, data) => {
     data.payload.eventid = parseInt(data.payload.eventid.toString().replace(/[^0-9]/g, ''))
 
     if (data.payload.eventid > 0) {
+      const emarsysRequest = createEmarsysRequest(request, data.settings)
       const payload: TriggerEventApiPayload = {
         key_id: data.payload.key_field,
         external_id: data.payload.key_value,
         data: <TriggerEventData>data.payload.event_payload ?? null
       }
 
-      const response = await request(`${API_BASE}event/${data.payload.eventid}/trigger`, {
+      const response = await emarsysRequest(`${getApiBaseUrl(data.settings)}event/${data.payload.eventid}/trigger`, {
         method: 'post',
         json: payload,
         throwHttpErrors: false
       })
 
-      switch (response?.status) {
-        case 200:
-          try {
-            const body = await response.json()
-            if (body.replyCode === 0) return response
-            else
-              throw new APIError(
-                `Something went wrong while triggering the event: ${body?.replyText ?? 'UNKNOWN'}`,
-                500
-              )
-          } catch (err) {
-            throw new APIError('Invalid JSON response', 400)
-          }
-        case 400:
-          throw new APIError('The event could not be triggered', 400)
-        case 429:
-          throw new RetryableError('Rate limit reached.')
-        default:
-          throw new RetryableError('There seems to be an API issue.')
-      }
+      return handleEmarsysResponse(response, 'The event could not be triggered')
     } else {
       throw new PayloadValidationError('eventid must be >0')
     }
   },
   performBatch: async (request, data) => {
     if (data && data.payload && Array.isArray(data.payload)) {
+      const emarsysRequest = createEmarsysRequest(request, data.settings)
       const batches: BufferBatchTriggerEvent = {}
       data.payload.forEach((payload: Payload) => {
         if (!batches[`${payload.eventid}-${payload.key_field}`]) {
@@ -120,12 +105,12 @@ const action: ActionDefinition<Settings, Payload> = {
           key_id: batch.key_id,
           contacts: batch.keys
         }
-        const response = request(`${API_BASE}event/${batch.event_id}/trigger`, {
+        const response = emarsysRequest(`${getApiBaseUrl(data.settings)}event/${batch.event_id}/trigger`, {
           method: 'post',
           json: payload,
           throwHttpErrors: false
         })
-        requests.push(response)
+        requests.push(response.then((result) => handleEmarsysResponse(result, 'The event could not be triggered')))
       }
       if (requests.length > 0) {
         return Promise.all(requests)

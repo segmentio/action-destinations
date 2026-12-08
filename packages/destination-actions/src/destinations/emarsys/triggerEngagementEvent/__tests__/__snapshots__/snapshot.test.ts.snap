@@ -1,0 +1,41 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Emarsys triggerEngagementEvent snapshots body and headers (requiredOnly: false) 1`] = `
+Object {
+  "testType": "qG5eY(",
+}
+`;
+
+exports[`Emarsys triggerEngagementEvent snapshots body and headers (requiredOnly: false) 2`] = `
+Headers {
+  Symbol(map): Object {
+    "authorization": Array [
+      "Bearer test-token",
+    ],
+    "content-type": Array [
+      "application/json",
+    ],
+    "user-agent": Array [
+      "segmentio-emarsys/1.5",
+    ],
+  },
+}
+`;
+
+exports[`Emarsys triggerEngagementEvent snapshots body and headers (requiredOnly: true) 1`] = `null`;
+
+exports[`Emarsys triggerEngagementEvent snapshots body and headers (requiredOnly: true) 2`] = `
+Headers {
+  Symbol(map): Object {
+    "authorization": Array [
+      "Bearer test-token",
+    ],
+    "content-type": Array [
+      "application/json",
+    ],
+    "user-agent": Array [
+      "segmentio-emarsys/1.5",
+    ],
+  },
+}
+`;
