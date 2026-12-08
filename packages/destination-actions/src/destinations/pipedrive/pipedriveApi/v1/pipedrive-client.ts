@@ -1,8 +1,8 @@
-import { Settings } from '../generated-types'
+import { Settings } from '../../generated-types'
 import type { ExecuteInput, ModifiedResponse, RequestClient } from '@segment/actions-core'
 import get from 'lodash/get'
-import { ActivityTypes, PipedriveFields } from './domain'
-import { validateDomain } from '../utils'
+import { ActivityTypes, PipedriveFields } from '../domain'
+import { validateDomain } from '../../utils'
 import { DynamicFieldResponse } from '@segment/actions-core'
 
 interface SearchFieldTypes {
