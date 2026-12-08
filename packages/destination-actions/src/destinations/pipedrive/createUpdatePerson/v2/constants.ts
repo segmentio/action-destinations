@@ -45,6 +45,7 @@ export const NON_CUSTOM_KEYS: readonly string[] = [
   'owner_id',
   'org_id',
   'label',
+  'label_ids',
   'job_title',
   'marketing_status',
   'track_open',

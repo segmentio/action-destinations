@@ -21,17 +21,11 @@ export interface PersonV2 {
   first_name?: string
   /** On create, send with first_name. On update, a missing first_name keeps its current value. */
   last_name?: string
-  /** Pipedrive user ID. */
-  owner_id?: number
-  /** Pipedrive organization ID, 1 or more. */
-  org_id?: number
   /** RFC 3339 date-time, e.g. 2021-01-01T00:00:00Z. Create only. */
   add_time?: string
   emails?: ContactV2[]
   phones?: ContactV2[]
   visible_to?: number
-  /** Replaces all labels on the person. */
-  label_ids?: number[]
   /** Contact sync only. */
   job_title?: string
   /** Campaigns only. Can be changed once. */

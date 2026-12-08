@@ -19,8 +19,8 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
       : undefined
 
   // v1 sent fields flat, so standard fields may be in custom_fields. v2 rejects them there, so they are hoisted.
-  // Hoisted: name, first_name, last_name, email, phone, add_time, visible_to, owner_id, org_id,
-  //   label (sent as label_ids), job_title, marketing_status, track_open, track_click, birthday, notes.
+  // Hoisted: name, first_name, last_name, email, phone, add_time, visible_to, job_title,
+  //   marketing_status, track_open, track_click, birthday, notes.
   // Not hoisted (dropped from custom_fields): postal_address, im.
   // Later entries win: custom_fields, then the action's own fields, then the new person's match value.
   const fields: Record<string, unknown> = {
@@ -38,9 +38,6 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
   // Pipedrive v2 only accepts add_time when creating a person, and needs it in RFC 3339 format.
   const addTime = personId ? undefined : toRfc3339(fields.add_time)
   const visibleTo = toInteger(fields.visible_to)
-  const ownerId = toWholeNumber('owner_id', fields.owner_id)
-  const orgId = toWholeNumber('org_id', fields.org_id)
-  const labelIds = toLabelIds(fields.label)
   const jobTitle = toText('job_title', fields.job_title)
   const marketingStatus = toChoice('marketing_status', fields.marketing_status, MARKETING_STATUSES)
   const trackOpen = toChoice('track_open', fields.track_open, TRACKING_CONSENTS)
@@ -61,9 +58,6 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
     ...(visibleTo !== undefined ? { visible_to: visibleTo } : undefined),
     ...(firstName !== undefined ? { first_name: firstName } : undefined),
     ...(lastName !== undefined ? { last_name: lastName } : undefined),
-    ...(ownerId !== undefined ? { owner_id: ownerId } : undefined),
-    ...(orgId !== undefined ? { org_id: orgId } : undefined),
-    ...(labelIds !== undefined ? { label_ids: labelIds } : undefined),
     ...(jobTitle !== undefined ? { job_title: jobTitle } : undefined),
     ...(marketingStatus !== undefined ? { marketing_status: marketingStatus } : undefined),
     ...(trackOpen !== undefined ? { track_open: trackOpen } : undefined),
@@ -99,7 +93,7 @@ export async function createOrUpdatePersonByIdV2(
 
 // Each to* function returns undefined when there is no value, and throws when the value is invalid.
 
-function toContacts(key: string, value: unknown): ContactV2[] | undefined {
+export function toContacts(key: string, value: unknown): ContactV2[] | undefined {
   if (!hasValue(value)) return undefined
   const contacts = (Array.isArray(value) ? value : [value])
     .map((item) => toText(key, item)?.trim())
@@ -109,32 +103,20 @@ function toContacts(key: string, value: unknown): ContactV2[] | undefined {
   return contacts.length > 0 ? contacts : undefined
 }
 
-function toText(key: string, value: unknown): string | undefined {
+export function toText(key: string, value: unknown): string | undefined {
   if (!hasValue(value)) return undefined
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value)
   throw new PayloadValidationError(`${key} must be text.`)
 }
 
-function toWholeNumber(key: string, value: unknown): number | undefined {
-  if (!hasValue(value)) return undefined
-  const integer = toInteger(value)
-  if (integer === undefined) throw new PayloadValidationError(`${key} must be a whole number.`)
-  return integer
-}
-
-function toChoice<T extends string>(key: string, value: unknown, choices: readonly T[]): T | undefined {
+export function toChoice<T extends string>(key: string, value: unknown, choices: readonly T[]): T | undefined {
   if (!hasValue(value)) return undefined
   const choice = choices.find((item) => item === value)
   if (choice === undefined) throw new PayloadValidationError(`${key} must be one of: ${choices.join(', ')}.`)
   return choice
 }
 
-function toLabelIds(value: unknown): number[] | undefined {
-  if (!hasValue(value)) return undefined
-  return (Array.isArray(value) ? value : [value]).flatMap((id) => toWholeNumber('label', id) ?? [])
-}
-
-function toNotes(value: unknown): string | undefined {
+export function toNotes(value: unknown): string | undefined {
   const notes = toText('notes', value)
   if (notes !== undefined && notes.length > NOTES_MAX_LENGTH) {
     throw new PayloadValidationError(`notes must be ${NOTES_MAX_LENGTH} characters or fewer.`)
@@ -144,7 +126,7 @@ function toNotes(value: unknown): string | undefined {
 
 // The action's field schema has already checked that the address is an object of string parts
 // and removed any unknown keys, so only the blank parts need dropping here.
-function toPostalAddress(address: Payload['postal_address']): PostalAddressV2 | undefined {
+export function toPostalAddress(address: Payload['postal_address']): PostalAddressV2 | undefined {
   if (!address) return undefined
   const result: PostalAddressV2 = {}
   for (const key of POSTAL_ADDRESS_KEYS) {
@@ -155,29 +137,32 @@ function toPostalAddress(address: Payload['postal_address']): PostalAddressV2 | 
 }
 
 // The action's field schema has already checked that im is a list of objects with a string value,
-// and removed any unknown keys. Blank accounts are dropped. If no account is marked primary, the first one is.
-function toInstantMessengers(im: Payload['im']): ContactV2[] | undefined {
+// and removed any unknown keys. Blank accounts are dropped.
+export function toInstantMessengers(im: Payload['im']): ContactV2[] | undefined {
   const accounts = (im ?? []).filter((account) => hasValue(account.value))
   if (accounts.length === 0) return undefined
-  const hasPrimary = accounts.some((account) => account.primary === true)
+  // Pipedrive allows one primary: the first account marked primary, or the first account if none is marked.
+  const primaryIndex = Math.max(
+    accounts.findIndex((account) => account.primary === true),
+    0
+  )
   return accounts.map((account, index) => ({
     value: account.value,
-    // If an account is marked primary, only that one is primary. If none is marked, the first account is primary.
-    primary: hasPrimary ? account.primary === true : index === 0,
+    primary: index === primaryIndex,
     ...(hasValue(account.label) ? { label: account.label } : undefined)
   }))
 }
 
-function hasValue(value: unknown): boolean {
+export function hasValue(value: unknown): boolean {
   return value !== undefined && value !== null && value !== ''
 }
 
-function hasContent(value: unknown): boolean {
+export function hasContent(value: unknown): boolean {
   if (Array.isArray(value)) return value.length > 0
   if (typeof value === 'object' && value !== null) return Object.values(value).some(hasValue)
   return hasValue(value)
 }
 
-function withContent(values: object): Record<string, unknown> {
+export function withContent(values: object): Record<string, unknown> {
   return Object.fromEntries(Object.entries(values).filter(([, value]) => hasContent(value)))
 }

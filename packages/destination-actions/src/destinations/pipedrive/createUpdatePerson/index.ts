@@ -158,7 +158,8 @@ const action: ActionDefinition<Settings, Payload> = {
         primary: {
           label: 'Primary',
           type: 'boolean',
-          description: 'Whether this is the main account. If no account is marked primary, the first one is.'
+          description:
+            'Whether this is the main account. Only one account can be primary: the first one marked, or the first account if none is marked.'
         },
         label: { label: 'Label', type: 'string' }
       }

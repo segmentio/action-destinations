@@ -1,5 +1,5 @@
 import nock from 'nock'
-import { createTestIntegration } from '@segment/actions-core'
+import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
 import { PIPEDRIVE_API_V2_FLAG } from '../../flags'
 import { API_KEY, DOMAIN, settings, mockLookup, mockCreate } from '../../__tests__/__helpers__/versions'
@@ -183,9 +183,7 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
         job_title: 'Engineer',
         first_name: 'Ann',
         last_name: 'Smith',
-        label_ids: [4, 5],
         marketing_status: 'subscribed',
-        org_id: 7,
         custom_fields: { abc123: 'v' }
       })
       .query({ api_token: API_KEY })
@@ -201,9 +199,7 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
           job_title: 'Engineer',
           first_name: 'Ann',
           last_name: 'Smith',
-          label: ['4', 5],
           marketing_status: 'subscribed',
-          org_id: '7',
           abc123: 'v'
         }
       }
@@ -212,12 +208,11 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
-  it('moves owner_id, birthday, notes and the tracking consent keys to the top level', async () => {
+  it('moves birthday, notes and the tracking consent keys to the top level', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', {
         name: 'Ann',
-        owner_id: 9,
         birthday: '1990-01-02',
         notes: 'hello',
         track_open: 'consent_given',
@@ -234,7 +229,6 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
         match_value: 'u1',
         name: 'Ann',
         custom_fields: {
-          owner_id: '9',
           birthday: '1990-01-02',
           notes: 'hello',
           track_open: 'consent_given',
@@ -264,6 +258,28 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  // Pipedrive's v2 API accepts owner, organization and labels, but this action does not support them yet.
+  // Support may be added later. Until then they are stripped from custom_fields so the rest of the person is still written.
+  it('strips owner_id, org_id, label and label_ids from custom_fields', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', custom_fields: { abc123: 'v' } })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        custom_fields: { owner_id: '9', org_id: 7, label: ['4', 5], label_ids: [4], abc123: 'v' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it.each([
     [{ marketing_status: 'maybe' }, 'marketing_status must be one of: no_consent, unsubscribed, subscribed, archived.'],
     [{ track_open: 'yes' }, 'track_open must be one of: no_preference_set, consent_given, consent_declined.'],
@@ -271,9 +287,6 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
       { track_click: 'Consent_Given' },
       'track_click must be one of: no_preference_set, consent_given, consent_declined.'
     ],
-    [{ owner_id: 'abc' }, 'owner_id must be a whole number.'],
-    [{ org_id: 1.5 }, 'org_id must be a whole number.'],
-    [{ label: ['4', 'x'] }, 'label must be a whole number.'],
     [{ notes: 'x'.repeat(10001) }, 'notes must be 10000 characters or fewer.'],
     [{ job_title: { a: 1 } }, 'job_title must be text.']
   ])(
@@ -572,6 +585,186 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
       settings,
       features: { [PIPEDRIVE_API_V2_FLAG]: false },
       mapping: { match_value: 'u1', name: 'Ann', first_name: 'X', job_title: 'J', notes: 'n', im: [{ value: 'a' }] }
+    })
+
+    expect(update.isDone()).toBe(true)
+  })
+})
+
+describe('Pipedrive.createUpdatePerson (API v2) full identify payloads', () => {
+  afterEach(() => nock.cleanAll())
+
+  const CUSTOM_KEY = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2'
+  const event = createTestEvent({
+    type: 'identify',
+    userId: 'user-1',
+    timestamp: '2026-01-02T03:04:05.678Z',
+    traits: {
+      name: 'Ann Lee',
+      first_name: 'Ann',
+      last_name: 'Lee',
+      email: 'ann@example.com',
+      phone: '+353851234567',
+      title: 'Engineer',
+      birthday: '1990-05-17',
+      description: 'VIP customer',
+      marketing_status: 'subscribed',
+      track_open: 'consent_given',
+      track_click: 'consent_declined',
+      plan: 'premium',
+      address: { street: '1 Main St', city: 'Dublin', country: 'Ireland', postal_code: 'D01' },
+      skype: 'ann.skype',
+      whatsapp: '+353850000000'
+    }
+  })
+
+  it('hoists standard fields mapped into custom_fields, as v1 mappings did', async () => {
+    mockLookup(2, 'personField', 'id', 'user-1', [])
+    const create = nock(base)
+      .post('/persons', {
+        emails: [{ value: 'ann@example.com', primary: true }],
+        phones: [{ value: '+353851234567', primary: true }],
+        add_time: '2026-01-02T03:04:05Z',
+        visible_to: 3,
+        first_name: 'Ann',
+        last_name: 'Lee',
+        job_title: 'Engineer',
+        marketing_status: 'subscribed',
+        track_open: 'consent_given',
+        track_click: 'consent_declined',
+        birthday: '1990-05-17',
+        notes: 'VIP customer',
+        custom_fields: { [CUSTOM_KEY]: 'premium' }
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event,
+      mapping: {
+        match_value: { '@path': '$.userId' },
+        name: { '@path': '$.traits.name' },
+        custom_fields: {
+          first_name: { '@path': '$.traits.first_name' },
+          last_name: { '@path': '$.traits.last_name' },
+          email: { '@path': '$.traits.email' },
+          phone: { '@path': '$.traits.phone' },
+          add_time: { '@path': '$.timestamp' },
+          visible_to: '3',
+          job_title: { '@path': '$.traits.title' },
+          marketing_status: { '@path': '$.traits.marketing_status' },
+          track_open: { '@path': '$.traits.track_open' },
+          track_click: { '@path': '$.traits.track_click' },
+          birthday: { '@path': '$.traits.birthday' },
+          notes: { '@path': '$.traits.description' },
+          postal_address: { '@path': '$.traits.address.street' },
+          im: { '@path': '$.traits.skype' },
+          [CUSTOM_KEY]: { '@path': '$.traits.plan' }
+        }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('creates a person from the dedicated fields', async () => {
+    mockLookup(2, 'personField', 'id', 'user-1', [])
+    const create = nock(base)
+      .post('/persons', {
+        emails: [{ value: 'ann@example.com', primary: true }],
+        phones: [{ value: '+353851234567', primary: true }],
+        add_time: '2026-01-02T03:04:05Z',
+        visible_to: 7,
+        first_name: 'Ann',
+        last_name: 'Lee',
+        job_title: 'Engineer',
+        marketing_status: 'subscribed',
+        track_open: 'consent_given',
+        track_click: 'consent_declined',
+        birthday: '1990-05-17',
+        notes: 'VIP customer',
+        postal_address: { route: '1 Main St', locality: 'Dublin', country: 'Ireland', postal_code: 'D01' },
+        im: [
+          { value: 'ann.skype', primary: false, label: 'skype' },
+          { value: '+353850000000', primary: true, label: 'whatsapp' }
+        ],
+        custom_fields: { [CUSTOM_KEY]: 'premium' }
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event,
+      mapping: {
+        match_value: { '@path': '$.userId' },
+        first_name: { '@path': '$.traits.first_name' },
+        last_name: { '@path': '$.traits.last_name' },
+        email: { '@path': '$.traits.email' },
+        phone: { '@path': '$.traits.phone' },
+        add_time: { '@path': '$.timestamp' },
+        visible_to: '7',
+        job_title: { '@path': '$.traits.title' },
+        birthday: { '@path': '$.traits.birthday' },
+        notes: { '@path': '$.traits.description' },
+        postal_address: {
+          route: { '@path': '$.traits.address.street' },
+          locality: { '@path': '$.traits.address.city' },
+          country: { '@path': '$.traits.address.country' },
+          postal_code: { '@path': '$.traits.address.postal_code' }
+        },
+        im: [
+          { value: { '@path': '$.traits.skype' }, label: 'skype' },
+          { value: { '@path': '$.traits.whatsapp' }, label: 'whatsapp', primary: true }
+        ],
+        marketing_status: { '@path': '$.traits.marketing_status' },
+        track_open: { '@path': '$.traits.track_open' },
+        track_click: { '@path': '$.traits.track_click' },
+        custom_fields: { [CUSTOM_KEY]: { '@path': '$.traits.plan' } }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('updates a person from the dedicated fields, preferring them over custom_fields and skipping add_time', async () => {
+    mockLookup(2, 'personField', 'email', 'ann@example.com', [PERSON_ID])
+    const update = nock(base)
+      .patch(`/persons/${PERSON_ID}`, {
+        name: 'Ann Lee',
+        emails: [{ value: 'ann@example.com', primary: true }],
+        job_title: 'Engineer',
+        notes: 'VIP customer',
+        postal_address: { locality: 'Dublin' },
+        im: [{ value: 'ann.skype', primary: true }],
+        custom_fields: { [CUSTOM_KEY]: 'premium' }
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event,
+      mapping: {
+        match_field: 'email',
+        match_value: { '@path': '$.traits.email' },
+        name: { '@path': '$.traits.name' },
+        email: { '@path': '$.traits.email' },
+        add_time: { '@path': '$.timestamp' },
+        job_title: { '@path': '$.traits.title' },
+        notes: { '@path': '$.traits.description' },
+        postal_address: { locality: { '@path': '$.traits.address.city' } },
+        im: [{ value: { '@path': '$.traits.skype' } }],
+        custom_fields: {
+          job_title: 'Old title',
+          notes: 'Old notes',
+          [CUSTOM_KEY]: { '@path': '$.traits.plan' }
+        }
+      }
     })
 
     expect(update.isDone()).toBe(true)

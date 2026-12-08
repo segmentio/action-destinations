@@ -70,7 +70,7 @@ export interface Payload {
   im?: {
     value: string
     /**
-     * Whether this is the main account. If no account is marked primary, the first one is.
+     * Whether this is the main account. Only one account can be primary: the first one marked, or the first account if none is marked.
      */
     primary?: boolean
     label?: string
