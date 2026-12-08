@@ -28,11 +28,8 @@ export function send(request: RequestClient, settings: Settings, payload: Payloa
     throw new PayloadValidationError('Identity is required for identify calls.')
   }
 
-  // A profile update needs an identity to attach the traits to.
-  if (hasUserTraits && trimmedIdentity === undefined) {
-    throw new PayloadValidationError('Identity is required when User Properties are provided.')
-  }
-
+  // A profile update needs an identity to attach the traits to. On a track call without
+  // identity, the traits are skipped so the event itself is still sent.
   if (hasUserTraits && trimmedIdentity !== undefined) {
     const json: AddUserPropertiesJSON = {
       app_id: appId,

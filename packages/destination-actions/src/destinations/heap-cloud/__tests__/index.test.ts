@@ -625,7 +625,7 @@ describe('Heap Cloud', () => {
       )
     })
 
-    it('throws when user properties are provided without an identity', async () => {
+    it('sends only the track event when user properties are provided without an identity', async () => {
       const event = createTestEvent({
         type: 'track',
         event: 'Purchase',
@@ -636,7 +636,24 @@ describe('Heap Cloud', () => {
         context: { traits: { plan: 'pro' } }
       })
 
-      await expect(run(event)).rejects.toThrow('Identity is required when User Properties are provided.')
+      const track = capture(US_URL, TRACK_URI)
+
+      const responses = await run(event)
+
+      expect(responses.length).toBe(1)
+      expect(track.value).toStrictEqual({
+        app_id: APP_ID,
+        library: 'server',
+        events: [
+          {
+            event: 'Purchase',
+            user_identifier: { anonymous_id: 'anon-1' },
+            custom_properties: { segment_library: LIBRARY },
+            idempotency_key: 'msg-12345678',
+            timestamp
+          }
+        ]
+      })
     })
 
     it('does not send the email when there is no identity', async () => {
