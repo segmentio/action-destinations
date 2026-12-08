@@ -265,7 +265,7 @@ describe('Heap Cloud', () => {
       })
     })
 
-    it('flattens arrays by index in the default flatten mode', async () => {
+    it('joins arrays of simple values with || in the default flatten mode', async () => {
       const event = createTestEvent({
         type: 'track',
         event: 'Purchase',
@@ -291,8 +291,7 @@ describe('Heap Cloud', () => {
             user_identifier: { anonymous_id: 'anon-1' },
             custom_properties: {
               segment_library: LIBRARY,
-              'foods.0': 'cheese',
-              'foods.1': 'beer'
+              foods: 'cheese||beer'
             },
             idempotency_key: 'msg-12345678',
             timestamp
@@ -496,7 +495,7 @@ describe('Heap Cloud', () => {
       })
     })
 
-    it('preserves number, boolean and null user property values', async () => {
+    it('sends number and boolean user properties as strings and omits null', async () => {
       const event = createTestEvent({
         type: 'identify',
         userId: 'user-1',
@@ -517,7 +516,7 @@ describe('Heap Cloud', () => {
         users: [
           {
             user_identifier: { identity: 'user-1' },
-            custom_properties: { plan: 'pro', age: 34, active: true, nickname: null }
+            custom_properties: { plan: 'pro', age: '34', active: 'true' }
           }
         ]
       })
@@ -638,6 +637,32 @@ describe('Heap Cloud', () => {
       })
 
       await expect(run(event)).rejects.toThrow('Identity is required when User Properties are provided.')
+    })
+
+    it('does not send the email when there is no identity', async () => {
+      const event = createTestEvent({
+        type: 'track',
+        event: 'Purchase',
+        userId: null,
+        anonymousId: 'anon-1',
+        messageId: 'msg-12345678',
+        timestamp,
+        properties: { email: 'kj@example.com' },
+        context: {}
+      })
+
+      const track = capture(US_URL, TRACK_URI)
+
+      await testDestination.testAction('sendEvent', {
+        event,
+        mapping: { email: { '@path': '$.properties.email' } },
+        useDefaultMappings: true,
+        settings: { appId: APP_ID }
+      })
+
+      expect((track.value as { events: { user_identifier: unknown }[] }).events[0].user_identifier).toStrictEqual({
+        anonymous_id: 'anon-1'
+      })
     })
 
     it('propagates an HTTP error returned by Heap', async () => {
