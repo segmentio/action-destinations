@@ -131,7 +131,6 @@ describe('Tiktok App Events', () => {
             },
             user: {
               email: ['f660ab912ec121d1b1e928a0bb4bc61b15f5ad44d5efdc4e1c92a25e99b8e44a'],
-              external_id: ['481f202262e9c5ccc48d24e60798fadaa5f6ff1f8369f7ab927c04c3aa682a7f'],
               ip: '0.0.0.0',
               phone: ['2dcdfdf2e17a1da67c29c18e7ad8e7d0db33f7bd060ca0b57283f7de039bc478', '0806656035ae6c32c59071bfeb47c81c1a2eb370e3fca994869e90af24f26073'],
               user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 12_1_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/16D57',
@@ -238,7 +237,6 @@ describe('Tiktok App Events', () => {
             },
             user: {
               email: ['f660ab912ec121d1b1e928a0bb4bc61b15f5ad44d5efdc4e1c92a25e99b8e44a'],
-              external_id: ['481f202262e9c5ccc48d24e60798fadaa5f6ff1f8369f7ab927c04c3aa682a7f'],
               ip: '0.0.0.0',
               phone: ['2dcdfdf2e17a1da67c29c18e7ad8e7d0db33f7bd060ca0b57283f7de039bc478', '0806656035ae6c32c59071bfeb47c81c1a2eb370e3fca994869e90af24f26073'],
               user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 12_1_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/16D57',
@@ -345,7 +343,6 @@ describe('Tiktok App Events', () => {
             },
             user: {
               email: ['f660ab912ec121d1b1e928a0bb4bc61b15f5ad44d5efdc4e1c92a25e99b8e44a'],
-              external_id: ['481f202262e9c5ccc48d24e60798fadaa5f6ff1f8369f7ab927c04c3aa682a7f'],
               ip: '0.0.0.0',
               phone: ['2dcdfdf2e17a1da67c29c18e7ad8e7d0db33f7bd060ca0b57283f7de039bc478', '0806656035ae6c32c59071bfeb47c81c1a2eb370e3fca994869e90af24f26073'],
               user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 12_1_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/16D57',
@@ -360,7 +357,7 @@ describe('Tiktok App Events', () => {
       })
     })
 
-    it('should throw an error if any product is missing a product id / content id', async () => {
+    it('should send event when a product is missing content_id', async () => {
       const event = createTestEvent({
         timestamp: timestamp,
         event: 'Checkout Started',
@@ -420,8 +417,9 @@ describe('Tiktok App Events', () => {
         userId: 'testId123'
       })
 
-      await expect(
-        testDestination.testAction('reportAppEvent', {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
         event,
         settings,
         useDefaultMappings: true,
@@ -437,8 +435,313 @@ describe('Tiktok App Events', () => {
           }
         }
       })
-      ).rejects.toThrowError(new Error('content_id is required for event Checkout'))
+
+      expect(responses[0].status).toBe(200)
+      const contents = (responses[0].options.json as { data: { properties: { contents: Record<string, unknown>[] } }[] })
+        .data[0].properties.contents
+      expect(contents[0].content_id).toBe('prod id 1')
+      expect(contents[1].content_id).toBeUndefined()
+      expect(contents[1]).toMatchObject({ price: 99, quantity: 1, content_name: 'vroom toy' })
     })
 
+  })
+
+  describe('Recommended fields are not required', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    it('should send ViewContent without value or currency', async () => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Product Viewed',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {
+          product_id: 'prod id 1',
+          price: 100,
+          name: 'Choo-choo toy'
+        },
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: {
+          event: 'ViewContent',
+          contents: {
+            '@arrayPath': ['$.properties', { ...productProperties }]
+          }
+        }
+      })
+
+      expect(responses[0].status).toBe(200)
+      const properties = (responses[0].options.json as { data: { properties: Record<string, unknown> }[] }).data[0]
+        .properties
+      expect(properties.value).toBeUndefined()
+      expect(properties.currency).toBeUndefined()
+      expect(properties.contents).toEqual([{ content_id: 'prod id 1', price: 100, content_name: 'Choo-choo toy' }])
+    })
+
+    it('should send Purchase without contents quantity', async () => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Order Completed',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {
+          currency: 'USD',
+          value: 100,
+          products: [{ product_id: 'prod id 1', price: 100 }]
+        },
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: {
+          event: 'Purchase',
+          contents: {
+            '@arrayPath': ['$.properties.products', { ...productProperties }]
+          }
+        }
+      })
+
+      expect(responses[0].status).toBe(200)
+      expect(responses[0].options.json).toMatchObject({
+        data: [
+          {
+            event: 'Purchase',
+            properties: {
+              currency: 'USD',
+              value: 100,
+              contents: [{ content_id: 'prod id 1', price: 100 }]
+            }
+          }
+        ]
+      })
+    })
+  })
+
+  describe('Contents handling', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithProperties = async (properties: Record<string, unknown>, mapping: Record<string, unknown>) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Test Event',
+        messageId: 'corey123',
+        type: 'track',
+        properties,
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping
+      })
+
+      return (responses[0].options.json as { data: { properties: Record<string, unknown> }[] }).data[0].properties
+    }
+
+    it('should not send contents when the event has no products', async () => {
+      const properties = await sendWithProperties({}, { event: 'Login' })
+      expect(properties).not.toHaveProperty('contents')
+    })
+
+    it('should not send contents when the products array is empty', async () => {
+      const properties = await sendWithProperties(
+        { products: [] },
+        { event: 'Purchase', contents: { '@arrayPath': ['$.properties.products', { ...productProperties }] } }
+      )
+      expect(properties).not.toHaveProperty('contents')
+    })
+
+    it('should send a price of 0', async () => {
+      const properties = await sendWithProperties(
+        { products: [{ product_id: 'free id 1', price: 0 }] },
+        { event: 'Purchase', contents: { '@arrayPath': ['$.properties.products', { ...productProperties }] } }
+      )
+      expect(properties.contents).toEqual([{ content_id: 'free id 1', price: 0 }])
+    })
+  })
+
+  describe('Advertising ID handling', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithDevice = async (device: Record<string, unknown>) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Application Opened',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {},
+        context: {
+          device,
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: { event: 'LaunchAPP' }
+      })
+
+      expect(responses[0].status).toBe(200)
+      return (responses[0].options.json as { data: { user: Record<string, unknown> }[] }).data[0].user
+    }
+
+    it('should not send an all-zero IDFA', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '00000000-0000-0000-0000-000000000000',
+        adTrackingEnabled: false,
+        type: 'ios'
+      })
+      expect(user.idfa).toBeUndefined()
+    })
+
+    it('should not send an all-zero GAID', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '00000000-0000-0000-0000-000000000000',
+        type: 'android'
+      })
+      expect(user.gaid).toBeUndefined()
+    })
+
+    it('should lowercase GAID before hashing', async () => {
+      const user = await sendWithDevice({
+        advertisingId: '7A3CBEA0-BDF5-11E4-8DFC-AA07A5B093DB',
+        type: 'android'
+      })
+      expect(user.gaid).toBe('08f1f8e9e433f685c514154e1a5b0dfe1885c6f140a7e3eff08a037bda13dcc1')
+    })
+
+    it('should not send external_id', async () => {
+      const user = await sendWithDevice({ type: 'android' })
+      expect(user.external_id).toBeUndefined()
+    })
+  })
+
+  describe('TikTok response code handling', () => {
+    const event = createTestEvent({
+      timestamp: timestamp,
+      event: 'Application Opened',
+      messageId: 'corey123',
+      type: 'track',
+      context: {
+        device: { type: 'android' },
+        app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+      },
+      userId: 'testId123'
+    })
+
+    const mapping = { event: 'LaunchAPP' }
+
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    it.each([0, 20001, 40050])('should succeed when TikTok returns success code %i', async (code) => {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+        .post('/')
+        .reply(200, { code, message: 'OK', request_id: 'req1', data: {} })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping
+      })
+
+      expect(responses[0].status).toBe(200)
+    })
+
+    it.each([
+      [40001, 'No permission', 'InvalidAuthenticationError', 401],
+      [40102, 'Access token expired', 'InvalidAuthenticationError', 401],
+      [40104, 'Access token empty', 'InvalidAuthenticationError', 401],
+      [40105, 'Invalid access token', 'InvalidAuthenticationError', 401],
+      [40106, 'Core user invalid', 'InvalidAuthenticationError', 401],
+      [40119, 'Different company', 'InvalidAuthenticationError', 401],
+      [40016, 'Requests made too frequently', 'RetryableError', 429],
+      [40100, 'Requests made too frequently', 'RetryableError', 429],
+      [40132, 'Requests made too frequently', 'RetryableError', 429],
+      [40133, 'Requests made too frequently', 'RetryableError', 429],
+      [50000, 'System error', 'RetryableError', 500],
+      [50002, 'Error processing request', 'RetryableError', 500],
+      [51305, 'Satellite service error', 'RetryableError', 500],
+      [60001, 'System in maintenance', 'RetryableError', 500],
+      [40002, 'Invalid param', 'IntegrationError', 400],
+      [41002, 'Fields not in use', 'IntegrationError', 400]
+    ])(
+      'should throw when TikTok returns HTTP 200 with code %i',
+      async (code, message, errorName, status) => {
+        nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+          .post('/')
+          .reply(200, { code, message, request_id: 'req1', data: {} })
+
+        const error = await testDestination
+          .testAction('reportAppEvent', { event, settings, useDefaultMappings: true, mapping })
+          .catch((e) => e)
+
+        expect(error.constructor.name).toBe(errorName)
+        expect(error.message).toBe(`TikTok error ${code}: ${message}`)
+        expect(error.status).toBe(status)
+      }
+    )
+
+    it('should throw an allowlist error when TikTok returns code 40118', async () => {
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/')
+        .post('/')
+        .reply(200, { code: 40118, message: 'Not on the allowlist', request_id: 'req1', data: {} })
+
+      const error = await testDestination
+        .testAction('reportAppEvent', { event, settings, useDefaultMappings: true, mapping })
+        .catch((e) => e)
+
+      expect(error.constructor.name).toBe('IntegrationError')
+      expect(error.message).toBe(
+        'TikTok App Events is allowlist-only. Contact your TikTok representative to enable it.'
+      )
+      expect(error.code).toBe('TIKTOK_40118')
+      expect(error.status).toBe(400)
+    })
   })
 })

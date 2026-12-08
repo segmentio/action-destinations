@@ -7,7 +7,7 @@
     "fields": {
       "accessToken": {
         "label": "Access Token",
-        "description": "Your TikTok Access Token. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to generate an access token via the TikTok Ads Manager or API.",
+        "description": "Your TikTok Access Token. Please see TikTok’s [Events API documentation](https://business-api.tiktok.com/portal/docs?id=1771101111730178) for information on how to generate an access token via the TikTok Ads Manager or API.",
         "type": "password",
         "required": true,
         "multiple": false,
@@ -17,7 +17,7 @@
       },
       "appID": {
         "label": "TikTok App ID",
-        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to find this value.",
+        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://business-api.tiktok.com/portal/docs?id=1771101111730178) for information on how to find this value. TikTok App Events is allowlist-only. Contact your TikTok representative to enable it for your ad account.",
         "type": "string",
         "required": true,
         "multiple": false,
@@ -204,7 +204,7 @@
         },
         "event_id": {
           "label": "Event ID",
-          "description": "Any hashed ID that can identify a unique user/session.",
+          "description": "A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.",
           "type": "string",
           "required": false,
           "multiple": false,
@@ -256,7 +256,7 @@
         },
         "phone_number": {
           "label": "Phone Number",
-          "description": "A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.",
+          "description": "A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.",
           "type": "string",
           "required": false,
           "multiple": true,
@@ -354,7 +354,7 @@
         },
         "app": {
           "label": "App Information",
-          "description": "Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the mobile app where the event took place.",
           "type": "object",
           "required": true,
           "multiple": false,
@@ -376,7 +376,7 @@
           "properties": {
             "app_id": {
               "label": "Mobile App ID",
-              "description": "For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.",
+              "description": "For iOS apps, use the numeric App Store ID from the App Store URL (e.g. 343200656). The default mapping sends the bundle identifier, which is correct for Android only, so replace it with your App Store ID for iOS events. For Android apps, use the package name from the Google Play URL, or the package name if the app is not on Google Play.",
               "type": "string",
               "required": true,
               "multiple": false,
@@ -461,7 +461,7 @@
         },
         "ad": {
           "label": "Ad Information",
-          "description": "Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the ad that led to the app event.",
           "type": "object",
           "required": false,
           "multiple": false,
@@ -823,42 +823,6 @@
           "format": null,
           "additionalProperties": false
         },
-        "external_id": {
-          "label": "External ID",
-          "description": "Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).",
-          "type": "string",
-          "required": false,
-          "multiple": true,
-          "allowNull": false,
-          "dynamic": false,
-          "default": {
-            "@if": {
-              "exists": {
-                "@path": "$.userId"
-              },
-              "then": {
-                "@path": "$.userId"
-              },
-              "else": {
-                "@path": "$.anonymousId"
-              }
-            }
-          },
-          "choices": null,
-          "placeholder": null,
-          "properties": null,
-          "category": null,
-          "depends_on": null,
-          "readOnly": null,
-          "hidden": null,
-          "minimum": null,
-          "maximum": null,
-          "defaultObjectUI": null,
-          "disabledInputMethods": null,
-          "displayMode": null,
-          "format": null,
-          "additionalProperties": false
-        },
         "locale": {
           "label": "Locale",
           "description": "The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).",
@@ -988,38 +952,9 @@
         },
         "contents": {
           "label": "Contents",
-          "description": "Related item details for the event.",
+          "description": "Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "object",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Subscribe"
-              }
-            ]
-          },
+          "required": false,
           "multiple": true,
           "allowNull": false,
           "dynamic": false,
@@ -1053,18 +988,9 @@
             },
             "quantity": {
               "label": "Quantity",
-              "description": "Number of items.",
+              "description": "Number of items. Recommended for Checkout.",
               "type": "number",
-              "required": {
-                "match": "any",
-                "conditions": [
-                  {
-                    "fieldKey": "event",
-                    "operator": "is",
-                    "value": "Purchase"
-                  }
-                ]
-              },
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
@@ -1247,38 +1173,9 @@
         },
         "content_type": {
           "label": "Content Type",
-          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.",
+          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1309,38 +1206,9 @@
         },
         "currency": {
           "label": "Currency",
-          "description": "Currency for the value specified as ISO 4217 code.",
+          "description": "ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1364,38 +1232,9 @@
         },
         "value": {
           "label": "Value",
-          "description": "Value of the order or items sold.",
+          "description": "Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "number",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1620,19 +1459,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -1780,19 +1606,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -1944,19 +1757,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2106,19 +1906,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2241,19 +2028,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2405,19 +2179,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2565,19 +2326,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2729,19 +2477,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -2864,19 +2599,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -3003,19 +2725,6 @@
             "@path": "$.context.device.adTrackingEnabled"
           }
         },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
-          }
-        },
         "locale": {
           "@path": "$.context.locale"
         },
@@ -3138,19 +2847,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
