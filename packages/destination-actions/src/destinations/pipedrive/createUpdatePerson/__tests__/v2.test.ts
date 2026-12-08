@@ -212,13 +212,95 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
-  it('does not move name, email or phone out of custom_fields', async () => {
+  it('moves owner_id, birthday, notes and the tracking consent keys to the top level', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        name: 'Ann',
+        owner_id: 9,
+        birthday: '1990-01-02',
+        notes: 'hello',
+        track_open: 'consent_given',
+        track_click: 'consent_declined',
+        custom_fields: { abc123: 'v' }
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        custom_fields: {
+          owner_id: '9',
+          birthday: '1990-01-02',
+          notes: 'hello',
+          track_open: 'consent_given',
+          track_click: 'consent_declined',
+          abc123: 'v'
+        }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('ignores postal_address and im in custom_fields', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base).post('/persons', { name: 'Ann' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        custom_fields: { postal_address: '1 Main St', im: 'ann-skype' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it.each([
+    [{ marketing_status: 'maybe' }, 'marketing_status must be one of: no_consent, unsubscribed, subscribed, archived.'],
+    [{ track_open: 'yes' }, 'track_open must be one of: no_preference_set, consent_given, consent_declined.'],
+    [
+      { track_click: 'Consent_Given' },
+      'track_click must be one of: no_preference_set, consent_given, consent_declined.'
+    ],
+    [{ owner_id: 'abc' }, 'owner_id must be a whole number.'],
+    [{ org_id: 1.5 }, 'org_id must be a whole number.'],
+    [{ label: ['4', 'x'] }, 'label must be a whole number.'],
+    [{ notes: 'x'.repeat(10001) }, 'notes must be 10000 characters or fewer.'],
+    [{ job_title: { a: 1 } }, 'job_title must be text.']
+  ])(
+    'rejects an invalid value in custom_fields %j',
+    async (custom_fields: Record<string, unknown>, message: string) => {
+      mockLookup(2, 'personField', 'id', 'u1', [])
+      const create = mockCreate(2, '/persons')
+
+      await expect(
+        testDestination.testAction('createUpdatePerson', {
+          settings,
+          features,
+          mapping: { match_value: 'u1', name: 'Ann', custom_fields }
+        })
+      ).rejects.toThrow(message)
+
+      expect(create.isDone()).toBe(false)
+    }
+  )
+
+  it('moves name, email and phone out of custom_fields, and prefers their own fields', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = nock(base)
       .post('/persons', {
         name: 'Ann',
         emails: [{ value: 'ann@example.com', primary: true }],
-        custom_fields: { name: 'Override', email: 'a@b.com', phone: '123' }
+        phones: [{ value: '123', primary: true }]
       })
       .query({ api_token: API_KEY })
       .reply(200)
@@ -308,6 +390,155 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(received).not.toHaveProperty('exact_match')
   })
 
+  it('sends the dedicated fields in the v2 format', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        first_name: 'Ann',
+        last_name: 'Smith',
+        job_title: 'Engineer',
+        marketing_status: 'subscribed',
+        track_open: 'consent_given',
+        track_click: 'consent_declined',
+        birthday: '1990-01-02',
+        notes: 'hello',
+        postal_address: { value: '1 Main St', country: 'IE' },
+        im: [{ value: 'ann-skype', primary: true, label: 'work' }]
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        first_name: 'Ann',
+        last_name: 'Smith',
+        job_title: 'Engineer',
+        marketing_status: 'subscribed',
+        track_open: 'consent_given',
+        track_click: 'consent_declined',
+        birthday: '1990-01-02',
+        notes: 'hello',
+        postal_address: { value: '1 Main St', country: 'IE' },
+        im: [{ value: 'ann-skype', primary: true, label: 'work' }]
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('prefers a dedicated field over the same key in custom_fields', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', job_title: 'Engineer', notes: 'new', custom_fields: { abc123: 'v' } })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        job_title: 'Engineer',
+        notes: 'new',
+        custom_fields: { job_title: 'Old', notes: 'old', abc123: 'v' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('sends only the known, non-blank postal_address parts', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', postal_address: { value: '1 Main St', postal_code: 'D01' } })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        postal_address: { value: '1 Main St', country: '', postal_code: 'D01', street: 'Main St' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('drops blank im accounts and keeps the account marked primary', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        name: 'Ann',
+        im: [
+          { value: 'a', primary: false },
+          { value: 'b', primary: true, label: 'skype' }
+        ]
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        im: [{ value: '' }, { value: 'a' }, { value: 'b', primary: true, label: 'skype' }]
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('makes the first im account primary when none is marked', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', {
+        name: 'Ann',
+        im: [
+          { value: 'a', primary: true },
+          { value: 'b', primary: false }
+        ]
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: { match_value: 'u1', name: 'Ann', im: [{ value: 'a' }, { value: 'b' }] }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
+  it('ignores dedicated fields that are empty', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base).post('/persons', { name: 'Ann' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        first_name: '',
+        notes: '',
+        im: [],
+        postal_address: { value: '', country: '' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('stays on API v1 when the flag is off', async () => {
     nock(`https://${DOMAIN}.pipedrive.com/api/v1`)
       .get('/itemSearch/field')
@@ -322,6 +553,25 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
       settings,
       features: { [PIPEDRIVE_API_V2_FLAG]: false },
       mapping: { match_value: 'u1', name: 'Ann' }
+    })
+
+    expect(update.isDone()).toBe(true)
+  })
+
+  it('ignores the dedicated fields on API v1', async () => {
+    nock(`https://${DOMAIN}.pipedrive.com/api/v1`)
+      .get('/itemSearch/field')
+      .query(true)
+      .reply(200, { data: [{ id: PERSON_ID }] })
+    const update = nock(`https://${DOMAIN}.pipedrive.com/api/v1`)
+      .put(`/persons/${PERSON_ID}`, { name: 'Ann' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features: { [PIPEDRIVE_API_V2_FLAG]: false },
+      mapping: { match_value: 'u1', name: 'Ann', first_name: 'X', job_title: 'J', notes: 'n', im: [{ value: 'a' }] }
     })
 
     expect(update.isDone()).toBe(true)

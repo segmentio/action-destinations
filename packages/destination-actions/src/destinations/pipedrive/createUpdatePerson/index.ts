@@ -6,6 +6,13 @@ import PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
 import { useApiV2 } from '../flags'
+import {
+  MARKETING_STATUSES,
+  MARKETING_STATUS_LABELS,
+  NOTES_MAX_LENGTH,
+  TRACKING_CONSENTS,
+  TRACKING_CONSENT_LABELS
+} from './v2/constants'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -38,6 +45,22 @@ const action: ActionDefinition<Settings, Payload> = {
       default: {
         '@path': '$.traits.name'
       }
+    },
+    first_name: {
+      label: 'First Name',
+      description:
+        'First name of the person. Must be sent together with Last Name, and cannot be combined with Person Name.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true
+    },
+    last_name: {
+      label: 'Last Name',
+      description:
+        'Last name of the person. Must be sent together with First Name, and cannot be combined with Person Name.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true
     },
     email: {
       label: 'Email Address',
@@ -76,6 +99,96 @@ const action: ActionDefinition<Settings, Payload> = {
       label: 'Created At',
       description: 'If the person is created, use this timestamp as the creation timestamp. Format: YYY-MM-DD HH:MM:SS',
       type: 'datetime'
+    },
+
+    job_title: {
+      label: 'Job Title',
+      description: 'The job title of the person. Only available when contact sync is enabled in Pipedrive.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true
+    },
+    birthday: {
+      label: 'Birthday',
+      description: 'The birthday of the person. Only available when contact sync is enabled in Pipedrive.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true
+    },
+    notes: {
+      label: 'Notes',
+      description: `Notes about the person, up to ${NOTES_MAX_LENGTH} characters. Only available when contact sync is enabled in Pipedrive.`,
+      type: 'text',
+      required: false,
+      unsafe_hidden: true
+    },
+    postal_address: {
+      label: 'Postal Address',
+      description: 'The postal address of the person. Only available when contact sync is enabled in Pipedrive.',
+      type: 'object',
+      required: false,
+      additionalProperties: false,
+      defaultObjectUI: 'keyvalue',
+      unsafe_hidden: true,
+      properties: {
+        value: { label: 'Full Address', type: 'string' },
+        country: { label: 'Country', type: 'string' },
+        admin_area_level_1: { label: 'State or Region', type: 'string' },
+        admin_area_level_2: { label: 'County', type: 'string' },
+        locality: { label: 'City', type: 'string' },
+        sublocality: { label: 'District', type: 'string' },
+        route: { label: 'Street', type: 'string' },
+        street_number: { label: 'Street Number', type: 'string' },
+        subpremise: { label: 'Apartment or Suite', type: 'string' },
+        postal_code: { label: 'Postal Code', type: 'string' }
+      }
+    },
+    im: {
+      label: 'Instant Messengers',
+      description:
+        'Instant messenger accounts of the person. Only available when contact sync is enabled in Pipedrive.',
+      type: 'object',
+      multiple: true,
+      required: false,
+      additionalProperties: false,
+      defaultObjectUI: 'arrayeditor',
+      unsafe_hidden: true,
+      properties: {
+        value: { label: 'Account', type: 'string', required: true },
+        primary: {
+          label: 'Primary',
+          type: 'boolean',
+          description: 'Whether this is the main account. If no account is marked primary, the first one is.'
+        },
+        label: { label: 'Label', type: 'string' }
+      }
+    },
+    marketing_status: {
+      label: 'Marketing Status',
+      description:
+        'The marketing status of the person. Only available when the Pipedrive account uses Campaigns. The status can only be changed once, from an old status to a new one.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true,
+      choices: MARKETING_STATUSES.map((value) => ({ label: MARKETING_STATUS_LABELS[value], value }))
+    },
+    track_open: {
+      label: 'Email Open Tracking Consent',
+      description:
+        'The email open tracking consent of the person. Only available when Email tracking consent is enabled in Pipedrive.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true,
+      choices: TRACKING_CONSENTS.map((value) => ({ label: TRACKING_CONSENT_LABELS[value], value }))
+    },
+    track_click: {
+      label: 'Email Link Click Tracking Consent',
+      description:
+        'The email link click tracking consent of the person. Only available when Email tracking consent is enabled in Pipedrive.',
+      type: 'string',
+      required: false,
+      unsafe_hidden: true,
+      choices: TRACKING_CONSENTS.map((value) => ({ label: TRACKING_CONSENT_LABELS[value], value }))
     },
 
     custom_fields: {
