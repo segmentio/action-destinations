@@ -124,7 +124,7 @@ const action: ActionDefinition<Settings, Payload> = {
       label: 'Nested Object & Array Handling',
       type: 'string',
       description:
-        'How to handle object and array values in Event Properties and User Properties. "Flatten" (default) expands them into dot-delimited keys (e.g. an_obj.color, foods.0). "Stringify" sends each object or array as a single JSON string. "Drop" removes object and array fields so they are not sent.',
+        'How to handle object and array values in Event Properties and User Properties. "Flatten" (default) expands objects into dot-delimited keys (e.g. an_obj.color) and joins arrays of simple values into one value separated by || (e.g. cheese||beer). "Stringify" sends each object or array as a single JSON string. "Drop" removes object and array fields so they are not sent.',
       choices: NESTED_MODE_CHOICES,
       default: DEFAULT_NESTED_MODE,
       required: false
