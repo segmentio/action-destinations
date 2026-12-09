@@ -433,15 +433,12 @@ describe('ingestAudienceMembers', () => {
     expect(result).toEqual({ requestId: 'req-1' })
   })
 
-  it('includes linkedAccount in the destination and uses the customer access token when a login customer id is set', async () => {
+  it('uses the MCC as loginAccount, the customer as operatingAccount, and no linkedAccount when a login customer id is set', async () => {
+    let sentDestination: Record<string, unknown> | undefined
     nock(DATA_MANAGER_BASE_URL)
       .post('/audienceMembers:ingest', (body) => {
-        const dest = body.destinations[0]
-        return (
-          dest.loginAccount.accountId === loginCustomerId &&
-          dest.linkedAccount?.accountId === customerId &&
-          dest.operatingAccount.accountId === customerId
-        )
+        sentDestination = body.destinations[0]
+        return true
       })
       .matchHeader('authorization', `Bearer ${accessToken}`)
       .reply(200, { requestId: 'req-2' })
@@ -455,6 +452,12 @@ describe('ingestAudienceMembers', () => {
       accessToken
     )
     expect(result).toEqual({ requestId: 'req-2' })
+    // Google rejects a linkedAccount for a manager-account login with "destinations[0]: This destination is not valid."
+    expect(sentDestination).toEqual({
+      loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+      operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+      productDestinationId: 'dm-list-1'
+    })
   })
 
   it('increments a fieldWarnings stat when the response carries non-fatal warnings', async () => {
@@ -508,6 +511,30 @@ describe('removeAudienceMembers', () => {
       { userIdData: { userId: 'user-1' } }
     ])
     expect(result).toEqual({ requestId: 'req-4' })
+  })
+
+  it('does not send linkedAccount when a login customer id is set', async () => {
+    let sentDestination: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:remove', (body) => {
+        sentDestination = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-5' })
+
+    await removeAudienceMembers(
+      requestClient,
+      customerId,
+      'dm-list-1',
+      [{ userIdData: { userId: 'user-1' } }],
+      loginCustomerId,
+      accessToken
+    )
+    expect(sentDestination).toEqual({
+      loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+      operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+      productDestinationId: 'dm-list-1'
+    })
   })
 
   it('converts a failed remove call into a Data Manager error and increments the error stat', async () => {
@@ -728,23 +755,25 @@ describe('handleDataManagerUpdate', () => {
     expect(results).toEqual([{ requestId: 'req-14' }])
   })
 
-  it('skips a payload with no usable identifiers and makes no Data Manager call', async () => {
+  it('throws PayloadValidationError for a payload with no usable identifiers instead of reporting success', async () => {
     const payload: UserListPayload = {
       ad_user_data_consent_state: 'GRANTED',
       ad_personalization_consent_state: 'GRANTED',
       event_name: 'Audience Entered'
     }
 
-    const results = await handleDataManagerUpdate(
-      requestClient,
-      settings,
-      audienceSettings,
-      [payload],
-      'dm-list-1',
-      'CONTACT_INFO'
-    )
+    await expect(
+      handleDataManagerUpdate(requestClient, settings, audienceSettings, [payload], 'dm-list-1', 'CONTACT_INFO')
+    ).rejects.toThrow(new PayloadValidationError('Missing or invalid data for CONTACT_INFO.'))
+    expect(nock.pendingMocks()).toEqual([])
+  })
 
-    expect(results).toEqual([])
+  it('throws PayloadValidationError when the operation type cannot be determined instead of reporting success', async () => {
+    const payload = contactInfoPayload({ event_name: 'Unrecognized Event' })
+
+    await expect(
+      handleDataManagerUpdate(requestClient, settings, audienceSettings, [payload], 'dm-list-1', 'CONTACT_INFO')
+    ).rejects.toThrow(new PayloadValidationError('Could not determine Operation Type.'))
     expect(nock.pendingMocks()).toEqual([])
   })
 
@@ -830,6 +859,67 @@ describe('handleDataManagerBatchUpdate', () => {
     })
   })
 
+  it('fails only the payload with an invalid email and still ingests the valid ones', async () => {
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => body.audienceMembers.length === 2)
+      .reply(200, { requestId: 'req-invalid-email' })
+
+    const payloads = [
+      contactInfoPayload({ email: 'a@gmail.com', event_name: 'Audience Entered' }),
+      contactInfoPayload({ email: 'bob@', event_name: 'Audience Entered' }),
+      contactInfoPayload({ email: 'c@gmail.com', event_name: 'Audience Entered' })
+    ]
+
+    const result = await handleDataManagerBatchUpdate(
+      requestClient,
+      settings,
+      audienceSettings,
+      payloads,
+      'dm-list-1',
+      'CONTACT_INFO'
+    )
+
+    expect(result.getResponseAtIndex(0).value()).toMatchObject({ status: 200 })
+    expect(result.isErrorResponseAtIndex(1)).toBe(true)
+    expect(result.getResponseAtIndex(1).value()).toMatchObject({
+      status: 400,
+      errortype: 'PAYLOAD_VALIDATION_FAILED',
+      errormessage: "Email provided doesn't seem to be in a valid format."
+    })
+    expect(result.getResponseAtIndex(2).value()).toMatchObject({ status: 200 })
+    expect(nock.isDone()).toBe(true)
+  })
+
+  it('fails only the payload with an invalid phone when phone validation is enabled', async () => {
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => body.audienceMembers.length === 1)
+      .reply(200, { requestId: 'req-invalid-phone' })
+
+    const payloads = [
+      contactInfoPayload({ event_name: 'Audience Entered' }),
+      contactInfoPayload({ phone: '123', event_name: 'Audience Entered' })
+    ]
+
+    const result = await handleDataManagerBatchUpdate(
+      requestClient,
+      settings,
+      audienceSettings,
+      payloads,
+      'dm-list-1',
+      'CONTACT_INFO',
+      undefined,
+      { 'google-enhanced-phone-validation-check': true }
+    )
+
+    expect(result.getResponseAtIndex(0).value()).toMatchObject({ status: 200 })
+    expect(result.isErrorResponseAtIndex(1)).toBe(true)
+    expect(result.getResponseAtIndex(1).value()).toMatchObject({
+      status: 400,
+      errortype: 'PAYLOAD_VALIDATION_FAILED'
+    })
+    expect(nock.isDone()).toBe(true)
+  })
+
   it('reports a success MultiStatusResponse entry per index for add and remove payloads', async () => {
     nock(DATA_MANAGER_BASE_URL).post('/audienceMembers:ingest').reply(200, { requestId: 'req-16' })
 
@@ -902,6 +992,40 @@ describe('getDataManagerListIds', () => {
       ],
       nextPage: 'page-2'
     })
+  })
+
+  it('sends the requested page as pageToken so later pages can be loaded', async () => {
+    nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(200, { access_token: accessToken })
+    nock(DATA_MANAGER_BASE_URL).post(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/partnerLinks`).reply(200, {})
+    nock(DATA_MANAGER_BASE_URL)
+      .get(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/userLists`)
+      .query({ pageToken: 'page-2' })
+      .reply(200, { userLists: [{ id: 'dm-list-3', name: 'n3', displayName: 'List Three' }] })
+
+    const result = await getDataManagerListIds(
+      requestClient,
+      { customerId },
+      { refresh_token: refreshToken },
+      undefined,
+      'page-2'
+    )
+
+    expect(result).toEqual({ choices: [{ value: 'dm-list-3', label: 'List Three' }], nextPage: undefined })
+    expect(nock.isDone()).toBe(true)
+  })
+
+  it('does not send a pageToken when no page is requested', async () => {
+    nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(200, { access_token: accessToken })
+    nock(DATA_MANAGER_BASE_URL).post(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/partnerLinks`).reply(200, {})
+    nock(DATA_MANAGER_BASE_URL)
+      .get(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/userLists`)
+      .query((q) => !('pageToken' in q))
+      .reply(200, { userLists: [], nextPageToken: 'page-2' })
+
+    const result = await getDataManagerListIds(requestClient, { customerId }, { refresh_token: refreshToken })
+
+    expect(result.nextPage).toBe('page-2')
+    expect(nock.isDone()).toBe(true)
   })
 
   it('still returns choices when the best-effort partner link creation fails', async () => {
@@ -1061,6 +1185,47 @@ describe('userList action perform/performBatch with the Data Manager feature fla
 
     expect(responses[0]).toMatchObject({ status: 200 })
   })
+
+  it('performBatch() fails only the event with an invalid email and delivers the rest of the batch', async () => {
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => body.audienceMembers.length === 9)
+      .reply(200, { requestId: 'req-batch-invalid-email' })
+
+    const events = Array.from({ length: 10 }, (_, i) =>
+      createTestEvent({
+        event: 'Audience Entered',
+        properties: { email: i === 4 ? 'john@' : `user${i}@example.com` }
+      })
+    )
+
+    const responses = await testDestination.executeBatch('userList', {
+      events,
+      mapping: {
+        email: { '@path': '$.properties.email' },
+        event_name: { '@path': '$.event' },
+        ad_user_data_consent_state: 'GRANTED',
+        ad_personalization_consent_state: 'GRANTED',
+        external_audience_id: 'dm-list-1',
+        retlOnMappingSave: { outputs: { id: 'dm-list-1', name: 'Test List', external_id_type: 'CONTACT_INFO' } }
+      },
+      settings: { customerId },
+      features: dataManagerFeatures
+    })
+
+    expect(responses).toHaveLength(10)
+    responses.forEach((response, i) => {
+      if (i === 4) {
+        expect(response).toMatchObject({
+          status: 400,
+          errortype: 'PAYLOAD_VALIDATION_FAILED',
+          errormessage: "Email provided doesn't seem to be in a valid format."
+        })
+      } else {
+        expect(response).toMatchObject({ status: 200 })
+      }
+    })
+    expect(nock.isDone()).toBe(true)
+  })
 })
 
 describe('retlOnMappingSave hook input "list_id" dynamic field with the Data Manager feature flag ON', () => {
@@ -1081,6 +1246,28 @@ describe('retlOnMappingSave hook input "list_id" dynamic field with the Data Man
     })
 
     expect(responses.choices).toEqual([{ value: 'dm-list-1', label: 'List One' }])
+  })
+
+  it('passes the requested page through to Data Manager as pageToken', async () => {
+    nock('https://www.googleapis.com').post('/oauth2/v4/token').reply(200, { access_token: accessToken })
+    nock(DATA_MANAGER_BASE_URL).post(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/partnerLinks`).reply(200, {})
+    nock(DATA_MANAGER_BASE_URL)
+      .get(`/accountTypes/GOOGLE_ADS/accounts/${customerId}/userLists`)
+      .query({ pageToken: 'page-2' })
+      .reply(200, { userLists: [{ id: 'dm-list-3', name: 'n3', displayName: 'List Three' }] })
+
+    const listIdDynamicField = (Destination.actions.userList.hooks as any).retlOnMappingSave.inputFields.list_id.dynamic
+
+    const responses = await listIdDynamicField(requestClient, {
+      settings: { customerId },
+      payload: {},
+      auth: { refreshToken, accessToken },
+      features: { [FLAGON_NAME_DATA_MANAGER_API]: true },
+      page: 'page-2'
+    })
+
+    expect(responses.choices).toEqual([{ value: 'dm-list-3', label: 'List Three' }])
+    expect(nock.isDone()).toBe(true)
   })
 })
 
@@ -1125,5 +1312,100 @@ describe('userList retlOnMappingSave hook with the Data Manager feature flag ON'
     expect(result.successMessage).toContain('dm-list-existing')
     expect(result.savedData).toMatchObject({ id: 'dm-list-existing', name: 'Existing List' })
     nock.cleanAll()
+  })
+})
+
+describe('userList Data Manager destination for each Customer ID / Login Customer ID (MCC) combination', () => {
+  const dataManagerFeatures = { [FLAGON_NAME_DATA_MANAGER_API]: true }
+  const customerOnly = {
+    loginAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    productDestinationId: 'dm-list-1'
+  }
+  const viaMcc = {
+    loginAccount: { accountId: loginCustomerId, accountType: 'GOOGLE_ADS' },
+    operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
+    productDestinationId: 'dm-list-1'
+  }
+
+  // [scenario, settings as the customer types them, destination Google must receive]
+  // A linkedAccount is never sent: Google rejects it for a manager-account login with
+  // "destinations[0]: This destination is not valid."
+  const scenarios: Array<[string, { customerId: string; loginCustomerId?: string }, Record<string, unknown>]> = [
+    ['Customer ID only', { customerId: '123-456-7890' }, customerOnly],
+    ['Customer ID with an empty MCC field', { customerId: '123-456-7890', loginCustomerId: '' }, customerOnly],
+    ['Customer ID + MCC', { customerId: '123-456-7890', loginCustomerId: '987-654-3210' }, viaMcc],
+    ['Customer ID + MCC with spaces', { customerId: '1234567890', loginCustomerId: ' 9876543210 ' }, viaMcc],
+    ['the same ID in both fields', { customerId: '123-456-7890', loginCustomerId: '123-456-7890' }, customerOnly]
+  ]
+
+  const audienceEvent = (event: string) =>
+    createTestEvent({ event, properties: { email: 'test@gmail.com' }, context: { location: { country: 'US' } } })
+
+  const mapping = {
+    ad_user_data_consent_state: 'GRANTED',
+    ad_personalization_consent_state: 'GRANTED',
+    external_audience_id: 'dm-list-1',
+    retlOnMappingSave: { outputs: { id: 'dm-list-1', name: 'Test List', external_id_type: 'CONTACT_INFO' } }
+  }
+
+  it.each(scenarios)('%s: add sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-add' })
+
+    await testDestination.testAction('userList', {
+      event: audienceEvent('Audience Entered'),
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
+  })
+
+  it.each(scenarios)('%s: remove sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:remove', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-remove' })
+
+    await testDestination.testAction('userList', {
+      event: audienceEvent('Audience Exited'),
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
+  })
+
+  it.each(scenarios)('%s: batch add sends a valid destination', async (_name, settings, expected) => {
+    let sent: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post('/audienceMembers:ingest', (body) => {
+        sent = body.destinations[0]
+        return true
+      })
+      .reply(200, { requestId: 'req-batch' })
+
+    await testDestination.testBatchAction('userList', {
+      events: [audienceEvent('Audience Entered'), audienceEvent('Audience Entered')],
+      mapping,
+      useDefaultMappings: true,
+      settings,
+      features: dataManagerFeatures
+    })
+
+    expect(sent).toEqual(expected)
   })
 })
