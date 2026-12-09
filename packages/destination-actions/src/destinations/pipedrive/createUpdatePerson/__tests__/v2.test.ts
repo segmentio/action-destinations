@@ -208,6 +208,27 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('creates the person from name when the user has a first name but no last name', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base).post('/persons', { name: 'Ann' }).query({ api_token: API_KEY }).reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event: createTestEvent({ userId: 'u1', traits: { name: 'Ann', first_name: 'Ann' } }),
+      mapping: {
+        match_value: { '@path': '$.userId' },
+        name: { '@path': '$.traits.name' },
+        custom_fields: {
+          first_name: { '@path': '$.traits.first_name' },
+          last_name: { '@path': '$.traits.last_name' }
+        }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('moves birthday, notes and the tracking consent keys to the top level', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = nock(base)

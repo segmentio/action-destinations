@@ -29,10 +29,7 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
     ...newPersonMatch
   }
 
-  const firstName = toText('first_name', fields.first_name)
-  const lastName = toText('last_name', fields.last_name)
-  // Pipedrive v2 rejects name when first_name or last_name is also sent.
-  const name = firstName !== undefined || lastName !== undefined ? undefined : toText('name', fields.name)
+  const names = toNames(fields, personId === null)
   const emails = toContacts('email', fields.email)
   const phones = toContacts('phone', fields.phone)
   // Pipedrive v2 only accepts add_time when creating a person, and needs it in RFC 3339 format.
@@ -51,13 +48,11 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
   const customFields = Object.fromEntries(Object.entries(fields).filter(([key]) => !NON_CUSTOM_KEYS.includes(key)))
 
   return {
-    ...(name !== undefined ? { name } : undefined),
+    ...names,
     ...(emails !== undefined ? { emails } : undefined),
     ...(phones !== undefined ? { phones } : undefined),
     ...(addTime !== undefined ? { add_time: addTime } : undefined),
     ...(visibleTo !== undefined ? { visible_to: visibleTo } : undefined),
-    ...(firstName !== undefined ? { first_name: firstName } : undefined),
-    ...(lastName !== undefined ? { last_name: lastName } : undefined),
     ...(jobTitle !== undefined ? { job_title: jobTitle } : undefined),
     ...(marketingStatus !== undefined ? { marketing_status: marketingStatus } : undefined),
     ...(trackOpen !== undefined ? { track_open: trackOpen } : undefined),
@@ -101,6 +96,35 @@ export function toContacts(key: string, value: unknown): ContactV2[] | undefined
     .map((item, index) => ({ value: item, primary: index === 0 }))
 
   return contacts.length > 0 ? contacts : undefined
+}
+
+// Pipedrive v2 takes either name, or first_name and last_name, never both.
+// On create, first_name and last_name must be sent together, so a lone part gives way to name,
+// or is paired with an empty part when there is no name. On update, one part alone is allowed.
+export function toNames(
+  fields: Record<string, unknown>,
+  isCreate: boolean
+): Pick<PersonV2, 'name' | 'first_name' | 'last_name'> {
+  const firstName = toText('first_name', fields.first_name)
+  const lastName = toText('last_name', fields.last_name)
+  const hasFirst = firstName !== undefined
+  const hasLast = lastName !== undefined
+
+  if (!hasFirst && !hasLast) {
+    const name = toText('name', fields.name)
+    return name !== undefined ? { name } : {}
+  }
+
+  if (isCreate && hasFirst !== hasLast) {
+    const name = toText('name', fields.name)
+    if (name !== undefined) return { name }
+    return { first_name: firstName ?? '', last_name: lastName ?? '' }
+  }
+
+  return {
+    ...(hasFirst ? { first_name: firstName } : undefined),
+    ...(hasLast ? { last_name: lastName } : undefined)
+  }
 }
 
 export function toText(key: string, value: unknown): string | undefined {

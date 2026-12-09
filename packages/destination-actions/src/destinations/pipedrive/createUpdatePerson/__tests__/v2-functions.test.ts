@@ -8,6 +8,7 @@ import {
   toChoice,
   toContacts,
   toInstantMessengers,
+  toNames,
   toNotes,
   toPostalAddress,
   toText,
@@ -129,12 +130,18 @@ describe('buildPersonV2', () => {
     expect(buildPersonV2(payload, null)).toEqual({ name: 'New', job_title: 'New title', notes: 'New notes' })
   })
 
-  it('does not send name when first_name or last_name is sent', () => {
+  it('sends name instead of a lone first_name or last_name when creating a person', () => {
     expect(buildPersonV2({ match_value: 'u1', name: 'Ann Smith', first_name: 'Ann' }, null)).toEqual({
-      first_name: 'Ann'
+      name: 'Ann Smith'
     })
     expect(buildPersonV2({ match_value: 'u1', name: 'Ann Smith', last_name: 'Smith' }, null)).toEqual({
-      last_name: 'Smith'
+      name: 'Ann Smith'
+    })
+  })
+
+  it('sends a lone first_name or last_name instead of name when updating a person', () => {
+    expect(buildPersonV2({ match_value: 'u1', name: 'Ann Smith', first_name: 'Ann' }, PERSON_ID)).toEqual({
+      first_name: 'Ann'
     })
   })
 
@@ -267,6 +274,49 @@ describe('toContacts', () => {
 
   it('rejects a value that is not text', () => {
     expect(() => toContacts('email', [{ value: 'ann@example.com' }])).toThrow('email must be text.')
+  })
+})
+
+describe('toNames', () => {
+  it('returns nothing when no name is set', () => {
+    expect(toNames({}, true)).toEqual({})
+    expect(toNames({ name: '', first_name: '', last_name: '' }, false)).toEqual({})
+  })
+
+  it('returns name when no first_name or last_name is set', () => {
+    expect(toNames({ name: 'Ann Smith' }, true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames({ name: 'Ann Smith' }, false)).toEqual({ name: 'Ann Smith' })
+  })
+
+  it('returns first_name and last_name instead of name when both are set', () => {
+    expect(toNames({ name: 'Ann Smith', first_name: 'Ann', last_name: 'Smith' }, true)).toEqual({
+      first_name: 'Ann',
+      last_name: 'Smith'
+    })
+    expect(toNames({ name: 'Ann Smith', first_name: 'Ann', last_name: 'Smith' }, false)).toEqual({
+      first_name: 'Ann',
+      last_name: 'Smith'
+    })
+  })
+
+  it('on create, returns name instead of a lone first_name or last_name', () => {
+    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames({ name: 'Ann Smith', last_name: 'Smith' }, true)).toEqual({ name: 'Ann Smith' })
+  })
+
+  it('on create without name, pairs a lone first_name or last_name with an empty part', () => {
+    expect(toNames({ first_name: 'Ann' }, true)).toEqual({ first_name: 'Ann', last_name: '' })
+    expect(toNames({ last_name: 'Smith' }, true)).toEqual({ first_name: '', last_name: 'Smith' })
+  })
+
+  it('on update, returns a lone first_name or last_name', () => {
+    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, false)).toEqual({ first_name: 'Ann' })
+    expect(toNames({ last_name: 'Smith' }, false)).toEqual({ last_name: 'Smith' })
+  })
+
+  it('throws when a name part is not text', () => {
+    expect(() => toNames({ first_name: { a: 1 } }, true)).toThrow('first_name must be text.')
+    expect(() => toNames({ name: ['Ann'] }, true)).toThrow('name must be text.')
   })
 })
 
