@@ -136,10 +136,12 @@ export function toPostalAddress(address: Payload['postal_address']): PostalAddre
   return Object.keys(result).length > 0 ? result : undefined
 }
 
-// The action's field schema has already checked that im is a list of objects with a string value,
-// and removed any unknown keys. Blank accounts are dropped.
+// The action's field schema has already checked that im is a list of objects and removed any unknown keys.
+// Accounts with no value are dropped.
 export function toInstantMessengers(im: Payload['im']): ContactV2[] | undefined {
-  const accounts = (im ?? []).filter((account) => hasValue(account.value))
+  const accounts = (im ?? []).filter((account): account is typeof account & { value: string } =>
+    hasValue(account.value)
+  )
   if (accounts.length === 0) return undefined
   // Pipedrive allows one primary: the first account marked primary, or the first account if none is marked.
   const primaryIndex = Math.max(

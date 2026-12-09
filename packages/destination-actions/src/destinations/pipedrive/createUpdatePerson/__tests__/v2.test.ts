@@ -510,6 +510,30 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('drops an im account whose mapped value is missing instead of failing the event', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', im: [{ value: 'ann.skype', primary: true, label: 'skype' }] })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event: createTestEvent({ traits: { skype: 'ann.skype' } }),
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        im: [
+          { value: { '@path': '$.traits.whatsapp' }, label: 'whatsapp' },
+          { value: { '@path': '$.traits.skype' }, label: 'skype' }
+        ]
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('makes the first im account primary when none is marked', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = nock(base)

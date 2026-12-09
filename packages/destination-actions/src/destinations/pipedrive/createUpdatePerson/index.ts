@@ -10,6 +10,8 @@ import {
   MARKETING_STATUSES,
   MARKETING_STATUS_LABELS,
   NOTES_MAX_LENGTH,
+  POSTAL_ADDRESS_KEYS,
+  POSTAL_ADDRESS_LABELS,
   TRACKING_CONSENTS,
   TRACKING_CONSENT_LABELS
 } from './v2/constants'
@@ -49,7 +51,7 @@ const action: ActionDefinition<Settings, Payload> = {
     first_name: {
       label: 'First Name',
       description:
-        'First name of the person. Must be sent together with Last Name, and cannot be combined with Person Name.',
+        'First name of the person. When creating a person, it must be sent together with Last Name. Cannot be combined with Person Name.',
       type: 'string',
       required: false,
       unsafe_hidden: true
@@ -57,7 +59,7 @@ const action: ActionDefinition<Settings, Payload> = {
     last_name: {
       label: 'Last Name',
       description:
-        'Last name of the person. Must be sent together with First Name, and cannot be combined with Person Name.',
+        'Last name of the person. When creating a person, it must be sent together with First Name. Cannot be combined with Person Name.',
       type: 'string',
       required: false,
       unsafe_hidden: true
@@ -130,18 +132,9 @@ const action: ActionDefinition<Settings, Payload> = {
       additionalProperties: false,
       defaultObjectUI: 'keyvalue',
       unsafe_hidden: true,
-      properties: {
-        value: { label: 'Full Address', type: 'string' },
-        country: { label: 'Country', type: 'string' },
-        admin_area_level_1: { label: 'State or Region', type: 'string' },
-        admin_area_level_2: { label: 'County', type: 'string' },
-        locality: { label: 'City', type: 'string' },
-        sublocality: { label: 'District', type: 'string' },
-        route: { label: 'Street', type: 'string' },
-        street_number: { label: 'Street Number', type: 'string' },
-        subpremise: { label: 'Apartment or Suite', type: 'string' },
-        postal_code: { label: 'Postal Code', type: 'string' }
-      }
+      properties: Object.fromEntries(
+        POSTAL_ADDRESS_KEYS.map((key) => [key, { label: POSTAL_ADDRESS_LABELS[key], type: 'string' as const }])
+      )
     },
     im: {
       label: 'Instant Messengers',
@@ -154,7 +147,7 @@ const action: ActionDefinition<Settings, Payload> = {
       defaultObjectUI: 'arrayeditor',
       unsafe_hidden: true,
       properties: {
-        value: { label: 'Account', type: 'string', required: true },
+        value: { label: 'Account', type: 'string' },
         primary: {
           label: 'Primary',
           type: 'boolean',

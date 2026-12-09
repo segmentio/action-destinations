@@ -14,11 +14,11 @@ export interface Payload {
    */
   name?: string
   /**
-   * First name of the person. Must be sent together with Last Name, and cannot be combined with Person Name.
+   * First name of the person. When creating a person, it must be sent together with Last Name. Cannot be combined with Person Name.
    */
   first_name?: string
   /**
-   * Last name of the person. Must be sent together with First Name, and cannot be combined with Person Name.
+   * Last name of the person. When creating a person, it must be sent together with First Name. Cannot be combined with Person Name.
    */
   last_name?: string
   /**
@@ -68,7 +68,7 @@ export interface Payload {
    * Instant messenger accounts of the person. Only available when contact sync is enabled in Pipedrive.
    */
   im?: {
-    value: string
+    value?: string
     /**
      * Whether this is the main account. Only one account can be primary: the first one marked, or the first account if none is marked.
      */

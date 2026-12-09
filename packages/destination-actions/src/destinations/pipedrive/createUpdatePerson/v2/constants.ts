@@ -1,4 +1,4 @@
-import type { MarketingStatus, TrackingConsent } from './types'
+import type { MarketingStatus, PostalAddressKey, TrackingConsent } from './types'
 
 export const MARKETING_STATUSES = ['no_consent', 'unsubscribed', 'subscribed', 'archived'] as const
 export const MARKETING_STATUS_LABELS: Record<MarketingStatus, string> = {
@@ -27,6 +27,18 @@ export const POSTAL_ADDRESS_KEYS = [
   'subpremise',
   'postal_code'
 ] as const
+export const POSTAL_ADDRESS_LABELS: Record<PostalAddressKey, string> = {
+  value: 'Full Address',
+  country: 'Country',
+  admin_area_level_1: 'State or Region',
+  admin_area_level_2: 'County',
+  locality: 'City',
+  sublocality: 'District',
+  route: 'Street',
+  street_number: 'Street Number',
+  subpremise: 'Apartment or Suite',
+  postal_code: 'Postal Code'
+}
 
 export const NOTES_MAX_LENGTH = 10000
 

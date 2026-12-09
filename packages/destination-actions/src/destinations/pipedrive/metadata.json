@@ -326,7 +326,7 @@
         },
         "first_name": {
           "label": "First Name",
-          "description": "First name of the person. Must be sent together with Last Name, and cannot be combined with Person Name.",
+          "description": "First name of the person. When creating a person, it must be sent together with Last Name. Cannot be combined with Person Name.",
           "type": "string",
           "required": false,
           "multiple": false,
@@ -350,7 +350,7 @@
         },
         "last_name": {
           "label": "Last Name",
-          "description": "Last name of the person. Must be sent together with First Name, and cannot be combined with Person Name.",
+          "description": "Last name of the person. When creating a person, it must be sent together with First Name. Cannot be combined with Person Name.",
           "type": "string",
           "required": false,
           "multiple": false,
@@ -831,7 +831,7 @@
             "value": {
               "label": "Account",
               "type": "string",
-              "required": true,
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
