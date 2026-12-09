@@ -73,6 +73,23 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('reads an epoch seconds add_time as seconds', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', add_time: '2023-11-14T22:13:20Z' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      event: createTestEvent({ traits: { created_at: 1700000000 } }),
+      mapping: { match_value: 'u1', name: 'Ann', add_time: { '@path': '$.traits.created_at' } }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('does not send add_time on update, because Pipedrive rejects it', async () => {
     mockLookup(2, 'personField', 'id', `${PERSON_ID}`, [PERSON_ID])
     const update = nock(base)

@@ -33,15 +33,30 @@ describe('toRfc3339', () => {
     })
   })
 
-  describe('numbers and Date objects', () => {
-    it('reads a number as epoch milliseconds', () => {
-      expect(toRfc3339(1700000000000)).toBe('2023-11-14T22:13:20Z')
+  describe('epoch timestamps, read by length', () => {
+    it.each([
+      ['a 10-digit number is epoch seconds', 1700000000, '2023-11-14T22:13:20Z'],
+      ['a 13-digit number is epoch milliseconds', 1700000000000, '2023-11-14T22:13:20Z'],
+      ['milliseconds are removed', 1700000000999, '2023-11-14T22:13:20Z'],
+      ['a 10-digit string is epoch seconds', '1700000000', '2023-11-14T22:13:20Z'],
+      ['a 13-digit string is epoch milliseconds', '1700000000000', '2023-11-14T22:13:20Z'],
+      ['spaces around a digit string are ignored', ' 1700000000 ', '2023-11-14T22:13:20Z']
+    ])('%s', (_description, input, expected) => {
+      expect(toRfc3339(input)).toBe(expected)
     })
 
-    it('removes the milliseconds from a number', () => {
-      expect(toRfc3339(1700000000999)).toBe('2023-11-14T22:13:20Z')
+    it.each([
+      ['a 9-digit number', 170000000],
+      ['an 11-digit number', 17000000000],
+      ['a decimal number', 1700000000.5],
+      ['a negative number', -1700000000],
+      ['zero', 0]
+    ])('returns undefined for %s', (_description, input) => {
+      expect(toRfc3339(input)).toBeUndefined()
     })
+  })
 
+  describe('Date objects', () => {
     it('formats a Date object', () => {
       expect(toRfc3339(new Date('2026-12-07T12:09:39.225Z'))).toBe('2026-12-07T12:09:39Z')
     })
@@ -79,6 +94,7 @@ describe('toRfc3339', () => {
       '2021-01-02 03:04:05',
       '2026-12-07T12:09:39+02:00',
       '2026-12-07',
+      1700000000,
       1700000000000,
       new Date('2026-12-07T12:09:39.225Z')
     ])('is always YYYY-MM-DDTHH:MM:SSZ for %s', (input) => {
