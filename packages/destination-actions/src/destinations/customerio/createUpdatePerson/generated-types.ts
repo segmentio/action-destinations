@@ -42,9 +42,25 @@ export interface Payload {
    */
   convert_timestamp?: boolean
   /**
+   * The person's IP address. Customer.io uses it to derive geolocation attributes (city, region, country, timezone) when geolocation is enabled in your workspace. Defaults to `context.ip`. Only forwarded for events from Segment's web and mobile libraries, where `context.ip` is the end user's address; events from server-side libraries are skipped unless **Forward IP from server-side sources** is enabled.
+   */
+  customer_ip?: string
+  /**
+   * Send the IP Address for events from Segment's server-side libraries too. Only enable this if your server sets `context.ip` to the end user's address; otherwise Customer.io would geolocate people to your server's location.
+   */
+  forward_server_ip?: boolean
+  /**
+   * The Segment library that sent the event. Used to decide whether the IP Address is forwarded.
+   */
+  source_library?: string
+  /**
    * The ID used to uniquely identify a custom object type in Customer.io. [Learn more](https://customer.io/docs/object-relationships).
    */
   object_type_id?: string
+  /**
+   * When enabled, Customer.io only updates people who already exist. If an identify request does not match a person, Customer.io retries the update for about 40 minutes, so the update still applies if another source creates that person in that time. After that, Customer.io discards the update and records a Failed Attribute Change, with no person attached, in your workspace activity log. [Learn more](https://docs.customer.io/integrations/api/track/tag/track-customers/identify/).
+   */
+  update_only?: boolean
   /**
    * Set as true to ensure Segment sends data to Customer.io in batches.
    */

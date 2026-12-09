@@ -1,8 +1,8 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import { createUpdateLead, Lead, LeadValue } from '../pipedriveApi/leads'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
+import { buildLead, createUpdateLead } from './v1/functions'
 import { IntegrationError } from '@segment/actions-core'
 
 const fieldHandler = PipedriveClient.fieldHandler
@@ -140,28 +140,15 @@ const action: ActionDefinition<Settings, Payload> = {
       client.getId('organization', organizationSearchField, payload.organization_match_value)
     ])
 
-    const leadValue: LeadValue = {
-      amount: payload.amount,
-      currency: payload.currency
-    }
-
-    const lead: Lead = {
-      id: payload.lead_id,
-      title: payload.title,
-      expected_close_date: payload.expected_close_date,
-      visible_to: payload.visible_to,
-      person_id: personId || undefined,
-      organization_id: organizationId || undefined,
-      value: payload.amount && payload.currency ? leadValue : undefined
-    }
-
-    if (!lead.id && !lead.person_id && !lead.organization_id) {
+    if (!payload.lead_id && !personId && !organizationId) {
       throw new IntegrationError(
         'No related organization or person, unable to create lead!',
         'INVALID_REQUEST_DATA',
         400
       )
     }
+
+    const lead = buildLead(payload, { personId, organizationId })
 
     return createUpdateLead(client, lead)
   }

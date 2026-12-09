@@ -1,7 +1,7 @@
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import { ActionDefinition } from '@segment/actions-core'
-import { sendBatch, sendSingle } from '../utils'
+import { sendBatch, sendSingle, validateIdentifiers } from '../utils'
 import { eventProperties } from '../customerio-properties'
 
 const action: ActionDefinition<Settings, Payload> = {
@@ -93,6 +93,31 @@ const action: ActionDefinition<Settings, Payload> = {
       type: 'boolean',
       default: true
     },
+    customer_ip: {
+      label: 'IP Address',
+      description:
+        "The person's IP address. Customer.io uses it to derive geolocation attributes (city, region, country, timezone) when geolocation is enabled in your workspace. Defaults to `context.ip`. Only forwarded for events from Segment's web and mobile libraries, where `context.ip` is the end user's address; events from server-side libraries are skipped unless **Forward IP from server-side sources** is enabled.",
+      type: 'string',
+      default: {
+        '@path': '$.context.ip'
+      }
+    },
+    forward_server_ip: {
+      label: 'Forward IP from server-side sources',
+      description:
+        "Send the IP Address for events from Segment's server-side libraries too. Only enable this if your server sets `context.ip` to the end user's address; otherwise Customer.io would geolocate people to your server's location.",
+      type: 'boolean',
+      default: false
+    },
+    source_library: {
+      label: 'Segment Library',
+      description: 'The Segment library that sent the event. Used to decide whether the IP Address is forwarded.',
+      type: 'string',
+      unsafe_hidden: true,
+      default: {
+        '@path': '$.context.library.name'
+      }
+    },
     object_type_id: {
       label: 'Object Type Id',
       description:
@@ -106,23 +131,43 @@ const action: ActionDefinition<Settings, Payload> = {
         }
       }
     },
+    update_only: {
+      label: 'Update Existing People Only',
+      description:
+        'When enabled, Customer.io only updates people who already exist. If an identify request does not match a person, Customer.io retries the update for about 40 minutes, so the update still applies if another source creates that person in that time. After that, Customer.io discards the update and records a Failed Attribute Change, with no person attached, in your workspace activity log. [Learn more](https://docs.customer.io/integrations/api/track/tag/track-customers/identify/).',
+      type: 'boolean',
+      default: false
+    },
     ...eventProperties
   },
 
-  performBatch: (request, { payload: payloads, settings }) => {
+  performBatch: (request, { payload: payloads, settings, features }) => {
     return sendBatch(
       request,
-      payloads.map((payload) => ({ action: 'identify', payload: mapPayload(payload), settings, type: 'person' }))
+      payloads.map((payload) => ({ action: 'identify', payload: mapPayload(payload), settings, type: 'person' })),
+      features
     )
   },
 
   perform: (request, { payload, settings }) => {
-    return sendSingle(request, { action: 'identify', payload: mapPayload(payload), settings, type: 'person' })
+    const body = mapPayload(payload)
+    validateIdentifiers(body, ['Person ID', 'Email Address', 'Anonymous ID'])
+
+    return sendSingle(request, { action: 'identify', payload: body, settings, type: 'person' })
   }
 }
 
 function mapPayload(payload: Payload) {
-  const { id, custom_attributes = {}, relationship_attributes, created_at, group_id, object_type_id, ...rest } = payload
+  const {
+    id,
+    custom_attributes = {},
+    relationship_attributes,
+    created_at,
+    group_id,
+    object_type_id,
+    update_only,
+    ...rest
+  } = payload
 
   // This is mapped to a field below.
   delete custom_attributes.createdAt
@@ -137,6 +182,11 @@ function mapPayload(payload: Payload) {
 
   if (payload.email) {
     custom_attributes.email = payload.email
+  }
+
+  // Tells Customer.io to only update an existing person and never create a new one.
+  if (update_only === true) {
+    custom_attributes._update = true
   }
 
   const body: Record<string, unknown> = {
