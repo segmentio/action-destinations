@@ -10,6 +10,8 @@ const CACHE_TTL_MS = 5 * 60 * 1000
 const PHONE_MAX_LENGTH = 255
 const VARCHAR_MAX_LENGTH = 255
 const TEXT_MAX_LENGTH = 65535
+// hours:minutes, optional :seconds and AM/PM: '9:05', '10:30:15', '10:30 pm'. toTime checks the ranges.
+const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/
 
 const fieldsCache = new LRUCache<string, Field[]>({ max: 5000, ttl: CACHE_TTL_MS })
 
@@ -34,9 +36,11 @@ export async function convertCustomFieldsV2(
 
 export function convertCustomFields(input: CustomFields, fields: Field[]): CustomFields {
   const byCode = new Map(fields.map((field) => [field.field_code, field]))
+  const siblingKeys = new Set(fields.flatMap(getSiblingKeys))
   const values: CustomFields = {}
 
   for (const [key, value] of Object.entries(input)) {
+    if (siblingKeys.has(key)) continue
     const field = byCode.get(key)
     if (!field) {
       values[key] = value
@@ -47,14 +51,22 @@ export function convertCustomFields(input: CustomFields, fields: Field[]): Custo
       values[key] = null
       continue
     }
-    const converted = convertValue(field, value)
+    const converted = convertValue(field, value, input)
     if (converted !== DROP) values[key] = converted
   }
 
   return values
 }
 
-function convertValue(field: Field, value: unknown): unknown {
+// v1 takes some parts of a field as flat keys, such as '<code>_timezone_id'. v2 takes them in the field's object.
+function getSiblingKeys(field: Field): string[] {
+  if (field.field_type === 'time') {
+    return [`${field.field_code}_timezone_id`, `${field.field_code}_timezone_name`]
+  }
+  return []
+}
+
+function convertValue(field: Field, value: unknown, input: CustomFields): unknown {
   const options = field.options ?? []
   switch (field.field_type) {
     case 'varchar':
@@ -72,6 +84,8 @@ function convertValue(field: Field, value: unknown): unknown {
       return toOptionIds(value, options)
     case 'user':
       return toUserId(value)
+    case 'time':
+      return toTime(value, input[`${field.field_code}_timezone_id`], input[`${field.field_code}_timezone_name`])
     default:
       return value
   }
@@ -133,4 +147,22 @@ function toOptionIds(value: unknown, options: FieldOption[]): number[] | null | 
 
 function toUserId(value: unknown): number | typeof DROP {
   return toInteger(value) ?? DROP
+}
+
+// v2 stores '00:00:00' for a time it cannot read, so only known formats are sent: '10:30', '10:30:00', '10:30 PM'.
+function toTime(value: unknown, timezoneId: unknown, timezoneName: unknown): CustomFields | typeof DROP {
+  if (typeof value !== 'string') return DROP
+  const time = value.trim()
+  const match = TIME_PATTERN.exec(time)
+  if (!match) return DROP
+  const [, hours, minutes, seconds = '0', period] = match
+  const maxHours = period ? 12 : 23
+  if (Number(hours) > maxHours || Number(minutes) > 59 || Number(seconds) > 59) return DROP
+
+  const id = toInteger(timezoneId)
+  return {
+    value: time,
+    ...(id !== undefined ? { timezone_id: id } : {}),
+    ...(typeof timezoneName === 'string' && timezoneName !== '' ? { timezone_name: timezoneName } : {})
+  }
 }
