@@ -62,6 +62,8 @@ function convertValue(field: Field, value: unknown): unknown {
       return toText(value, VARCHAR_MAX_LENGTH)
     case 'text':
       return toText(value, TEXT_MAX_LENGTH)
+    case 'double':
+      return toNumber(value)
     case 'phone':
       return toPhone(value)
     case 'enum':
@@ -79,6 +81,14 @@ function toText(value: unknown, maxLength: number): string | typeof DROP {
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
   if (typeof value === 'string') return value.slice(0, maxLength)
   return DROP
+}
+
+// ' 42 ' -> 42, '1e3' -> 1000, '1,234' -> DROP, '42abc' -> DROP
+function toNumber(value: unknown): number | typeof DROP {
+  if (typeof value === 'number') return value
+  if (typeof value !== 'string' || value.trim() === '') return DROP
+  const number = Number(value)
+  return Number.isFinite(number) ? number : DROP
 }
 
 function toPhone(value: unknown): string | typeof DROP {
