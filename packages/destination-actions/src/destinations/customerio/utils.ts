@@ -1,5 +1,4 @@
 import {
-  Features,
   HTTPError,
   JSONLikeObject,
   ModifiedResponse,
@@ -281,28 +280,17 @@ export const validateIdentifiers = (payload: IdentifierFields, acceptedFields: s
   }
 }
 
-// Feature flag that turns on per-entry multi-status handling in `sendBatch`. While it is off, a batch is sent and
-// reported as one request, as before this handling was added.
-export const BATCH_MULTISTATUS_FLAG = 'customerio-batch-multistatus'
-
 export const sendBatch = async <Payload extends BasePayload>(
   request: Function,
-  options: RequestPayload<Payload>[],
-  features?: Features
-): Promise<MultiStatusResponse | ModifiedResponse | undefined> => {
-  const multiStatus = Boolean(features?.[BATCH_MULTISTATUS_FLAG])
-
+  options: RequestPayload<Payload>[]
+): Promise<MultiStatusResponse> => {
   if (!options?.length) {
-    return multiStatus ? new MultiStatusResponse() : undefined
+    return new MultiStatusResponse()
   }
 
   const [{ settings }] = options
   const batch = options.map((opts) => buildPayload(opts))
   const url = `${trackApiEndpoint(settings)}/api/${CUSTOMERIO_TRACK_API_VERSION}/batch`
-
-  if (!multiStatus) {
-    return request(url, { method: 'post', json: { batch } })
-  }
 
   try {
     const response: ModifiedResponse<CustomerIOBatchResponse> = await request(url, {
