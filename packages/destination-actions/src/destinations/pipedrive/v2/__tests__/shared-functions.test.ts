@@ -50,7 +50,11 @@ describe('toRfc3339', () => {
       ['an 11-digit number', 17000000000],
       ['a decimal number', 1700000000.5],
       ['a negative number', -1700000000],
-      ['zero', 0]
+      ['zero', 0],
+      ['a 2-digit string', '12'],
+      ['a 4-digit string', '2022'],
+      ['a 5-digit string', '10000'],
+      ['an 11-digit string', '17000000000']
     ])('returns undefined for %s', (_description, input) => {
       expect(toRfc3339(input)).toBeUndefined()
     })

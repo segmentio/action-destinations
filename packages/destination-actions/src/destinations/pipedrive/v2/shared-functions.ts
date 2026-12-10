@@ -16,7 +16,7 @@ export function toInteger(value: unknown): number | undefined {
  * e.g. 2021-01-02T03:04:05Z. v1 used 'YYYY-MM-DD HH:MM:SS'.
  * Returns the value in that format, or undefined if it is not a valid date.
  * An epoch timestamp (number or digit string) is read by its length: 10 digits as seconds,
- * 13 digits as milliseconds. A number of any other length is not a date.
+ * 13 digits as milliseconds. A number or digit string of any other length is not a date.
  */
 export function toRfc3339(value: unknown): string | undefined {
   if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date)) return undefined
@@ -35,7 +35,7 @@ function toDateInput(value: string | number | Date): string | number | Date {
 
   if (/^\d{10}$/.test(text)) return Number(text) * 1000
   if (/^\d{13}$/.test(text)) return Number(text)
-  if (typeof value === 'number') return NaN
+  if (typeof value === 'number' || /^\d+$/.test(text)) return NaN
 
   // '2021-01-02 03:04:05' (v1 format) becomes '2021-01-02T03:04:05Z'.
   // The Z makes it UTC. Without it, JavaScript would read it as local time.
