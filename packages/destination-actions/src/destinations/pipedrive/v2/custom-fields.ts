@@ -1,0 +1,100 @@
+import { LRUCache } from 'lru-cache'
+import type PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
+import type { Field, FieldEntity, FieldOption } from '../pipedriveApi/v2/types'
+import { toInteger } from './shared-functions'
+
+type CustomFields = Record<string, unknown>
+
+const DROP = Symbol('drop')
+const CACHE_TTL_MS = 5 * 60 * 1000
+const PHONE_MAX_LENGTH = 255
+
+const fieldsCache = new LRUCache<string, Field[]>({ max: 5000, ttl: CACHE_TTL_MS })
+
+export async function convertCustomFieldsV2(
+  client: PipedriveClientV2,
+  domain: string,
+  entity: FieldEntity,
+  customFields?: CustomFields
+): Promise<CustomFields | undefined> {
+  if (!customFields || Object.keys(customFields).length === 0) return undefined
+
+  const cacheKey = `${domain}:${entity}`
+  let fields = fieldsCache.get(cacheKey)
+  if (!fields) {
+    fields = await client.getFields(entity)
+    fieldsCache.set(cacheKey, fields)
+  }
+
+  const values = convertCustomFields(customFields, fields)
+  return Object.keys(values).length > 0 ? values : undefined
+}
+
+export function convertCustomFields(input: CustomFields, fields: Field[]): CustomFields {
+  const byCode = new Map(fields.map((field) => [field.field_code, field]))
+  const values: CustomFields = {}
+
+  for (const [key, value] of Object.entries(input)) {
+    const field = byCode.get(key)
+    const converted = field && value !== null ? convertValue(field, value) : value
+    if (converted !== DROP) values[key] = converted
+  }
+
+  return values
+}
+
+function convertValue(field: Field, value: unknown): unknown {
+  const options = field.options ?? []
+  switch (field.field_type) {
+    case 'phone':
+      return toPhone(value)
+    case 'enum':
+      return toOptionId(value, options)
+    case 'set':
+      return toOptionIds(value, options)
+    case 'user':
+      return toUserId(value)
+    default:
+      return value
+  }
+}
+
+function toPhone(value: unknown): string | typeof DROP {
+  if (typeof value === 'number') return String(value)
+  if (typeof value === 'string' && value !== '') return value.slice(0, PHONE_MAX_LENGTH)
+  return DROP
+}
+
+function toOptionId(value: unknown, options: FieldOption[]): unknown {
+  if (Array.isArray(value)) return value.length === 1 ? toOptionId(value[0], options) : DROP
+  const byLabel = options.find((item) => item.label === String(value))
+  if (byLabel) return byLabel.id
+  // With labels such as '10', an input such as '8' could be a label or an id, so ids are not tried.
+  const hasNumericLabels = options.some((item) => toInteger(item.label) !== undefined)
+  if (hasNumericLabels) return DROP
+  const id = toInteger(value)
+  return options.find((item) => item.id === id)?.id ?? DROP
+}
+
+function toOptionIds(value: unknown, options: FieldOption[]): unknown {
+  if (value === '' || (Array.isArray(value) && value.length === 0)) return null
+
+  // 'Alpha, Beta' -> ['Alpha', 'Beta'], but a label with a comma, such as 'Red, Blue', is not split.
+  let items: unknown[]
+  if (Array.isArray(value)) {
+    items = value
+  } else if (typeof value === 'string' && !options.some((item) => item.label === value)) {
+    items = value.split(',').map((item) => item.trim())
+  } else {
+    items = [value]
+  }
+
+  const ids = items.map((item) => toOptionId(item, options))
+  // Like v1: one unknown item drops the whole value.
+  if (ids.includes(DROP)) return DROP
+  return [...new Set(ids)]
+}
+
+function toUserId(value: unknown): unknown {
+  return toInteger(value) ?? DROP
+}

@@ -1,7 +1,15 @@
 import type { RequestClient } from '@segment/actions-core'
 import type { Settings } from '../../generated-types'
 import { validateDomain } from '../../utils'
-import type { ItemSearchFieldParams, ItemSearchFieldResponse, ItemType } from './types'
+import type {
+  Field,
+  FieldEntity,
+  FieldsParams,
+  FieldsResponse,
+  ItemSearchFieldParams,
+  ItemSearchFieldResponse,
+  ItemType
+} from './types'
 
 class PipedriveClientV2 {
   private settings: Settings
@@ -31,6 +39,21 @@ class PipedriveClientV2 {
     )
 
     return search.data.data?.[0]?.id ?? null
+  }
+
+  async getFields(entity: FieldEntity): Promise<Field[]> {
+    const fields: Field[] = []
+    let cursor: string | undefined
+    do {
+      const searchParams: FieldsParams = { limit: 500, ...(cursor ? { cursor } : undefined) }
+      const response = await this._request<FieldsResponse>(
+        `https://${this.settings.domain}.pipedrive.com/api/v2/${entity}Fields`,
+        { searchParams }
+      )
+      fields.push(...(response.data.data ?? []))
+      cursor = response.data.additional_data?.next_cursor ?? undefined
+    } while (cursor)
+    return fields
   }
 }
 

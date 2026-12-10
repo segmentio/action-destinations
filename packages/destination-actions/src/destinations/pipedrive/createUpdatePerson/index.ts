@@ -5,6 +5,7 @@ import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 import PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
+import { convertCustomFieldsV2 } from '../v2/custom-fields'
 import { useApiV2 } from '../flags'
 import {
   MARKETING_STATUSES,
@@ -207,7 +208,12 @@ const action: ActionDefinition<Settings, Payload> = {
 
       const personV2 = buildPersonV2(payload, personIdV2)
 
-      return createOrUpdatePersonByIdV2(request, settings.domain, personIdV2, personV2)
+      const customFieldsV2 = await convertCustomFieldsV2(clientV2, settings.domain, 'person', personV2.custom_fields)
+
+      return createOrUpdatePersonByIdV2(request, settings.domain, personIdV2, {
+        ...personV2,
+        custom_fields: customFieldsV2
+      })
     }
 
     const client = new PipedriveClient(settings, request)

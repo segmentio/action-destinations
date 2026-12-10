@@ -16,3 +16,27 @@ export type ItemSearchFieldResponse = {
   success: boolean
   data: ItemSearchFieldItem[] | null
 }
+
+export type FieldOption = {
+  id: number
+  label: string
+}
+
+export type FieldEntity = 'person' | 'organization' | 'deal' | 'activity' | 'product'
+
+export type Field = {
+  field_code: string
+  field_type: string
+  options?: FieldOption[] | null
+}
+
+export type FieldsParams = {
+  limit: number
+  cursor?: string
+}
+
+export type FieldsResponse = {
+  success: boolean
+  data: Field[] | null
+  additional_data?: { next_cursor?: string | null }
+}
