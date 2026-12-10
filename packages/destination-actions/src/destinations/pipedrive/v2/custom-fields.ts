@@ -8,6 +8,8 @@ type CustomFields = Record<string, unknown>
 const DROP = Symbol('drop')
 const CACHE_TTL_MS = 5 * 60 * 1000
 const PHONE_MAX_LENGTH = 255
+const VARCHAR_MAX_LENGTH = 255
+const TEXT_MAX_LENGTH = 65535
 
 const fieldsCache = new LRUCache<string, Field[]>({ max: 5000, ttl: CACHE_TTL_MS })
 
@@ -36,7 +38,16 @@ export function convertCustomFields(input: CustomFields, fields: Field[]): Custo
 
   for (const [key, value] of Object.entries(input)) {
     const field = byCode.get(key)
-    const converted = field && value !== null ? convertValue(field, value) : value
+    if (!field) {
+      values[key] = value
+      continue
+    }
+    // Like v1: '' clears the field, the same as null.
+    if (value === '' || value === null) {
+      values[key] = null
+      continue
+    }
+    const converted = convertValue(field, value)
     if (converted !== DROP) values[key] = converted
   }
 
@@ -46,6 +57,11 @@ export function convertCustomFields(input: CustomFields, fields: Field[]): Custo
 function convertValue(field: Field, value: unknown): unknown {
   const options = field.options ?? []
   switch (field.field_type) {
+    case 'varchar':
+    case 'varchar_auto':
+      return toText(value, VARCHAR_MAX_LENGTH)
+    case 'text':
+      return toText(value, TEXT_MAX_LENGTH)
     case 'phone':
       return toPhone(value)
     case 'enum':
@@ -59,13 +75,19 @@ function convertValue(field: Field, value: unknown): unknown {
   }
 }
 
-function toPhone(value: unknown): string | typeof DROP {
-  if (typeof value === 'number') return String(value)
-  if (typeof value === 'string' && value !== '') return value.slice(0, PHONE_MAX_LENGTH)
+function toText(value: unknown, maxLength: number): string | typeof DROP {
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  if (typeof value === 'string') return value.slice(0, maxLength)
   return DROP
 }
 
-function toOptionId(value: unknown, options: FieldOption[]): unknown {
+function toPhone(value: unknown): string | typeof DROP {
+  if (typeof value === 'number') return String(value)
+  if (typeof value === 'string') return value.slice(0, PHONE_MAX_LENGTH)
+  return DROP
+}
+
+function toOptionId(value: unknown, options: FieldOption[]): number | typeof DROP {
   if (Array.isArray(value)) return value.length === 1 ? toOptionId(value[0], options) : DROP
   const byLabel = options.find((item) => item.label === String(value))
   if (byLabel) return byLabel.id
@@ -76,8 +98,8 @@ function toOptionId(value: unknown, options: FieldOption[]): unknown {
   return options.find((item) => item.id === id)?.id ?? DROP
 }
 
-function toOptionIds(value: unknown, options: FieldOption[]): unknown {
-  if (value === '' || (Array.isArray(value) && value.length === 0)) return null
+function toOptionIds(value: unknown, options: FieldOption[]): number[] | null | typeof DROP {
+  if (Array.isArray(value) && value.length === 0) return null
 
   // 'Alpha, Beta' -> ['Alpha', 'Beta'], but a label with a comma, such as 'Red, Blue', is not split.
   let items: unknown[]
@@ -89,12 +111,16 @@ function toOptionIds(value: unknown, options: FieldOption[]): unknown {
     items = [value]
   }
 
-  const ids = items.map((item) => toOptionId(item, options))
-  // Like v1: one unknown item drops the whole value.
-  if (ids.includes(DROP)) return DROP
+  const ids: number[] = []
+  for (const item of items) {
+    const id = toOptionId(item, options)
+    // Like v1: one unknown item drops the whole value.
+    if (id === DROP) return DROP
+    ids.push(id)
+  }
   return [...new Set(ids)]
 }
 
-function toUserId(value: unknown): unknown {
+function toUserId(value: unknown): number | typeof DROP {
   return toInteger(value) ?? DROP
 }
