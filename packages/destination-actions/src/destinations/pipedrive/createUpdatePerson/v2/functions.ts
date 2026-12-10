@@ -99,32 +99,23 @@ export function toContacts(key: string, value: unknown): ContactV2[] | undefined
 }
 
 // Pipedrive v2 takes either name, or first_name and last_name, never both.
-// On create, first_name and last_name must be sent together, so a lone part gives way to name,
-// or is paired with an empty part when there is no name. On update, one part alone is allowed.
+// first_name and last_name together win over name, and name wins over a lone part.
+// A lone part with no name is paired with an empty part on create, because create needs both.
+// On update it is sent alone, which changes only that part.
 export function toNames(
   fields: Record<string, unknown>,
   isCreate: boolean
 ): Pick<PersonV2, 'name' | 'first_name' | 'last_name'> {
   const firstName = toText('first_name', fields.first_name)
   const lastName = toText('last_name', fields.last_name)
-  const hasFirst = firstName !== undefined
-  const hasLast = lastName !== undefined
+  if (firstName !== undefined && lastName !== undefined) return { first_name: firstName, last_name: lastName }
 
-  if (!hasFirst && !hasLast) {
-    const name = toText('name', fields.name)
-    return name !== undefined ? { name } : {}
-  }
+  const name = toText('name', fields.name)
+  if (name !== undefined) return { name }
+  if (firstName === undefined && lastName === undefined) return {}
+  if (isCreate) return { first_name: firstName ?? '', last_name: lastName ?? '' }
 
-  if (isCreate && hasFirst !== hasLast) {
-    const name = toText('name', fields.name)
-    if (name !== undefined) return { name }
-    return { first_name: firstName ?? '', last_name: lastName ?? '' }
-  }
-
-  return {
-    ...(hasFirst ? { first_name: firstName } : undefined),
-    ...(hasLast ? { last_name: lastName } : undefined)
-  }
+  return firstName !== undefined ? { first_name: firstName } : { last_name: lastName }
 }
 
 export function toText(key: string, value: unknown): string | undefined {

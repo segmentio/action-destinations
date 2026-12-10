@@ -51,7 +51,7 @@ const action: ActionDefinition<Settings, Payload> = {
     first_name: {
       label: 'First Name',
       description:
-        'First name of the person. When creating a person, it must be sent together with Last Name. Cannot be combined with Person Name.',
+        'First name of the person. When First Name and Last Name are both set, they are used instead of Person Name. When only one is set, Person Name is used if it has a value.',
       type: 'string',
       required: false,
       unsafe_hidden: true
@@ -59,7 +59,7 @@ const action: ActionDefinition<Settings, Payload> = {
     last_name: {
       label: 'Last Name',
       description:
-        'Last name of the person. When creating a person, it must be sent together with First Name. Cannot be combined with Person Name.',
+        'Last name of the person. When First Name and Last Name are both set, they are used instead of Person Name. When only one is set, Person Name is used if it has a value.',
       type: 'string',
       required: false,
       unsafe_hidden: true

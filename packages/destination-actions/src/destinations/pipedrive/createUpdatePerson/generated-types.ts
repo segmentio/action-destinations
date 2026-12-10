@@ -14,11 +14,11 @@ export interface Payload {
    */
   name?: string
   /**
-   * First name of the person. When creating a person, it must be sent together with Last Name. Cannot be combined with Person Name.
+   * First name of the person. When First Name and Last Name are both set, they are used instead of Person Name. When only one is set, Person Name is used if it has a value.
    */
   first_name?: string
   /**
-   * Last name of the person. When creating a person, it must be sent together with First Name. Cannot be combined with Person Name.
+   * Last name of the person. When First Name and Last Name are both set, they are used instead of Person Name. When only one is set, Person Name is used if it has a value.
    */
   last_name?: string
   /**

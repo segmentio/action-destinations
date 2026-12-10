@@ -139,10 +139,17 @@ describe('buildPersonV2', () => {
     })
   })
 
-  it('sends a lone first_name or last_name instead of name when updating a person', () => {
+  it('sends name instead of a lone first_name or last_name when updating a person', () => {
     expect(buildPersonV2({ match_value: 'u1', name: 'Ann Smith', first_name: 'Ann' }, PERSON_ID)).toEqual({
-      first_name: 'Ann'
+      name: 'Ann Smith'
     })
+    expect(buildPersonV2({ match_value: 'u1', name: 'Ann Smith', last_name: 'Smith' }, PERSON_ID)).toEqual({
+      name: 'Ann Smith'
+    })
+  })
+
+  it('sends a lone first_name or last_name alone when updating a person with no name', () => {
+    expect(buildPersonV2({ match_value: 'u1', first_name: 'Ann' }, PERSON_ID)).toEqual({ first_name: 'Ann' })
   })
 
   it('writes the match value over the mapped value when creating a person', () => {
@@ -299,9 +306,11 @@ describe('toNames', () => {
     })
   })
 
-  it('on create, returns name instead of a lone first_name or last_name', () => {
+  it('returns name instead of a lone first_name or last_name', () => {
     expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, true)).toEqual({ name: 'Ann Smith' })
     expect(toNames({ name: 'Ann Smith', last_name: 'Smith' }, true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, false)).toEqual({ name: 'Ann Smith' })
+    expect(toNames({ name: 'Ann Smith', last_name: 'Smith' }, false)).toEqual({ name: 'Ann Smith' })
   })
 
   it('on create without name, pairs a lone first_name or last_name with an empty part', () => {
@@ -309,8 +318,8 @@ describe('toNames', () => {
     expect(toNames({ last_name: 'Smith' }, true)).toEqual({ first_name: '', last_name: 'Smith' })
   })
 
-  it('on update, returns a lone first_name or last_name', () => {
-    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, false)).toEqual({ first_name: 'Ann' })
+  it('on update without name, returns a lone first_name or last_name', () => {
+    expect(toNames({ first_name: 'Ann' }, false)).toEqual({ first_name: 'Ann' })
     expect(toNames({ last_name: 'Smith' }, false)).toEqual({ last_name: 'Smith' })
   })
 
