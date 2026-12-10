@@ -1,0 +1,50 @@
+import type { CTHookContext } from '../../../lib/component-test/types'
+import { VERSIONS, customMatchValue, deletePersonsWhere } from '../createUpdatePerson/__component-test__/helpers'
+
+type FieldName = 'text' | 'number' | 'date' | 'option' | 'phone'
+
+interface FieldSpec {
+  name: string
+  field_type: string
+  options?: { label: string }[]
+}
+
+interface PersonField {
+  key: string
+  name: string
+  field_type: string
+  options?: { id: number; label: string }[]
+}
+
+const SPECS: Record<FieldName, FieldSpec> = {
+  text: { name: 'CT Text', field_type: 'varchar' },
+  number: { name: 'CT Number', field_type: 'double' },
+  date: { name: 'CT Date', field_type: 'date' },
+  option: { name: 'CT Option', field_type: 'enum', options: [{ label: 'Alpha' }, { label: 'Beta' }] },
+  phone: { name: 'CT Phone', field_type: 'phone' }
+}
+
+export const CUSTOM_FIELDS: Record<FieldName, string> = { text: '', number: '', date: '', option: '', phone: '' }
+
+export const OPTION_IDS: Record<string, number> = {}
+
+export async function ensurePersonCustomFieldsHook(ctx: CTHookContext): Promise<Record<string, never>> {
+  const url = `https://${ctx.settings.domain}.pipedrive.com/api/v1/personFields`
+  const existing = await ctx.request<{ data: PersonField[] | null }>(url, { searchParams: { limit: '500' } })
+  const fields = existing.data.data ?? []
+  for (const [key, spec] of Object.entries(SPECS) as [FieldName, FieldSpec][]) {
+    let field = fields.find((f) => f.name === spec.name && f.field_type === spec.field_type)
+    if (!field) {
+      const created = await ctx.request<{ data: PersonField }>(url, { method: 'POST', json: spec })
+      field = created.data.data
+    }
+    CUSTOM_FIELDS[key] = field.key
+    for (const option of field.options ?? []) OPTION_IDS[option.label] = option.id
+  }
+  return {}
+}
+
+export async function deletePersonCustomMatchesHook(ctx: CTHookContext): Promise<void> {
+  if (!CUSTOM_FIELDS.text) return
+  for (const version of VERSIONS) await deletePersonsWhere(ctx, CUSTOM_FIELDS.text, customMatchValue(version))
+}
