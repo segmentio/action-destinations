@@ -141,11 +141,10 @@ const action: ActionDefinition<Settings, Payload> = {
     ...eventProperties
   },
 
-  performBatch: (request, { payload: payloads, settings, features }) => {
+  performBatch: (request, { payload: payloads, settings }) => {
     return sendBatch(
       request,
-      payloads.map((payload) => ({ action: 'identify', payload: mapPayload(payload), settings, type: 'person' })),
-      features
+      payloads.map((payload) => ({ action: 'identify', payload: mapPayload(payload), settings, type: 'person' }))
     )
   },
 
