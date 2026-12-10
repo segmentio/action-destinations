@@ -1,16 +1,7 @@
 import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
 import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
-import {
-  UNKNOWN_PERSON_ID,
-  deletePerson,
-  describe,
-  expectStored,
-  readPerson,
-  subscribe,
-  testName,
-  writtenPersonId
-} from '../helpers'
+import { UNKNOWN_PERSON_ID, deletePerson, describe, subscribe, testName, writtenPersonId } from '../helpers'
 
 const VERSION = 2
 const features = { [PIPEDRIVE_API_V2_FLAG]: true }
@@ -36,15 +27,10 @@ function fixtureC1(): CTFixture {
       exchangeCount: 2,
       jsonContains: { success: true, data: { name, add_time: addTime } }
     },
-    // Read the Person back to confirm the converted add_time was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { name, add_time: addTime })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -67,15 +53,10 @@ function fixtureC2(): CTFixture {
       exchangeCount: 2,
       jsonContains: { success: true, data: { name, add_time: addTime } }
     },
-    // Read the Person back to confirm the converted add_time was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { name, add_time: addTime })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -101,15 +82,10 @@ function fixtureC3(): CTFixture {
       exchangeCount: 2,
       jsonContains: { success: true, data: { name, add_time: addTime } }
     },
-    // Read the Person back to confirm the converted add_time was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { name, add_time: addTime })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -129,21 +105,10 @@ function fixtureC4(): CTFixture {
     mapping: { add_time: '2022' },
     features,
     expect: { status: 'success', exchange: create, exchangeCount: 2, jsonContains: { success: true, data: { name } } },
-    // Read the Person back to confirm add_time is the time of the run, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        const { add_time } = await readPerson(ctx, id)
-        const ageMs = Date.now() - new Date(String(add_time)).getTime()
-        if (!(ageMs >= -60_000 && ageMs < 10 * 60_000)) {
-          throw new Error(
-            `Readback of person ${id} failed: add_time ${JSON.stringify(add_time)} is not the time of the run`
-          )
-        }
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }

@@ -28,7 +28,16 @@ export const CUSTOM_FIELDS: Record<FieldName, string> = { text: '', number: '', 
 
 export const OPTION_IDS: Record<string, number> = {}
 
+// Suites run in parallel. They share one lookup, so they do not create the same field twice.
+let customFieldsReady: Promise<void> | undefined
+
 export async function ensurePersonCustomFieldsHook(ctx: CTHookContext): Promise<Record<string, never>> {
+  customFieldsReady ??= loadPersonCustomFields(ctx)
+  await customFieldsReady
+  return {}
+}
+
+async function loadPersonCustomFields(ctx: CTHookContext): Promise<void> {
   const url = `https://${ctx.settings.domain}.pipedrive.com/api/v1/personFields`
   const existing = await ctx.request<{ data: PersonField[] | null }>(url, { searchParams: { limit: '500' } })
   const fields = existing.data.data ?? []
@@ -41,7 +50,6 @@ export async function ensurePersonCustomFieldsHook(ctx: CTHookContext): Promise<
     CUSTOM_FIELDS[key] = field.key
     for (const option of field.options ?? []) OPTION_IDS[option.label] = option.id
   }
-  return {}
 }
 
 export async function deletePersonCustomMatchesHook(ctx: CTHookContext): Promise<void> {

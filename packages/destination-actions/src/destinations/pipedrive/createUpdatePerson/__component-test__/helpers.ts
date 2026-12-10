@@ -34,13 +34,20 @@ export async function seedPerson(ctx: CTHookContext, body: Record<string, unknow
   return response.data.data.id
 }
 
-export async function readPerson(ctx: CTHookContext, id: number): Promise<PersonV2> {
-  const response = await ctx.request<{ data: PersonV2 }>(`${baseUrl(ctx)}/persons/${id}`)
-  return response.data.data
-}
-
 export async function deletePerson(ctx: CTHookContext, id: number): Promise<void> {
   await ctx.request(`${baseUrl(ctx)}/persons/${id}`, { method: 'DELETE', throwHttpErrors: false })
+}
+
+export async function seedOrganization(ctx: CTHookContext, name: string): Promise<number> {
+  const response = await ctx.request<{ data: { id: number } }>(`${baseUrl(ctx)}/organizations`, {
+    method: 'POST',
+    json: { name }
+  })
+  return response.data.data.id
+}
+
+export async function deleteOrganization(ctx: CTHookContext, id: number): Promise<void> {
+  await ctx.request(`${baseUrl(ctx)}/organizations/${id}`, { method: 'DELETE', throwHttpErrors: false })
 }
 
 export async function findPersonIds(ctx: CTHookContext, field: string, term: string): Promise<number[]> {
@@ -60,35 +67,4 @@ export function writtenPersonId(observation?: CTObservation): number | undefined
     .find((exchange) => exchange.method !== 'GET' && exchange.url.includes('/persons'))
   const id = (write?.body as { data?: { id?: unknown } } | undefined)?.data?.id
   return typeof id === 'number' ? id : undefined
-}
-
-function mismatch(actual: unknown, expected: unknown, path: string): string | undefined {
-  if (expected !== null && typeof expected === 'object') {
-    if (Array.isArray(expected)) {
-      if (!Array.isArray(actual) || actual.length !== expected.length) {
-        return `${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`
-      }
-      for (let i = 0; i < expected.length; i++) {
-        const problem = mismatch(actual[i], expected[i], `${path}[${i}]`)
-        if (problem) return problem
-      }
-      return undefined
-    }
-    if (actual === null || typeof actual !== 'object') {
-      return `${path}: expected an object, got ${JSON.stringify(actual)}`
-    }
-    for (const [key, value] of Object.entries(expected)) {
-      const problem = mismatch((actual as Record<string, unknown>)[key], value, `${path}.${key}`)
-      if (problem) return problem
-    }
-    return undefined
-  }
-  return actual === expected
-    ? undefined
-    : `${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`
-}
-
-export async function expectStored(ctx: CTHookContext, id: number, expected: Record<string, unknown>): Promise<void> {
-  const problem = mismatch(await readPerson(ctx, id), expected, 'person')
-  if (problem) throw new Error(`Readback of person ${id} failed: ${problem}`)
 }

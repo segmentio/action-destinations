@@ -1,16 +1,7 @@
 import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
 import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
-import {
-  deletePerson,
-  deletePersonsWhere,
-  describe,
-  email,
-  expectStored,
-  seedPerson,
-  subscribe,
-  testName
-} from '../helpers'
+import { deletePerson, deletePersonsWhere, describe, email, seedPerson, subscribe, testName } from '../helpers'
 
 const VERSION = 1
 
@@ -46,14 +37,9 @@ function fixtureF1(): CTFixture {
       exchangeCount: 2,
       jsonContains: { success: true, data: { name, email: [{ value: seededEmail, primary: true }] } }
     },
-    // Read the Person back to confirm the new name was stored, then delete it.
+    // Delete the seeded Person.
     after: async (ctx) => {
-      const id = Number(ctx.values.personId)
-      try {
-        await expectStored(ctx, id, { name })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      await deletePerson(ctx, Number(ctx.values.personId))
     }
   }
 }

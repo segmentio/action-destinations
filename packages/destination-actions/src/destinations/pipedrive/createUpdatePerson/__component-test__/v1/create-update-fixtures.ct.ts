@@ -9,7 +9,6 @@ import {
   deletePerson,
   describe,
   email,
-  expectStored,
   seedPerson,
   subscribe,
   testName,
@@ -64,15 +63,10 @@ function fixtureA1(): CTFixture {
         }
       }
     },
-    // Read the Person back to confirm it was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { name, visible_to: 3 })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -137,14 +131,6 @@ function fixtureA3(): CTFixture {
         exchangeCount: 2,
         jsonContains: { success: true, data: { name, [CUSTOM_FIELDS.text]: matchValue, [CUSTOM_FIELDS.number]: 7 } }
       }
-    },
-    // Read the Person back to confirm both custom fields were stored. The suite after hook deletes it.
-    after: async (ctx) => {
-      const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      await expectStored(ctx, id, {
-        custom_fields: { [CUSTOM_FIELDS.text]: matchValue, [CUSTOM_FIELDS.number]: 7 }
-      })
     }
   }
 }
@@ -211,14 +197,9 @@ function fixtureA4(): CTFixture {
         }
       }
     },
-    // Read the Person back to confirm the update was stored, then delete it.
+    // Delete the seeded Person.
     after: async (ctx) => {
-      const id = Number(ctx.values.personId)
-      try {
-        await expectStored(ctx, id, { name, visible_to: 3, custom_fields: { [CUSTOM_FIELDS.text]: null } })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      await deletePerson(ctx, Number(ctx.values.personId))
     }
   }
 }

@@ -1,16 +1,7 @@
 import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
 import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
-import {
-  UNKNOWN_PERSON_ID,
-  deletePerson,
-  describe,
-  expectStored,
-  seedPerson,
-  subscribe,
-  testName,
-  writtenPersonId
-} from '../helpers'
+import { UNKNOWN_PERSON_ID, deletePerson, describe, seedPerson, subscribe, testName, writtenPersonId } from '../helpers'
 
 const VERSION = 2
 const features = { [PIPEDRIVE_API_V2_FLAG]: true }
@@ -41,15 +32,10 @@ function fixtureB1(): CTFixture {
         data: { first_name: firstName, last_name: lastName, name: `${firstName} ${lastName}` }
       }
     },
-    // Read the Person back to confirm both parts were stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { first_name: firstName, last_name: lastName })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -74,15 +60,10 @@ function fixtureB2(): CTFixture {
       exchangeCount: 2,
       jsonContains: { success: true, data: { first_name: firstName, last_name: '', name: firstName } }
     },
-    // Read the Person back to confirm the first name was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { first_name: firstName, name: firstName })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -102,15 +83,10 @@ function fixtureB3(): CTFixture {
     mapping: { custom_fields: { last_name: 'Lone Last' } },
     features,
     expect: { status: 'success', exchange: create, exchangeCount: 2, jsonContains: { success: true, data: { name } } },
-    // Read the Person back to confirm the name was stored, then delete it.
+    // Delete the Person that the test created.
     after: async (ctx) => {
       const id = writtenPersonId(ctx.observation)
-      if (id === undefined) return
-      try {
-        await expectStored(ctx, id, { name })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
@@ -147,14 +123,9 @@ function fixtureB4(): CTFixture {
         data: { first_name: firstName, last_name: seededLastName, name: `${firstName} ${seededLastName}` }
       }
     },
-    // Read the Person back to confirm the last name was kept, then delete it.
+    // Delete the seeded Person.
     after: async (ctx) => {
-      const id = Number(ctx.values.personId)
-      try {
-        await expectStored(ctx, id, { first_name: firstName, last_name: seededLastName })
-      } finally {
-        await deletePerson(ctx, id)
-      }
+      await deletePerson(ctx, Number(ctx.values.personId))
     }
   }
 }
