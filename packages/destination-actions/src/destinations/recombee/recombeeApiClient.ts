@@ -74,10 +74,10 @@ type BatchParams = {
 type HttpMethod = 'POST' | 'PUT' | 'DELETE'
 
 function createAddInteractionData<T extends AddInteractionParams & InternalAdditionalData>(payload: T) {
-  const { timestamp, additionalData, internalAdditionalData, ...rest } = payload
+  const { timestamp, additionalData, internalAdditionalData, cascadeCreate, ...rest } = payload
   return {
     timestamp: timestamp !== undefined ? datetimeToEpochSeconds(timestamp) : undefined,
-    cascadeCreate: true,
+    cascadeCreate: typeof cascadeCreate === 'boolean' ? cascadeCreate : true,
     additionalData: {
       ...(additionalData || {}),
       ...(internalAdditionalData || {})
@@ -87,7 +87,7 @@ function createAddInteractionData<T extends AddInteractionParams & InternalAddit
 }
 
 function datetimeToEpochSeconds(datetime: string | number): number {
-  const numValue = datetime === "" ? NaN : Number(datetime)
+  const numValue = datetime === '' ? NaN : Number(datetime)
 
   if (!isNaN(numValue)) {
     if (numValue < 0) {

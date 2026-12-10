@@ -29,4 +29,8 @@ export interface Payload {
   additionalData?: {
     [k: string]: unknown
   }
+  /**
+   * If enabled, the user and item of the bookmark are created in Recombee if they do not exist yet. If disabled, the bookmark is rejected when the user or item does not exist.
+   */
+  cascadeCreate?: boolean
 }
