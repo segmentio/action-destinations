@@ -27,6 +27,7 @@ export type FieldEntity = 'person' | 'organization' | 'deal' | 'activity' | 'pro
 export type Field = {
   field_code: string
   field_type: string
+  is_custom_field: boolean
   options?: FieldOption[] | null
 }
 

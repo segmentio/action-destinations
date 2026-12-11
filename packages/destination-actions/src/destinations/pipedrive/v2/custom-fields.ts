@@ -41,6 +41,8 @@ export function convertCustomFields(input: CustomFields, fields: Field[]): Custo
       values[key] = value
       continue
     }
+    // Standard fields, such as 'update_time', cannot be written through custom_fields.
+    if (!field.is_custom_field) continue
     // Like v1: '' clears the field, the same as null.
     if (value === '' || value === null) {
       values[key] = null
