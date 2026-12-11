@@ -161,7 +161,12 @@ function toUserId(value: unknown): number | typeof DROP {
   return toInteger(value) ?? DROP
 }
 
-// v2 stores '00:00:00' for a time it cannot read, so only known formats are sent: '10:30', '10:30:00', '10:30 PM'.
+/*
+ * Expects: value = a time such as '10:30', '10:30:15' or '2:00 pm'; timezoneId = a Pipedrive time zone id;
+ * timezoneName = an IANA name such as 'America/Los_Angeles'.
+ * Returns: { value: '10:30', timezone_name: 'America/Los_Angeles' }. v2 rejects both time zone keys together,
+ * so the name wins over the id. DROP if value is not a valid time, because v2 stores '00:00:00' for it.
+ */
 function toTime(value: unknown, timezoneId: unknown, timezoneName: unknown): CustomFields | typeof DROP {
   // hours:minutes, optional :seconds and AM/PM: '9:05', '10:30:15', '10:30 pm'. The ranges are checked below.
   const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/
@@ -173,12 +178,11 @@ function toTime(value: unknown, timezoneId: unknown, timezoneName: unknown): Cus
   const maxHours = period ? 12 : 23
   if (Number(hours) > maxHours || Number(minutes) > 59 || Number(seconds) > 59) return DROP
 
+  const name = typeof timezoneName === 'string' ? timezoneName.trim() : ''
+  if (name !== '') return { value: time, timezone_name: name }
   const id = toInteger(timezoneId)
-  return {
-    value: time,
-    ...(id !== undefined ? { timezone_id: id } : {}),
-    ...(typeof timezoneName === 'string' && timezoneName !== '' ? { timezone_name: timezoneName } : {})
-  }
+  if (id !== undefined) return { value: time, timezone_id: id }
+  return { value: time }
 }
 
 /*
