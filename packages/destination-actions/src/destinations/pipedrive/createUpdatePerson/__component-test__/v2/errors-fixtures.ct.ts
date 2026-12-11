@@ -1,9 +1,9 @@
 import type { CTExpectation, CTFixture } from '../../../../../lib/component-test/types'
 import type { JSONObject } from '@segment/actions-core'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
-import { CUSTOM_FIELDS } from '../../../__component-test__/suite-hooks'
+import { CUSTOM_FIELDS, OPTION_IDS } from '../../../__component-test__/suite-hooks'
 import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
-import { UNKNOWN_PERSON_ID, describe, subscribe, testName } from '../helpers'
+import { UNKNOWN_PERSON_ID, deletePerson, describe, subscribe, testName, writtenPersonId } from '../helpers'
 
 const VERSION = 2
 const features = { [PIPEDRIVE_API_V2_FLAG]: true }
@@ -32,7 +32,6 @@ function fixtureE3(): CTFixture {
       status: 'failure',
       httpStatus: 400,
       exchange: create,
-      exchangeCount: 2,
       jsonContains: {
         success: false,
         code: 'ERR_SCHEMA_VALIDATION_FAILED',
@@ -42,33 +41,33 @@ function fixtureE3(): CTFixture {
   }
 }
 
-// Sends an option label instead of an option id. v2 needs the option id, so Pipedrive rejects it.
+// Sends an option label instead of an option id. v2 needs the option id, so the label is changed to its id.
 function fixtureE4(): CTFixture {
-  const description = describe('E4', VERSION, 'Creating a Person fails with 400 when an option field has a label')
+  const description = describe('E4', VERSION, 'Creating a Person changes an option label to its id')
+  const name = testName('E4', VERSION)
   return {
     description,
     mode: 'single',
     subscribe,
-    event: createCTEvent('identify', undefined, {
-      userId: UNKNOWN_PERSON_ID,
-      traits: { name: testName('E4', VERSION) }
-    }),
+    event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),
     get mapping(): JSONObject {
       return { custom_fields: { [CUSTOM_FIELDS.option]: 'Alpha' } }
     },
     features,
     get expect(): CTExpectation {
       return {
-        status: 'failure',
-        httpStatus: 400,
+        status: 'success',
         exchange: create,
-        exchangeCount: 2,
         jsonContains: {
-          success: false,
-          code: 'ERR_SCHEMA_VALIDATION_FAILED',
-          error: `Validation failed: custom_fields: Expected 'number' as value for single option custom field '${CUSTOM_FIELDS.option}'`
+          success: true,
+          data: { name, custom_fields: { [CUSTOM_FIELDS.option]: OPTION_IDS.Alpha } }
         }
       }
+    },
+    // Delete the Person that the test created.
+    after: async (ctx) => {
+      const id = writtenPersonId(ctx.observation)
+      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }

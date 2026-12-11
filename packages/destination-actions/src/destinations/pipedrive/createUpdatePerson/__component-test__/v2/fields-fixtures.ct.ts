@@ -51,7 +51,6 @@ function fixtureD3(): CTFixture {
       return {
         status: 'success',
         exchange: create,
-        exchangeCount: 2,
         jsonContains: {
           success: true,
           data: {

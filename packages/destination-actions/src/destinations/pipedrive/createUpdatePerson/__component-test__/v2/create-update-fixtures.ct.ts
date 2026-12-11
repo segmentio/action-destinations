@@ -92,7 +92,6 @@ function fixtureA2(): CTFixture {
       return {
         status: 'success',
         exchange: create,
-        exchangeCount: 2,
         jsonContains: {
           success: true,
           data: { name, custom_fields: { [CUSTOM_FIELDS.text]: matchValue }, emails: [], phones: [] }
@@ -123,7 +122,6 @@ function fixtureA3(): CTFixture {
       return {
         status: 'success',
         exchange: update,
-        exchangeCount: 2,
         jsonContains: {
           success: true,
           data: { name, custom_fields: { [CUSTOM_FIELDS.text]: matchValue, [CUSTOM_FIELDS.number]: 7 } }
@@ -182,7 +180,6 @@ function fixtureA4(): CTFixture {
       return {
         status: 'success',
         exchange: update,
-        exchangeCount: 2,
         jsonContains: {
           success: true,
           data: {

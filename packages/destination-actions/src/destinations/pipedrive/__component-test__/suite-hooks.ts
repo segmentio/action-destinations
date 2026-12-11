@@ -1,7 +1,23 @@
 import type { CTHookContext } from '../../../lib/component-test/types'
 import { VERSIONS, customMatchValue, deletePersonsWhere } from '../createUpdatePerson/__component-test__/helpers'
 
-type FieldName = 'text' | 'number' | 'date' | 'option' | 'phone'
+type FieldName =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'option'
+  | 'phone'
+  | 'autocomplete'
+  | 'largeText'
+  | 'monetary'
+  | 'multipleOptions'
+  | 'user'
+  | 'organization'
+  | 'person'
+  | 'time'
+  | 'timeRange'
+  | 'dateRange'
+  | 'address'
 
 interface FieldSpec {
   name: string
@@ -21,10 +37,42 @@ const SPECS: Record<FieldName, FieldSpec> = {
   number: { name: 'CT Number', field_type: 'double' },
   date: { name: 'CT Date', field_type: 'date' },
   option: { name: 'CT Option', field_type: 'enum', options: [{ label: 'Alpha' }, { label: 'Beta' }] },
-  phone: { name: 'CT Phone', field_type: 'phone' }
+  phone: { name: 'CT Phone', field_type: 'phone' },
+  autocomplete: { name: 'CT Autocomplete', field_type: 'varchar_auto' },
+  largeText: { name: 'CT Large Text', field_type: 'text' },
+  monetary: { name: 'CT Monetary', field_type: 'monetary' },
+  multipleOptions: {
+    name: 'CT Multiple Options',
+    field_type: 'set',
+    options: [{ label: 'Gamma' }, { label: 'Delta' }]
+  },
+  user: { name: 'CT User', field_type: 'user' },
+  organization: { name: 'CT Organization', field_type: 'org' },
+  person: { name: 'CT Linked Person', field_type: 'people' },
+  time: { name: 'CT Time', field_type: 'time' },
+  timeRange: { name: 'CT Time Range', field_type: 'timerange' },
+  dateRange: { name: 'CT Date Range', field_type: 'daterange' },
+  address: { name: 'CT Address', field_type: 'address' }
 }
 
-export const CUSTOM_FIELDS: Record<FieldName, string> = { text: '', number: '', date: '', option: '', phone: '' }
+export const CUSTOM_FIELDS: Record<FieldName, string> = {
+  text: '',
+  number: '',
+  date: '',
+  option: '',
+  phone: '',
+  autocomplete: '',
+  largeText: '',
+  monetary: '',
+  multipleOptions: '',
+  user: '',
+  organization: '',
+  person: '',
+  time: '',
+  timeRange: '',
+  dateRange: '',
+  address: ''
+}
 
 export const OPTION_IDS: Record<string, number> = {}
 
