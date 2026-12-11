@@ -58,6 +58,9 @@ function getSiblingKeys(field: Field): string[] {
   if (field.field_type === 'time') {
     return [`${field.field_code}_timezone_id`, `${field.field_code}_timezone_name`]
   }
+  if (field.field_type === 'monetary') {
+    return [`${field.field_code}_currency`]
+  }
   return []
 }
 
@@ -85,6 +88,8 @@ function convertValue(field: Field, value: unknown, input: CustomFields): unknow
       return toTime(value, input[`${field.field_code}_timezone_id`], input[`${field.field_code}_timezone_name`])
     case 'date':
       return toDate(value)
+    case 'monetary':
+      return toMonetary(value, input[`${field.field_code}_currency`])
     default:
       return value
   }
@@ -179,4 +184,17 @@ function toDate(value: unknown): string | typeof DROP {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return DROP
   return date.toISOString().slice(0, 10)
+}
+
+/*
+ * Expects: value = a number or numeric text; currency = the '<code>_currency' input, such as ' usd '.
+ * Returns: { value: 42, currency: 'USD' }, without currency if it is not text. DROP if value is not a number.
+ */
+function toMonetary(value: unknown, currency: unknown): CustomFields | typeof DROP {
+  const amount = toNumber(value)
+  if (amount === DROP) return DROP
+  return {
+    value: amount,
+    ...(typeof currency === 'string' && currency.trim() !== '' ? { currency: currency.trim().toUpperCase() } : {})
+  }
 }
