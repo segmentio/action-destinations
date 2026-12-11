@@ -1,7 +1,14 @@
 import nock from 'nock'
 import { createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
-import { API_KEY, DOMAIN, settings, mockLookup } from '../../__tests__/__helpers__/versions'
+import {
+  API_KEY,
+  DOMAIN,
+  settings,
+  mockLookup,
+  mockCreate,
+  mockFailedLookup
+} from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
@@ -10,6 +17,18 @@ const base = `https://${DOMAIN}.pipedrive.com/api/v1`
 
 describe('Pipedrive.createUpdatePerson (API v1)', () => {
   afterEach(() => nock.cleanAll())
+
+  it('creates the person when the lookup fails', async () => {
+    mockFailedLookup(1)
+    const create = mockCreate(1, '/persons', { name: 'Ann' })
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: { match_value: 'u1', name: 'Ann' }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
 
   it('sends every typed field on create', async () => {
     mockLookup(1, 'personField', 'id', 'u1', [])
@@ -33,26 +52,6 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
         phone: ['+353851234567'],
         add_time: '2021-01-02T03:04:05.000Z',
         visible_to: '3'
-      }
-    })
-
-    expect(create.isDone()).toBe(true)
-  })
-
-  it('merges custom fields into the body and lets them override typed fields', async () => {
-    mockLookup(1, 'personField', 'id', 'u1', [])
-    const create = nock(base)
-      .post('/persons', { name: 'Override', abc123: 'custom value', email: [{ value: 'a@b.com', primary: true }] })
-      .query({ api_token: API_KEY })
-      .reply(200)
-
-    await testDestination.testAction('createUpdatePerson', {
-      settings,
-      mapping: {
-        match_value: 'u1',
-        name: 'Ann',
-        email: ['ann@example.com'],
-        custom_fields: { name: 'Override', abc123: 'custom value', email: [{ value: 'a@b.com', primary: true }] }
       }
     })
 

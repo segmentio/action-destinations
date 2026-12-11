@@ -2,6 +2,7 @@
 // discovered by scanning folders.
 import type { CTSuite } from './types'
 import { suites as mixpanel } from '../../destinations/mixpanel/__component-test__'
+import { suites as pipedrive } from '../../destinations/pipedrive/__component-test__'
 import { suites as webhook } from '../../destinations/webhook/__component-test__'
 
-export const suites: CTSuite[] = [...mixpanel, ...webhook]
+export const suites: CTSuite[] = [...mixpanel, ...pipedrive, ...webhook]
