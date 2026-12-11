@@ -63,6 +63,9 @@ function getSiblingKeys(field: Field): string[] {
   if (field.field_type === 'monetary') {
     return [`${field.field_code}_currency`]
   }
+  if (field.field_type === 'daterange') {
+    return [`${field.field_code}_until`]
+  }
   return []
 }
 
@@ -92,6 +95,8 @@ function coerceValue(field: Field, value: unknown, input: CustomFields): unknown
       return toDate(value)
     case 'monetary':
       return toMonetary(value, input[`${field.field_code}_currency`])
+    case 'daterange':
+      return toDateRange(value, input[`${field.field_code}_until`])
     default:
       return value
   }
@@ -199,4 +204,18 @@ function toMonetary(value: unknown, currency: unknown): CustomFields | typeof DR
     value: amount,
     ...(typeof currency === 'string' && currency.trim() !== '' ? { currency: currency.trim().toUpperCase() } : {})
   }
+}
+
+/*
+ * Expects: value = the start date; until = the '<code>_until' input. Both in a format that toDate reads.
+ * Returns: { value: '2024-03-15', until: '2024-03-20' }, without until if until is missing, null or ''.
+ * DROP if the start or the until date cannot be read.
+ */
+function toDateRange(value: unknown, until: unknown): CustomFields | typeof DROP {
+  const start = toDate(value)
+  if (start === DROP) return DROP
+  if (until === undefined || until === null || until === '') return { value: start }
+  const end = toDate(until)
+  if (end === DROP) return DROP
+  return { value: start, until: end }
 }
