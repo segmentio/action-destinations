@@ -45,6 +45,11 @@ export function mockLookup(version: Version, fieldType: LookupType, fieldKey: st
     .reply(200, { data: ids.map((id) => ({ id })) })
 }
 
+// v2 reads the custom field list before it writes custom_fields. An empty list sends every key as is.
+export function mockPersonFields(fields: unknown[] = []) {
+  return nock(config[2].base).get('/personFields').query(true).reply(200, { data: fields }).persist()
+}
+
 export function mockFailedLookup(version: Version) {
   nock(config[version].base).get('/itemSearch/field').query(true).reply(400, { success: false })
 }

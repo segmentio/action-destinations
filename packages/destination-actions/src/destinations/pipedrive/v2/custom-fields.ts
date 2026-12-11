@@ -10,7 +10,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000
 
 const fieldsCache = new LRUCache<string, Field[]>({ max: 5000, ttl: CACHE_TTL_MS })
 
-export async function convertCustomFieldsV2(
+export async function fetchAndCoerceCustomFieldsV2(
   client: PipedriveClientV2,
   domain: string,
   entity: FieldEntity,

@@ -2,7 +2,14 @@ import nock from 'nock'
 import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
 import { PIPEDRIVE_API_V2_FLAG } from '../../flags'
-import { API_KEY, DOMAIN, settings, mockLookup, mockCreate } from '../../__tests__/__helpers__/versions'
+import {
+  API_KEY,
+  DOMAIN,
+  settings,
+  mockLookup,
+  mockCreate,
+  mockPersonFields
+} from '../../__tests__/__helpers__/versions'
 
 const testDestination = createTestIntegration(Destination)
 
@@ -11,6 +18,7 @@ const base = `https://${DOMAIN}.pipedrive.com/api/v2`
 const features = { [PIPEDRIVE_API_V2_FLAG]: true }
 
 describe('Pipedrive.createUpdatePerson (API v2)', () => {
+  beforeEach(() => mockPersonFields())
   afterEach(() => nock.cleanAll())
 
   it.each([400, 429, 500])('propagates a %i from the lookup and writes nothing', async (status: number) => {
@@ -654,6 +662,7 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
 })
 
 describe('Pipedrive.createUpdatePerson (API v2) full identify payloads', () => {
+  beforeEach(() => mockPersonFields())
   afterEach(() => nock.cleanAll())
 
   const CUSTOM_KEY = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2'
