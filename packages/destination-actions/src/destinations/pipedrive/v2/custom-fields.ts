@@ -66,6 +66,9 @@ function getSiblingKeys(field: Field): string[] {
   if (field.field_type === 'daterange') {
     return [`${field.field_code}_until`]
   }
+  if (field.field_type === 'timerange') {
+    return [`${field.field_code}_until`, `${field.field_code}_timezone_id`, `${field.field_code}_timezone_name`]
+  }
   return []
 }
 
@@ -97,6 +100,13 @@ function coerceValue(field: Field, value: unknown, input: CustomFields): unknown
       return toMonetary(value, input[`${field.field_code}_currency`])
     case 'daterange':
       return toDateRange(value, input[`${field.field_code}_until`])
+    case 'timerange':
+      return toTimeRange(
+        value,
+        input[`${field.field_code}_until`],
+        input[`${field.field_code}_timezone_id`],
+        input[`${field.field_code}_timezone_name`]
+      )
     default:
       return value
   }
@@ -222,4 +232,24 @@ function toDateRange(value: unknown, until: unknown): CustomFields | typeof DROP
   const end = toDate(until)
   if (end === DROP) return DROP
   return { value: start, until: end }
+}
+
+/*
+ * Expects: value = the start time; until = the '<code>_until' input. Both in a format that toTime reads.
+ * timezoneId and timezoneName are the same as for toTime.
+ * Returns: { value: '22:00', until: '06:00', timezone_name: 'Europe/Dublin' }, without until if until is missing,
+ * null or ''. An until before the start is an overnight range. DROP if the start or the until time is not valid.
+ */
+function toTimeRange(
+  value: unknown,
+  until: unknown,
+  timezoneId: unknown,
+  timezoneName: unknown
+): CustomFields | typeof DROP {
+  const start = toTime(value, timezoneId, timezoneName)
+  if (start === DROP) return DROP
+  if (until === undefined || until === null || until === '') return start
+  const end = toTime(until, undefined, undefined)
+  if (end === DROP) return DROP
+  return { ...start, until: end.value }
 }
