@@ -5,7 +5,7 @@ import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 import PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
-import { fetchAndCoerceCustomFieldsV2 } from '../v2/custom-fields'
+import { fetchAndCoerceCustomFieldsV2 } from '../v2/custom-fields-coercion-functions'
 import { useApiV2 } from '../flags'
 import {
   MARKETING_STATUSES,

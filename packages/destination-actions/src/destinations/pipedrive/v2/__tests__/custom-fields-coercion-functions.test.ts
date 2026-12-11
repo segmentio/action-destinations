@@ -1,6 +1,6 @@
 import type PipedriveClientV2 from '../../pipedriveApi/v2/pipedrive-client'
 import type { Field, FieldOption } from '../../pipedriveApi/v2/types'
-import { coerceCustomFields, fetchAndCoerceCustomFieldsV2 } from '../custom-fields'
+import { coerceCustomFields, fetchAndCoerceCustomFieldsV2 } from '../custom-fields-coercion-functions'
 
 const OPTIONS: FieldOption[] = [
   { id: 1, label: 'Alpha' },
