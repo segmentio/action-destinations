@@ -48,7 +48,7 @@ export function convertCustomFields(input: CustomFields, fields: Field[]): Custo
       values[key] = null
       continue
     }
-    const converted = convertValue(field, value, input)
+    const converted = coerceValue(field, value, input)
     if (converted !== DROP) values[key] = converted
   }
 
@@ -66,7 +66,7 @@ function getSiblingKeys(field: Field): string[] {
   return []
 }
 
-function convertValue(field: Field, value: unknown, input: CustomFields): unknown {
+function coerceValue(field: Field, value: unknown, input: CustomFields): unknown {
   const VARCHAR_MAX_LENGTH = 255
   const TEXT_MAX_LENGTH = 65535
   const options = field.options ?? []
