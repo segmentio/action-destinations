@@ -7,11 +7,6 @@ type CustomFields = Record<string, unknown>
 
 const DROP = Symbol('drop')
 const CACHE_TTL_MS = 5 * 60 * 1000
-const PHONE_MAX_LENGTH = 255
-const VARCHAR_MAX_LENGTH = 255
-const TEXT_MAX_LENGTH = 65535
-// hours:minutes, optional :seconds and AM/PM: '9:05', '10:30:15', '10:30 pm'. toTime checks the ranges.
-const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/
 
 const fieldsCache = new LRUCache<string, Field[]>({ max: 5000, ttl: CACHE_TTL_MS })
 
@@ -67,6 +62,8 @@ function getSiblingKeys(field: Field): string[] {
 }
 
 function convertValue(field: Field, value: unknown, input: CustomFields): unknown {
+  const VARCHAR_MAX_LENGTH = 255
+  const TEXT_MAX_LENGTH = 65535
   const options = field.options ?? []
   switch (field.field_type) {
     case 'varchar':
@@ -86,6 +83,8 @@ function convertValue(field: Field, value: unknown, input: CustomFields): unknow
       return toUserId(value)
     case 'time':
       return toTime(value, input[`${field.field_code}_timezone_id`], input[`${field.field_code}_timezone_name`])
+    case 'date':
+      return toDate(value)
     default:
       return value
   }
@@ -106,6 +105,7 @@ function toNumber(value: unknown): number | typeof DROP {
 }
 
 function toPhone(value: unknown): string | typeof DROP {
+  const PHONE_MAX_LENGTH = 255
   if (typeof value === 'number') return String(value)
   if (typeof value === 'string') return value.slice(0, PHONE_MAX_LENGTH)
   return DROP
@@ -151,6 +151,8 @@ function toUserId(value: unknown): number | typeof DROP {
 
 // v2 stores '00:00:00' for a time it cannot read, so only known formats are sent: '10:30', '10:30:00', '10:30 PM'.
 function toTime(value: unknown, timezoneId: unknown, timezoneName: unknown): CustomFields | typeof DROP {
+  // hours:minutes, optional :seconds and AM/PM: '9:05', '10:30:15', '10:30 pm'. The ranges are checked below.
+  const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/
   if (typeof value !== 'string') return DROP
   const time = value.trim()
   const match = TIME_PATTERN.exec(time)
@@ -165,4 +167,16 @@ function toTime(value: unknown, timezoneId: unknown, timezoneName: unknown): Cus
     ...(id !== undefined ? { timezone_id: id } : {}),
     ...(typeof timezoneName === 'string' && timezoneName !== '' ? { timezone_name: timezoneName } : {})
   }
+}
+
+/*
+ * v2 accepts only 'YYYY-MM-DD'. Like v1, the text is read as a date and its UTC date is sent:
+ * '2024-03-15T23:30:00-05:00' -> '2024-03-16', '03/15/2024' -> '2024-03-15'.
+ * Text with only digits is dropped: it is an epoch, or JS reads it as a year ('42' -> 2042-01-01).
+ */
+function toDate(value: unknown): string | typeof DROP {
+  if (typeof value !== 'string' || /^\s*\d+\s*$/.test(value)) return DROP
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return DROP
+  return date.toISOString().slice(0, 10)
 }
