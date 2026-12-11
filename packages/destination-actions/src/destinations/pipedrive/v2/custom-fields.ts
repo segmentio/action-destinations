@@ -25,11 +25,11 @@ export async function convertCustomFieldsV2(
     fieldsCache.set(cacheKey, fields)
   }
 
-  const values = convertCustomFields(customFields, fields)
+  const values = coerceCustomFields(customFields, fields)
   return Object.keys(values).length > 0 ? values : undefined
 }
 
-export function convertCustomFields(input: CustomFields, fields: Field[]): CustomFields {
+export function coerceCustomFields(input: CustomFields, fields: Field[]): CustomFields {
   const byCode = new Map(fields.map((field) => [field.field_code, field]))
   const siblingKeys = new Set(fields.flatMap(getSiblingKeys))
   const values: CustomFields = {}
@@ -69,6 +69,20 @@ function getSiblingKeys(field: Field): string[] {
   if (field.field_type === 'timerange') {
     return [`${field.field_code}_until`, `${field.field_code}_timezone_id`, `${field.field_code}_timezone_name`]
   }
+  if (field.field_type === 'address') {
+    return [
+      `${field.field_code}_subpremise`,
+      `${field.field_code}_street_number`,
+      `${field.field_code}_route`,
+      `${field.field_code}_sublocality`,
+      `${field.field_code}_locality`,
+      `${field.field_code}_admin_area_level_1`,
+      `${field.field_code}_admin_area_level_2`,
+      `${field.field_code}_country`,
+      `${field.field_code}_postal_code`,
+      `${field.field_code}_formatted_address`
+    ]
+  }
   return []
 }
 
@@ -106,6 +120,20 @@ function coerceValue(field: Field, value: unknown, input: CustomFields): unknown
         input[`${field.field_code}_until`],
         input[`${field.field_code}_timezone_id`],
         input[`${field.field_code}_timezone_name`]
+      )
+    case 'address':
+      return toAddress(
+        value,
+        input[`${field.field_code}_subpremise`],
+        input[`${field.field_code}_street_number`],
+        input[`${field.field_code}_route`],
+        input[`${field.field_code}_sublocality`],
+        input[`${field.field_code}_locality`],
+        input[`${field.field_code}_admin_area_level_1`],
+        input[`${field.field_code}_admin_area_level_2`],
+        input[`${field.field_code}_country`],
+        input[`${field.field_code}_postal_code`],
+        input[`${field.field_code}_formatted_address`]
       )
     default:
       return value
@@ -252,4 +280,52 @@ function toTimeRange(
   const end = toTime(until, undefined, undefined)
   if (end === DROP) return DROP
   return { ...start, until: end.value }
+}
+
+/*
+ * Expects: value = the address text, such as 'Dublin, Ireland'; the other parameters = the '<code>_<part>' inputs,
+ * such as '<code>_locality'. Text and numbers are accepted.
+ * Returns: { value: 'Dublin, Ireland', locality: 'Dublin' }, with only the parts that are text or numbers.
+ * DROP if value is not text or a number, because v2 rejects parts without a value.
+ * Pipedrive geocodes the value and then replaces the parts with its result, if the geocode works.
+ */
+function toAddress(
+  value: unknown,
+  subpremise: unknown,
+  streetNumber: unknown,
+  route: unknown,
+  sublocality: unknown,
+  locality: unknown,
+  adminAreaLevel1: unknown,
+  adminAreaLevel2: unknown,
+  country: unknown,
+  postalCode: unknown,
+  formattedAddress: unknown
+): CustomFields | typeof DROP {
+  function toAddressText(item: unknown): string | undefined {
+    if (typeof item === 'number' && Number.isFinite(item)) return String(item)
+    if (typeof item === 'string' && item !== '') return item
+    return undefined
+  }
+
+  const address = toAddressText(value)
+  if (address === undefined) return DROP
+  const parts = {
+    subpremise,
+    street_number: streetNumber,
+    route,
+    sublocality,
+    locality,
+    admin_area_level_1: adminAreaLevel1,
+    admin_area_level_2: adminAreaLevel2,
+    country,
+    postal_code: postalCode,
+    formatted_address: formattedAddress
+  }
+  const result: CustomFields = { value: address }
+  for (const [part, partValue] of Object.entries(parts)) {
+    const text = toAddressText(partValue)
+    if (text !== undefined) result[part] = text
+  }
+  return result
 }
