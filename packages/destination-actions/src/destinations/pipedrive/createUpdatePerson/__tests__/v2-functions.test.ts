@@ -159,6 +159,9 @@ describe('buildPersonV2', () => {
     expect(
       buildPersonV2({ match_field: CUSTOM_KEY, match_value: 'v', custom_fields: { [CUSTOM_KEY]: 'other' } }, null)
     ).toEqual({ custom_fields: { [CUSTOM_KEY]: 'v' } })
+    expect(
+      buildPersonV2({ match_field: 'email', match_value: 'match@example.com', email: ['other@example.com'] }, null)
+    ).toEqual({ emails: [{ value: 'match@example.com', primary: true }] })
   })
 
   it('does not write the match value when updating a person', () => {

@@ -1,9 +1,7 @@
-import type { CTExpectation, CTFixture } from '../../../../../lib/component-test/types'
-import type { JSONObject } from '@segment/actions-core'
+import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
-import { CUSTOM_FIELDS, OPTION_IDS } from '../../../__component-test__/suite-hooks'
 import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
-import { UNKNOWN_PERSON_ID, deletePerson, describe, subscribe, testName, writtenPersonId } from '../helpers'
+import { UNKNOWN_PERSON_ID, describe, subscribe, testName } from '../helpers'
 
 const VERSION = 2
 const features = { [PIPEDRIVE_API_V2_FLAG]: true }
@@ -12,8 +10,9 @@ const create = { method: 'POST', url: '/api/v2/persons' }
 /*
  * E1 and E2 run on v1 only. On v2 they throw PAYLOAD_VALIDATION_FAILED after the lookup request,
  * and the framework's error expectation allows no partner request. Unit tests cover them.
+ * E4 runs on v1 only. On v2 an option label is changed to its id, and G1 covers that.
  */
-const fixtures: CTFixture[] = [fixtureE3(), fixtureE4(), fixtureE5()]
+const fixtures: CTFixture[] = [fixtureE3(), fixtureE5()]
 
 // Sends an unknown key in custom_fields. v2 sends it in custom_fields, and Pipedrive rejects it.
 function fixtureE3(): CTFixture {
@@ -37,37 +36,6 @@ function fixtureE3(): CTFixture {
         code: 'ERR_SCHEMA_VALIDATION_FAILED',
         error: "Validation failed: custom_fields: Unknown key 'not_a_field'"
       }
-    }
-  }
-}
-
-// Sends an option label instead of an option id. v2 needs the option id, so the label is changed to its id.
-function fixtureE4(): CTFixture {
-  const description = describe('E4', VERSION, 'Creating a Person changes an option label to its id')
-  const name = testName('E4', VERSION)
-  return {
-    description,
-    mode: 'single',
-    subscribe,
-    event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),
-    get mapping(): JSONObject {
-      return { custom_fields: { [CUSTOM_FIELDS.option]: 'Alpha' } }
-    },
-    features,
-    get expect(): CTExpectation {
-      return {
-        status: 'success',
-        exchange: create,
-        jsonContains: {
-          success: true,
-          data: { name, custom_fields: { [CUSTOM_FIELDS.option]: OPTION_IDS.Alpha } }
-        }
-      }
-    },
-    // Delete the Person that the test created.
-    after: async (ctx) => {
-      const id = writtenPersonId(ctx.observation)
-      if (id !== undefined) await deletePerson(ctx, id)
     }
   }
 }
