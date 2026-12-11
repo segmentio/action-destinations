@@ -105,7 +105,8 @@ function coerceValue(field: Field, value: unknown, input: CustomFields): unknown
     case 'set':
       return toOptionIds(value, options)
     case 'user':
-      return toUserId(value)
+    case 'people':
+      return toRecordId(value)
     case 'time':
       return toTime(value, input[`${field.field_code}_timezone_id`], input[`${field.field_code}_timezone_name`])
     case 'date':
@@ -195,7 +196,8 @@ function toOptionIds(value: unknown, options: FieldOption[]): number[] | null | 
   return [...new Set(ids)]
 }
 
-function toUserId(value: unknown): number | typeof DROP {
+// The id of a linked record, such as a user or a person: 42 or '42' -> 42. v1 created a new person from a name.
+function toRecordId(value: unknown): number | typeof DROP {
   return toInteger(value) ?? DROP
 }
 
