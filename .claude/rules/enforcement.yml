@@ -38,6 +38,19 @@
 #       enforcement: pending
 version: 1
 
+jobs: {}
+
+rules:
+#     ARC-01:
+#       file: .claude/rules/architecture.md
+#       enforcement: ci
+#       ci: [unit-tests]
+#       checks: [tests/test_architecture.py::test_arc_01_one_entry_point]
+#     ARC-02:                       # pending: test planned, one entry point per service
+#       file: .claude/rules/architecture.md
+#       enforcement: pending
+version: 1
+
 jobs:
   claude-rules:
     step: claude-rules
@@ -146,7 +159,7 @@ rules:
   RUL-05:  # only judgment decides it
     file: .claude/rules/writing.md
     enforcement: review-agent
-  RUL-06:  # proposed: ci via claude-rules
+  RUL-06:  # plan: ci via a claude-rules workflow an owner adds (the push token lacked workflow scope)
     file: .claude/rules/writing.md
     enforcement: pending
   RUL-07:  # only judgment decides it
@@ -164,7 +177,7 @@ rules:
   RUL-11:  # only judgment decides it
     file: .claude/rules/writing.md
     enforcement: review-agent
-  RUL-12:  # proposed: ci via claude-rules
+  RUL-12:  # plan: ci via a claude-rules workflow an owner adds (the push token lacked workflow scope)
     file: .claude/rules/writing.md
     enforcement: pending
   RUL-13:  # only judgment decides it
