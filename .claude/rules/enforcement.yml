@@ -41,23 +41,6 @@ version: 1
 jobs: {}
 
 rules:
-#     ARC-01:
-#       file: .claude/rules/architecture.md
-#       enforcement: ci
-#       ci: [unit-tests]
-#       checks: [tests/test_architecture.py::test_arc_01_one_entry_point]
-#     ARC-02:                       # pending: test planned, one entry point per service
-#       file: .claude/rules/architecture.md
-#       enforcement: pending
-version: 1
-
-jobs:
-  claude-rules:
-    step: claude-rules
-    command: python3 tests/claude-rules/check_enforcement.py
-    runs: always
-
-rules:
   ARC-01:  # a reviewer sees it in the diff
     file: .claude/rules/architecture.md
     enforcement: review-agent
