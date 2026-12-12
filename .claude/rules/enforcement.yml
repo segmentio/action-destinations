@@ -1,0 +1,219 @@
+# How each rule in .claude/rules/ is enforced: one entry per live rule ID, and the only
+# file that says so. The schema is the one cnd-domain-check's claudeRulesEnforcementV1
+# check reads.
+#
+# enforcement:
+#   ci            a CI job runs a check that fails on a break: name the job and the check
+#   review-agent  only judgment decides it, so the review agent gets the rule's text
+#   both          a check decides part of it and the review agent the rest
+#   platform      a GitHub or other platform setting stops a break: give its https URL
+#   guidance      it governs how a person or agent session behaves, which no diff or
+#                 setting shows: no check is claimed, so no ci, checks, mode, enforced
+#                 or platform
+#   pending       nothing checks it yet: a comment on the ID line names the plan or why
+#
+# A check that only warns is `mode: report-only` plus `enforced: partial` on its ci entry,
+# so the review agent still reads the rule.
+# An entry the review agent reads (review-agent, both, or ci with enforced: partial) may
+# set `severity: blocking` or `severity: advisory`, the default: Code Review reports a
+# break of a blocking rule as Important and of an advisory rule as a Nit with its ID. A test named under `checks` names its rule
+# (test_arc_01_..., or a tag such as @enforces("ARC-01")), so the claim is provable.
+#
+# Write only a YAML subset, so a stdlib checker can read it: two-space indents, `key: value`,
+# `key: [a, b]` on one line, `key: {}` and `#` comments. No `- item` lists, no `{a: b}` maps.
+#
+#   jobs:
+#     unit-tests:
+#       step: unit-tests            # the CI step's key (a CND repo: block + derived step)
+#       command: make test
+#       runs: always                # always | on-change
+#   rules:
+#     ARC-01:
+#       file: .claude/rules/architecture.md
+#       enforcement: ci
+#       ci: [unit-tests]
+#       checks: [tests/test_architecture.py::test_arc_01_one_entry_point]
+#     ARC-02:                       # pending: test planned, one entry point per service
+#       file: .claude/rules/architecture.md
+#       enforcement: pending
+version: 1
+
+jobs: {}
+
+rules:
+  ARC-01:  # a reviewer sees it in the diff
+    file: .claude/rules/architecture.md
+    enforcement: review-agent
+  ARC-02:  # a reviewer sees it in the diff
+    file: .claude/rules/architecture.md
+    enforcement: review-agent
+  ARC-03:  # a reviewer sees it in the diff
+    file: .claude/rules/architecture.md
+    enforcement: review-agent
+  ARC-04:  # a reviewer sees it in the diff
+    file: .claude/rules/architecture.md
+    enforcement: review-agent
+  CTX-01:
+    file: .claude/rules/external-context.md
+    enforcement: guidance
+  CTX-02:
+    file: .claude/rules/external-context.md
+    enforcement: guidance
+  EAR-01:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-02:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-03:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-04:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-05:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-06:  # no diff shows an archived repo or a removed App
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: pending
+  EAR-07:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  PRI-01:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  PRI-02:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  PRI-03:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  PRI-04:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  PRI-05:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  PRI-06:  # only judgment decides it
+    file: .claude/rules/principles.md
+    enforcement: review-agent
+  REQ-01:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+    severity: blocking
+  REQ-02:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+  REQ-03:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+    severity: blocking
+  REQ-04:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+  REQ-05:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+    severity: blocking
+  REQ-06:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+    severity: blocking
+  REQ-07:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+  REQ-08:  # a reviewer sees it in the diff
+    file: .claude/rules/requirements.md
+    enforcement: review-agent
+    severity: blocking
+  RUL-01:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-02:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-03:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-04:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-05:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-06:  # plan: ci via a claude-rules workflow an owner adds (the push token lacked workflow scope)
+    file: .claude/rules/writing.md
+    enforcement: pending
+  RUL-07:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-08:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-09:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-10:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-11:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  RUL-12:  # plan: ci via a claude-rules workflow an owner adds (the push token lacked workflow scope)
+    file: .claude/rules/writing.md
+    enforcement: pending
+  RUL-13:  # only judgment decides it
+    file: .claude/rules/writing.md
+    enforcement: review-agent
+  SEC-01:  # a reviewer sees it in the diff
+    file: .claude/rules/security.md
+    enforcement: review-agent
+    severity: blocking
+  SEC-02:  # a reviewer sees it in the diff
+    file: .claude/rules/security.md
+    enforcement: review-agent
+    severity: blocking
+  SEC-03:  # a reviewer sees it in the diff
+    file: .claude/rules/security.md
+    enforcement: review-agent
+    severity: blocking
+  SEC-04:
+    file: .claude/rules/security.md
+    enforcement: guidance
+  TST-01:  # a reviewer sees it in the diff
+    file: .claude/rules/testing.md
+    enforcement: review-agent
+  TST-02:  # unit tests run in ci.yml, but no registry job can name that step yet
+    file: .claude/rules/testing.md
+    enforcement: review-agent
+  TST-03:  # a reviewer sees it in the diff
+    file: .claude/rules/testing.md
+    enforcement: review-agent
+  TST-04:
+    file: .claude/rules/testing.md
+    enforcement: guidance
+  TST-05:  # a reviewer sees it in the diff
+    file: .claude/rules/testing.md
+    enforcement: review-agent
+  TST-06:  # a reviewer sees it in the diff
+    file: .claude/rules/testing.md
+    enforcement: review-agent
+  WFL-01:  # branch protection is not read through the API yet
+    file: .claude/rules/workflow.md
+    enforcement: pending
+  WFL-03:  # Code Review checks the change, not the PR body; a CI check of the PR template is the plan
+    file: .claude/rules/workflow.md
+    enforcement: pending
+  WFL-04:  # branch protection is not read through the API yet
+    file: .claude/rules/workflow.md
+    enforcement: pending
+  WFL-05:
+    file: .claude/rules/workflow.md
+    enforcement: guidance
+  WFL-06:  # a reviewer sees it in the diff
+    file: .claude/rules/workflow.md
+    enforcement: review-agent
+  WFL-07:  # Code Review checks the change, not the PR body; a CI check of the PR template is the plan
+    file: .claude/rules/workflow.md
+    enforcement: pending
