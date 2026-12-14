@@ -1,6 +1,6 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
-import { sendBatch, sendSingle } from '../utils'
+import { sendBatch, sendSingle, validateIdentifiers } from '../utils'
 import type { Payload } from './generated-types'
 import { eventProperties } from '../customerio-properties'
 
@@ -21,6 +21,7 @@ const action: ActionDefinition<Settings, Payload> = {
     and event != "Object Deleted"
     and event != "Report Delivery Event"
     and event != "Report Content Event"
+    and event != "Subscription Preferences Updated"
   `,
   fields: {
     id: {
@@ -84,15 +85,19 @@ const action: ActionDefinition<Settings, Payload> = {
     ...eventProperties
   },
 
-  performBatch: (request, { payload: payloads, settings }) => {
+  performBatch: (request, { payload: payloads, settings, features }) => {
     return sendBatch(
       request,
-      payloads.map((payload) => ({ action: 'event', payload: mapPayload(payload), settings, type: 'person' }))
+      payloads.map((payload) => ({ action: 'event', payload: mapPayload(payload), settings, type: 'person' })),
+      features
     )
   },
 
   perform: (request, { payload, settings }) => {
-    return sendSingle(request, { action: 'event', payload: mapPayload(payload), settings, type: 'person' })
+    const body = mapPayload(payload)
+    validateIdentifiers(body, ['Person ID', 'Anonymous ID'])
+
+    return sendSingle(request, { action: 'event', payload: body, settings, type: 'person' })
   }
 }
 

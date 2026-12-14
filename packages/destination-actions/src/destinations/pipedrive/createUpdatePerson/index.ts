@@ -1,9 +1,8 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
-import { createOrUpdatePersonById, Person } from '../pipedriveApi/persons'
-import { addCustomFieldsFromPayloadToEntity } from '../utils'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
+import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -95,20 +94,7 @@ const action: ActionDefinition<Settings, Payload> = {
 
     const personId = await client.getId('person', searchField, payload.match_value)
 
-    const person: Person = {
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      add_time: payload.add_time ? `${payload.add_time}` : undefined,
-      visible_to: payload.visible_to
-    }
-
-    if (!personId)
-      if (payload.match_field)
-        // if doing a create, include the match_field and match_value data so that it gets written to the new object
-        Object.assign(person, { [payload.match_field]: payload.match_value })
-
-    addCustomFieldsFromPayloadToEntity(payload, person)
+    const person = buildPerson(payload, personId)
 
     return createOrUpdatePersonById(request, settings.domain, personId, person)
   }
