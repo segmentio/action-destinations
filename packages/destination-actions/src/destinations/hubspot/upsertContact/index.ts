@@ -2,9 +2,10 @@ import { HTTPError } from '@segment/actions-core'
 import { ActionDefinition, RequestClient, IntegrationError } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
+import { HUBSPOT_BASE_URL } from '../properties'
 import { flattenObject } from '../utils'
 import split from 'lodash/split'
-import { HubspotUrls, hubspotUrls } from '../versioning-info'
+import { HUBSPOT_CRM_API_VERSION } from '../versioning-info'
 
 interface ContactProperties {
   company?: string | undefined
@@ -193,8 +194,7 @@ const action: ActionDefinition<Settings, Payload> = {
       default: false
     }
   },
-  perform: async (request, { payload, transactionContext, features }) => {
-    const urls = hubspotUrls(features)
+  perform: async (request, { payload, transactionContext }) => {
     const contactProperties = {
       company: payload.company?.trim(),
       firstname: payload.firstname?.trim(),
@@ -217,7 +217,7 @@ const action: ActionDefinition<Settings, Payload> = {
      */
 
     try {
-      const response = await updateContact(request, urls, payload.email, contactProperties)
+      const response = await updateContact(request, payload.email, contactProperties)
 
       // cache contact_id for it to be available for company action
       transactionContext?.setTransaction('contact_id', response.data.id)
@@ -232,14 +232,14 @@ const action: ActionDefinition<Settings, Payload> = {
         const hasLCSChanged = currentLCS === payload.lifecyclestage.toLowerCase()
         if (hasLCSChanged) return response
         // reset lifecycle stage
-        await updateContact(request, urls, payload.email, { lifecyclestage: '' })
+        await updateContact(request, payload.email, { lifecyclestage: '' })
         // update contact again with new lifecycle stage
-        return updateContact(request, urls, payload.email, contactProperties)
+        return updateContact(request, payload.email, contactProperties)
       }
       return response
     } catch (ex) {
       if ((ex as HTTPError)?.response?.status == 404) {
-        const result = await createContact(request, urls, contactProperties)
+        const result = await createContact(request, contactProperties)
 
         // cache contact_id for it to be available for company action
         transactionContext?.setTransaction('contact_id', result.data.id)
@@ -249,14 +249,13 @@ const action: ActionDefinition<Settings, Payload> = {
     }
   },
 
-  performBatch: async (request, { payload, features }) => {
-    const urls = hubspotUrls(features)
+  performBatch: async (request, { payload }) => {
     // Create a map of email & id to contact upsert payloads
     // Record<Email and ID, ContactsUpsertMapItem>
     let contactsUpsertMap = mapUpsertContactPayload(payload)
 
     // Fetch the list of contacts from HubSpot
-    const readResponse = await readContactsBatch(request, urls, Object.keys(contactsUpsertMap))
+    const readResponse = await readContactsBatch(request, Object.keys(contactsUpsertMap))
     contactsUpsertMap = updateActionsForBatchedContacts(readResponse, contactsUpsertMap)
 
     // Divide Contacts into two maps - one for insert and one for update
@@ -277,20 +276,20 @@ const action: ActionDefinition<Settings, Payload> = {
 
     // Create contacts that don't exist in HubSpot
     if (createList.length > 0) {
-      await createContactsBatch(request, urls, createList)
+      await createContactsBatch(request, createList)
     }
 
     if (updateList.length > 0) {
       // Update contacts that already exist in HubSpot
-      const updateContactResponse = await updateContactsBatch(request, urls, updateList)
+      const updateContactResponse = await updateContactsBatch(request, updateList)
       // Check if Life Cycle Stage update was successful, and pick the ones that didn't succeed
-      await checkAndRetryUpdatingLifecycleStage(request, urls, updateContactResponse, contactsUpsertMap)
+      await checkAndRetryUpdatingLifecycleStage(request, updateContactResponse, contactsUpsertMap)
     }
   }
 }
 
-async function createContact(request: RequestClient, urls: HubspotUrls, contactProperties: ContactProperties) {
-  return request<ContactSuccessResponse>(`${urls.objects}/contacts`, {
+async function createContact(request: RequestClient, contactProperties: ContactProperties) {
+  return request<ContactSuccessResponse>(`${HUBSPOT_BASE_URL}/crm/${HUBSPOT_CRM_API_VERSION}/objects/contacts`, {
     method: 'POST',
     json: {
       properties: contactProperties
@@ -298,16 +297,19 @@ async function createContact(request: RequestClient, urls: HubspotUrls, contactP
   })
 }
 
-async function updateContact(request: RequestClient, urls: HubspotUrls, email: string, properties: ContactProperties) {
-  return request<ContactSuccessResponse>(`${urls.objects}/contacts/${email}?idProperty=email`, {
-    method: 'PATCH',
-    json: {
-      properties: properties
+async function updateContact(request: RequestClient, email: string, properties: ContactProperties) {
+  return request<ContactSuccessResponse>(
+    `${HUBSPOT_BASE_URL}/crm/${HUBSPOT_CRM_API_VERSION}/objects/contacts/${email}?idProperty=email`,
+    {
+      method: 'PATCH',
+      json: {
+        properties: properties
+      }
     }
-  })
+  )
 }
 
-async function readContactsBatch(request: RequestClient, urls: HubspotUrls, emails: string[]) {
+async function readContactsBatch(request: RequestClient, emails: string[]) {
   const requestPayload = {
     properties: ['email', 'lifecyclestage', 'hs_additional_emails'],
     idProperty: 'email',
@@ -316,36 +318,37 @@ async function readContactsBatch(request: RequestClient, urls: HubspotUrls, emai
     }))
   }
 
-  return request<ContactBatchResponse>(`${urls.objects}/contacts/batch/read`, {
-    method: 'POST',
-    json: requestPayload
-  })
+  return request<ContactBatchResponse>(
+    `${HUBSPOT_BASE_URL}/crm/${HUBSPOT_CRM_API_VERSION}/objects/contacts/batch/read`,
+    {
+      method: 'POST',
+      json: requestPayload
+    }
+  )
 }
 
-async function createContactsBatch(
-  request: RequestClient,
-  urls: HubspotUrls,
-  contactCreatePayload: ContactCreateRequestPayload[]
-) {
-  return request<ContactBatchResponse>(`${urls.objects}/contacts/batch/create`, {
-    method: 'POST',
-    json: {
-      inputs: contactCreatePayload
+async function createContactsBatch(request: RequestClient, contactCreatePayload: ContactCreateRequestPayload[]) {
+  return request<ContactBatchResponse>(
+    `${HUBSPOT_BASE_URL}/crm/${HUBSPOT_CRM_API_VERSION}/objects/contacts/batch/create`,
+    {
+      method: 'POST',
+      json: {
+        inputs: contactCreatePayload
+      }
     }
-  })
+  )
 }
 
-async function updateContactsBatch(
-  request: RequestClient,
-  urls: HubspotUrls,
-  contactUpdatePayload: ContactUpdateRequestPayload[]
-) {
-  return request<ContactBatchResponse>(`${urls.objects}/contacts/batch/update`, {
-    method: 'POST',
-    json: {
-      inputs: contactUpdatePayload
+async function updateContactsBatch(request: RequestClient, contactUpdatePayload: ContactUpdateRequestPayload[]) {
+  return request<ContactBatchResponse>(
+    `${HUBSPOT_BASE_URL}/crm/${HUBSPOT_CRM_API_VERSION}/objects/contacts/batch/update`,
+    {
+      method: 'POST',
+      json: {
+        inputs: contactUpdatePayload
+      }
     }
-  })
+  )
 }
 
 function mapUpsertContactPayload(payload: Payload[]) {
@@ -411,7 +414,6 @@ function updateActionsForBatchedContacts(
 }
 async function checkAndRetryUpdatingLifecycleStage(
   request: RequestClient,
-  urls: HubspotUrls,
   updateContactResponse: BatchContactResponse,
   contactsUpsertMap: Record<string, ContactsUpsertMapItem>
 ) {
@@ -443,10 +445,10 @@ async function checkAndRetryUpdatingLifecycleStage(
   // Retry Life Cycle Stage Updates
   if (retryLifeCycleStagePayload.length > 0) {
     // Reset Life Cycle Stage
-    await updateContactsBatch(request, urls, resetLifeCycleStagePayload)
+    await updateContactsBatch(request, resetLifeCycleStagePayload)
 
     // Set the new Life Cycle Stage
-    await updateContactsBatch(request, urls, retryLifeCycleStagePayload)
+    await updateContactsBatch(request, retryLifeCycleStagePayload)
   }
 }
 
