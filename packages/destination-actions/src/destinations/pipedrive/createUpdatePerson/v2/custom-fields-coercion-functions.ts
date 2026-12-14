@@ -1,7 +1,7 @@
 import { LRUCache } from 'lru-cache'
-import type PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
-import type { Field, FieldEntity, FieldOption } from '../pipedriveApi/v2/types'
-import { toInteger } from './shared-functions'
+import type PipedriveClientV2 from '../../pipedriveApi/v2/pipedrive-client'
+import type { Field, FieldEntity, FieldOption } from '../../pipedriveApi/v2/types'
+import { toInteger } from './functions'
 
 type CustomFields = Record<string, unknown>
 
