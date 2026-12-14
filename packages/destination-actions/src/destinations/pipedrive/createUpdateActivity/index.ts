@@ -2,7 +2,7 @@ import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import { buildActivity, createUpdateActivity } from './v1/functions'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 
 const fieldHandler = PipedriveClient.fieldHandler
 

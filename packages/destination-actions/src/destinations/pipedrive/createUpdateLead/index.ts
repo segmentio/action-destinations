@@ -1,7 +1,7 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 import { buildLead, createUpdateLead } from './v1/functions'
 import { IntegrationError } from '@segment/actions-core'
 

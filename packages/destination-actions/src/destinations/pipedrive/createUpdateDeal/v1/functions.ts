@@ -1,5 +1,5 @@
 import { ModifiedResponse } from '@segment/actions-core'
-import PipedriveClient from '../../pipedriveApi/pipedrive-client'
+import PipedriveClient from '../../pipedriveApi/v1/pipedrive-client'
 import type { Payload } from '../generated-types'
 import { addCustomFieldsFromPayloadToEntity } from '../../utils'
 import type { Deal, DealRelatedIds } from './types'
