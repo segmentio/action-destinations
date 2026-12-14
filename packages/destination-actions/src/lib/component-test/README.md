@@ -54,12 +54,43 @@ CT_CONCURRENCY=4                   # suites in parallel
 CT_REPORT=/tmp/component-test.json # also write the JSON report
 ```
 
-Once the `action-destinations-component-test` chamber service exists, `chamber exec action-destinations-component-test -- yarn cloud component-test`
-supplies them instead. A suite whose variables are missing
+A suite whose variables are missing
 is a setup error (report `exitCode` 2), never a silent skip. Webhook needs none. Locally `yarn component-test`
 fails on any non-zero `exitCode`; the summary and `CT_REPORT` say which. `yarn cloud test` never runs
 these: the live entry has its own jest config, `jest.ct.config.js`, without the nock setup that
 blocks network access.
+
+### Secrets in chamber
+
+Partner sandbox credentials live in the `action-destinations-component-test` chamber service, in
+`segment-secrets-stage` and `segment-secrets-production`. The integrations gate reads them from
+there. The key is the variable name in lower case: `CT_MIXPANEL_PROJECT_TOKEN` is
+`ct_mixpanel_project_token`. Use sandbox accounts only; the fixtures send real requests.
+
+Write a secret. It prompts for the value, so it stays out of shell history and the process list:
+
+```bash
+read -rs CT_VALUE && printf %s "$CT_VALUE" | \
+  aws-okta exec stage-write -- chamber write -b s3 --backend-s3-bucket segment-secrets-stage \
+    action-destinations-component-test ct_mixpanel_project_token - ; unset CT_VALUE
+```
+
+For production, use `prod-admin` and `segment-secrets-production` (integrations'
+`scripts/write-chamber-secret.js` uses the same profiles). Check what is there (names only):
+
+```bash
+aws-okta exec stage-write -- chamber list -b s3 --backend-s3-bucket segment-secrets-stage \
+  action-destinations-component-test
+```
+
+Run with them. `chamber exec` exports every key as an upper-case variable, then runs the command:
+
+```bash
+aws-okta exec stage-write -- chamber exec -b s3 --backend-s3-bucket segment-secrets-stage \
+  action-destinations-component-test -- env CT_DESTINATIONS=mixpanel yarn cloud component-test
+```
+
+A new `$env` name in a fixture needs its key written in both buckets before the gate runs it.
 
 ## Writing an adapter
 
