@@ -58,6 +58,26 @@ describe('Pipedrive.createUpdatePerson (API v1)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('merges custom fields into the body and lets them override typed fields', async () => {
+    mockLookup(1, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Override', abc123: 'custom value', email: 'a@b.com' })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        email: ['ann@example.com'],
+        custom_fields: { name: 'Override', abc123: 'custom value', email: 'a@b.com' }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('writes the match field and value onto the new person on create', async () => {
     mockLookup(1, 'personField', 'person_external_id', 'ext-1', [])
     const create = nock(base)

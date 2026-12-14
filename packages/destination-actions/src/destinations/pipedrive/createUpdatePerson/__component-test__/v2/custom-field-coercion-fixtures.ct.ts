@@ -20,7 +20,15 @@ const features = { [PIPEDRIVE_API_V2_FLAG]: true }
 const create = { method: 'POST', url: '/api/v2/persons' }
 const update = { method: 'PATCH', url: '/api/v2/persons' }
 
-const fixtures: CTFixture[] = [fixtureG1(), fixtureG2(), fixtureG3()]
+const fixtures: CTFixture[] = [
+  fixtureG1(),
+  fixtureG2(),
+  fixtureG3(),
+  fixtureG4(),
+  fixtureG5(),
+  fixtureG6(),
+  fixtureG7()
+]
 
 /*
  * Sends a v1-style value for each of the 16 custom field types. v2 is strict about types,
@@ -256,6 +264,224 @@ function fixtureG3(): CTFixture {
     after: async (ctx) => {
       await deletePerson(ctx, Number(ctx.values.personId))
       await deleteOrganization(ctx, Number(ctx.values.orgId))
+    }
+  }
+}
+
+/*
+ * Sends 12-hour times, a time with seconds, and a time zone id. v2 must store them as HH:MM:SS,
+ * not as '00:00:00'.
+ */
+function fixtureG4(): CTFixture {
+  const description = describe('G4', VERSION, 'Creating a Person writes 12-hour times and a time zone id')
+  const name = testName('G4', VERSION)
+  // The before hook sets this. The runner reads expect after the before hook.
+  const seeded = { timezoneId: 0 }
+  return {
+    description,
+    mode: 'single',
+    subscribe,
+    // Get the time zone id of Europe/Dublin from a Person that uses it, then delete that Person.
+    before: async (ctx) => {
+      const response = await ctx.request<{
+        data: { id: number; custom_fields: Record<string, { timezone_id: number }> }
+      }>(`https://${ctx.settings.domain}.pipedrive.com/api/v2/persons`, {
+        method: 'POST',
+        json: {
+          name: testName('G4', VERSION, 'Time Zone'),
+          custom_fields: { [CUSTOM_FIELDS.time]: { value: '08:00', timezone_name: 'Europe/Dublin' } }
+        }
+      })
+      seeded.timezoneId = response.data.data.custom_fields[CUSTOM_FIELDS.time].timezone_id
+      await deletePerson(ctx, response.data.data.id)
+      return { timezoneId: String(seeded.timezoneId) }
+    },
+    event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),
+    get mapping(): JSONObject {
+      return {
+        custom_fields: {
+          [CUSTOM_FIELDS.time]: '2:00 pm',
+          [`${CUSTOM_FIELDS.time}_timezone_id`]: '$before:timezoneId',
+          [CUSTOM_FIELDS.timeRange]: '10:30:15',
+          [`${CUSTOM_FIELDS.timeRange}_until`]: '11:45 PM'
+        }
+      }
+    },
+    features,
+    get expect(): CTExpectation {
+      return {
+        status: 'success',
+        exchange: create,
+        jsonContains: {
+          success: true,
+          data: {
+            name,
+            custom_fields: {
+              [CUSTOM_FIELDS.time]: { value: '14:00:00', timezone_id: seeded.timezoneId },
+              [CUSTOM_FIELDS.timeRange]: { value: '10:30:15', until: '23:45:00' }
+            }
+          }
+        }
+      }
+    },
+    // Delete the Person that the test created.
+    after: async (ctx) => {
+      const id = writtenPersonId(ctx.observation)
+      if (id !== undefined) await deletePerson(ctx, id)
+    }
+  }
+}
+
+/*
+ * Sends an address with all 10 v1 flat parts. v2 takes them in the field's object.
+ * A number part is sent as text. Pipedrive geocodes the address later, so only the create response is checked.
+ */
+function fixtureG5(): CTFixture {
+  const description = describe('G5', VERSION, 'Creating a Person writes all address parts')
+  const name = testName('G5', VERSION)
+  return {
+    description,
+    mode: 'single',
+    subscribe,
+    event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),
+    get mapping(): JSONObject {
+      const address = CUSTOM_FIELDS.address
+      return {
+        custom_fields: {
+          [address]: '1 Main St, Apt 5, Springfield, IL 62701',
+          [`${address}_subpremise`]: 'Apt 5',
+          [`${address}_street_number`]: 1,
+          [`${address}_route`]: 'Main St',
+          [`${address}_sublocality`]: 'Downtown',
+          [`${address}_locality`]: 'Springfield',
+          [`${address}_admin_area_level_1`]: 'Illinois',
+          [`${address}_admin_area_level_2`]: 'Sangamon County',
+          [`${address}_country`]: 'United States',
+          [`${address}_postal_code`]: 62701,
+          [`${address}_formatted_address`]: '1 Main St, Apt 5, Springfield, IL 62701, USA'
+        }
+      }
+    },
+    features,
+    get expect(): CTExpectation {
+      return {
+        status: 'success',
+        exchange: create,
+        jsonContains: {
+          success: true,
+          data: {
+            name,
+            custom_fields: {
+              [CUSTOM_FIELDS.address]: {
+                value: '1 Main St, Apt 5, Springfield, IL 62701',
+                subpremise: 'Apt 5',
+                street_number: '1',
+                route: 'Main St',
+                sublocality: 'Downtown',
+                locality: 'Springfield',
+                admin_area_level_1: 'Illinois',
+                admin_area_level_2: 'Sangamon County',
+                country: 'United States',
+                postal_code: '62701',
+                formatted_address: '1 Main St, Apt 5, Springfield, IL 62701, USA'
+              }
+            }
+          }
+        }
+      }
+    },
+    // Delete the Person that the test created.
+    after: async (ctx) => {
+      const id = writtenPersonId(ctx.observation)
+      if (id !== undefined) await deletePerson(ctx, id)
+    }
+  }
+}
+
+/*
+ * Updates a seeded EUR amount with a value and no currency.
+ * v2 resets the currency to the account default (v1 kept the old currency).
+ */
+function fixtureG6(): CTFixture {
+  const description = describe('G6', VERSION, 'Updating an amount with no currency resets the currency')
+  const name = testName('G6', VERSION)
+  // The before hook sets this. The runner reads expect after the before hook.
+  const seeded = { defaultCurrency: '' }
+  return {
+    description,
+    mode: 'single',
+    subscribe,
+    // Get the account's default currency, and seed a Person with an amount in EUR. The event uses its id as the userId.
+    before: async (ctx) => {
+      const me = await ctx.request<{ data: { default_currency: string } }>(
+        `https://${ctx.settings.domain}.pipedrive.com/api/v1/users/me`
+      )
+      seeded.defaultCurrency = me.data.data.default_currency
+      const personId = await seedPerson(ctx, {
+        name,
+        custom_fields: { [CUSTOM_FIELDS.monetary]: { value: 10, currency: 'EUR' } }
+      })
+      return { personId: String(personId) }
+    },
+    event: createCTEvent('identify', undefined, { userId: '$before:personId', traits: { name } }),
+    get mapping(): JSONObject {
+      return { custom_fields: { [CUSTOM_FIELDS.monetary]: '20' } }
+    },
+    features,
+    get expect(): CTExpectation {
+      return {
+        status: 'success',
+        exchange: update,
+        jsonContains: {
+          success: true,
+          data: { name, custom_fields: { [CUSTOM_FIELDS.monetary]: { value: 20, currency: seeded.defaultCurrency } } }
+        }
+      }
+    },
+    // Delete the seeded Person.
+    after: async (ctx) => {
+      await deletePerson(ctx, Number(ctx.values.personId))
+    }
+  }
+}
+
+/*
+ * Updates a seeded date range with a start date and no end date.
+ * v2 clears the end date (v1 kept the old end date).
+ */
+function fixtureG7(): CTFixture {
+  const description = describe('G7', VERSION, 'Updating a date range with no end date clears the end date')
+  const name = testName('G7', VERSION)
+  return {
+    description,
+    mode: 'single',
+    subscribe,
+    // Seed a Person with a date range. The event uses its id as the userId.
+    before: async (ctx) => {
+      const personId = await seedPerson(ctx, {
+        name,
+        custom_fields: { [CUSTOM_FIELDS.dateRange]: { value: '2024-01-01', until: '2024-01-10' } }
+      })
+      return { personId: String(personId) }
+    },
+    event: createCTEvent('identify', undefined, { userId: '$before:personId', traits: { name } }),
+    get mapping(): JSONObject {
+      return { custom_fields: { [CUSTOM_FIELDS.dateRange]: '2024-02-01' } }
+    },
+    features,
+    get expect(): CTExpectation {
+      return {
+        status: 'success',
+        exchange: update,
+        jsonContains: {
+          success: true,
+          data: { name, custom_fields: { [CUSTOM_FIELDS.dateRange]: { value: '2024-02-01', until: null } } }
+        }
+      }
+    },
+    // Delete the seeded Person.
+    after: async (ctx) => {
+      await deletePerson(ctx, Number(ctx.values.personId))
     }
   }
 }
