@@ -1,7 +1,9 @@
 import { LRUCache } from 'lru-cache'
 import type PipedriveClientV2 from '../../pipedriveApi/v2/pipedrive-client'
 import type { Field, FieldEntity, FieldOption } from '../../pipedriveApi/v2/types'
+import { ADDRESS_PARTS } from './constants'
 import { toInteger } from './functions'
+import type { AddressPart } from './types'
 
 type CustomFields = Record<string, unknown>
 
@@ -70,18 +72,7 @@ function getSiblingKeys(field: Field): string[] {
     return [`${field.field_code}_until`, `${field.field_code}_timezone_id`, `${field.field_code}_timezone_name`]
   }
   if (field.field_type === 'address') {
-    return [
-      `${field.field_code}_subpremise`,
-      `${field.field_code}_street_number`,
-      `${field.field_code}_route`,
-      `${field.field_code}_sublocality`,
-      `${field.field_code}_locality`,
-      `${field.field_code}_admin_area_level_1`,
-      `${field.field_code}_admin_area_level_2`,
-      `${field.field_code}_country`,
-      `${field.field_code}_postal_code`,
-      `${field.field_code}_formatted_address`
-    ]
+    return ADDRESS_PARTS.map((part) => `${field.field_code}_${part}`)
   }
   return []
 }
@@ -123,20 +114,13 @@ function coerceValue(field: Field, value: unknown, input: CustomFields): unknown
         input[`${field.field_code}_timezone_id`],
         input[`${field.field_code}_timezone_name`]
       )
-    case 'address':
-      return toAddress(
-        value,
-        input[`${field.field_code}_subpremise`],
-        input[`${field.field_code}_street_number`],
-        input[`${field.field_code}_route`],
-        input[`${field.field_code}_sublocality`],
-        input[`${field.field_code}_locality`],
-        input[`${field.field_code}_admin_area_level_1`],
-        input[`${field.field_code}_admin_area_level_2`],
-        input[`${field.field_code}_country`],
-        input[`${field.field_code}_postal_code`],
-        input[`${field.field_code}_formatted_address`]
-      )
+    case 'address': {
+      const parts: Partial<Record<AddressPart, unknown>> = {}
+      for (const part of ADDRESS_PARTS) {
+        parts[part] = input[`${field.field_code}_${part}`]
+      }
+      return toAddress(value, parts)
+    }
     default:
       return value
   }
@@ -289,25 +273,13 @@ function toTimeRange(
 }
 
 /*
- * Expects: value = the address text, such as 'Dublin, Ireland'; the other parameters = the '<code>_<part>' inputs,
- * such as '<code>_locality'. Text and numbers are accepted.
+ * Expects: value = the address text, such as 'Dublin, Ireland'; parts = the '<code>_<part>' inputs for each
+ * part in ADDRESS_PARTS, such as { locality: 'Dublin' }. Text and numbers are accepted.
  * Returns: { value: 'Dublin, Ireland', locality: 'Dublin' }, with only the parts that are text or numbers.
  * DROP if value is not text or a number, because v2 rejects parts without a value.
  * Pipedrive geocodes the value and then replaces the parts with its result, if the geocode works.
  */
-function toAddress(
-  value: unknown,
-  subpremise: unknown,
-  streetNumber: unknown,
-  route: unknown,
-  sublocality: unknown,
-  locality: unknown,
-  adminAreaLevel1: unknown,
-  adminAreaLevel2: unknown,
-  country: unknown,
-  postalCode: unknown,
-  formattedAddress: unknown
-): CustomFields | typeof DROP {
+function toAddress(value: unknown, parts: Partial<Record<AddressPart, unknown>>): CustomFields | typeof DROP {
   function toAddressText(item: unknown): string | undefined {
     if (typeof item === 'number' && Number.isFinite(item)) return String(item)
     if (typeof item === 'string' && item !== '') return item
@@ -316,21 +288,9 @@ function toAddress(
 
   const address = toAddressText(value)
   if (address === undefined) return DROP
-  const parts = {
-    subpremise,
-    street_number: streetNumber,
-    route,
-    sublocality,
-    locality,
-    admin_area_level_1: adminAreaLevel1,
-    admin_area_level_2: adminAreaLevel2,
-    country,
-    postal_code: postalCode,
-    formatted_address: formattedAddress
-  }
   const result: CustomFields = { value: address }
-  for (const [part, partValue] of Object.entries(parts)) {
-    const text = toAddressText(partValue)
+  for (const part of ADDRESS_PARTS) {
+    const text = toAddressText(parts[part])
     if (text !== undefined) result[part] = text
   }
   return result

@@ -2,7 +2,7 @@ import { PayloadValidationError } from '@segment/actions-core'
 import type { ModifiedResponse, RequestClient } from '@segment/actions-core'
 import type { Payload } from '../generated-types'
 import { MARKETING_STATUSES, NON_CUSTOM_KEYS, NOTES_MAX_LENGTH, TRACKING_CONSENTS } from './constants'
-import type { ContactV2, PersonV2 } from './types'
+import type { ContactV2, NonCustomFields, NonCustomKey, PersonV2 } from './types'
 
 export function buildPersonV2(payload: Payload, personId: number | null): PersonV2 {
   // When creating a person, the match value is written to the match field so the next lookup finds them.
@@ -11,10 +11,8 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
       ? { [payload.match_field]: payload.match_value }
       : undefined
 
-  // v1 sent fields flat, so standard fields may be in custom_fields. v2 rejects them there, so they are hoisted.
-  // Hoisted: name, first_name, last_name, email, phone, add_time, visible_to, owner_id, org_id,
-  //   label, label_ids, job_title, marketing_status, track_open, track_click, birthday, notes.
-  // Not hoisted (dropped from custom_fields): postal_address, im. Their v1 text format is not supported in v2.
+  // v1 sent fields flat, so standard fields may be in custom_fields. v2 rejects them there,
+  // so every key in NON_CUSTOM_KEYS is moved out of custom_fields. postal_address and im are then not sent.
   // Later entries win: custom_fields, then the action's own fields, then the new person's match value.
   const fields: Record<string, unknown> = {
     ...payload.custom_fields,
@@ -22,32 +20,42 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
     ...newPersonMatch
   }
 
+  // Split the keys: NON_CUSTOM_KEYS go to `standard`, and all other keys are sent in custom_fields.
+  const standard: NonCustomFields = {}
+  const customFields: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(fields)) {
+    if (isNonCustomKey(key)) {
+      standard[key] = value
+    } else {
+      customFields[key] = value
+    }
+  }
+
   const isCreate = personId === null
   // On update, null, '' or [] blanks out the field, sent as the empty value Pipedrive v2 accepts for it.
   const clearTo = <T>(empty: T): T | undefined => (isCreate ? undefined : empty)
 
-  const names = toNames(fields, isCreate)
-  const emails = isEmpty(fields.email) ? clearTo<ContactV2[]>([]) : toContacts('email', fields.email)
-  const phones = isEmpty(fields.phone) ? clearTo<ContactV2[]>([]) : toContacts('phone', fields.phone)
+  const names = toNames(standard.name, standard.first_name, standard.last_name, isCreate)
+  const emails = isEmpty(standard.email) ? clearTo<ContactV2[]>([]) : toContacts('email', standard.email)
+  const phones = isEmpty(standard.phone) ? clearTo<ContactV2[]>([]) : toContacts('phone', standard.phone)
   // Pipedrive v2 only accepts add_time when creating a person, and needs it in RFC 3339 format.
-  const addTime = personId ? undefined : toRfc3339(fields.add_time)
-  const visibleTo = toInteger(fields.visible_to)
-  const ownerId = toId('owner_id', fields.owner_id)
-  const orgId = isEmpty(fields.org_id) ? clearTo(null) : toId('org_id', fields.org_id)
+  const addTime = personId ? undefined : toRfc3339(standard.add_time)
+  const visibleTo = toInteger(standard.visible_to)
+  const ownerId = toId('owner_id', standard.owner_id)
+  const orgId = isEmpty(standard.org_id) ? clearTo(null) : toId('org_id', standard.org_id)
   // Labels are blanked out only when every label key that is set is empty.
   // A label key with a value that gives no id, such as a label name, keeps the current labels.
-  const labelValues = [fields.label, fields.label_ids].filter((value) => value !== undefined)
+  const labelValues = [standard.label, standard.label_ids].filter((value) => value !== undefined)
   const labelIds =
-    toLabelIds(fields.label, fields.label_ids) ??
+    toLabelIds(standard.label, standard.label_ids) ??
     (labelValues.length > 0 && labelValues.every(isEmpty) ? clearTo<number[]>([]) : undefined)
-  const jobTitle = isEmpty(fields.job_title) ? clearTo(null) : toText('job_title', fields.job_title)
-  const marketingStatus = toChoice('marketing_status', fields.marketing_status, MARKETING_STATUSES)
-  const trackOpen = toChoice('track_open', fields.track_open, TRACKING_CONSENTS)
-  const trackClick = toChoice('track_click', fields.track_click, TRACKING_CONSENTS)
+  const jobTitle = isEmpty(standard.job_title) ? clearTo(null) : toText('job_title', standard.job_title)
+  const marketingStatus = toChoice('marketing_status', standard.marketing_status, MARKETING_STATUSES)
+  const trackOpen = toChoice('track_open', standard.track_open, TRACKING_CONSENTS)
+  const trackClick = toChoice('track_click', standard.track_click, TRACKING_CONSENTS)
   // Pipedrive does not document a birthday format (its example is YYYY-MM-DD), so the value is sent as given.
-  const birthday = isEmpty(fields.birthday) ? clearTo(null) : toText('birthday', fields.birthday)
-  const notes = isEmpty(fields.notes) ? clearTo(null) : toNotes(fields.notes)
-  const customFields = Object.fromEntries(Object.entries(fields).filter(([key]) => !NON_CUSTOM_KEYS.includes(key)))
+  const birthday = isEmpty(standard.birthday) ? clearTo(null) : toText('birthday', standard.birthday)
+  const notes = isEmpty(standard.notes) ? clearTo(null) : toNotes(standard.notes)
 
   return {
     ...names,
@@ -119,13 +127,15 @@ export function toContacts(key: string, value: unknown): ContactV2[] | undefined
  * - name itself cannot be blanked out: Pipedrive requires it. An empty name is not sent.
  */
 export function toNames(
-  fields: Record<string, unknown>,
+  name: unknown,
+  firstName: unknown,
+  lastName: unknown,
   isCreate: boolean
 ): Pick<PersonV2, 'name' | 'first_name' | 'last_name'> {
-  const toNamePart = (key: string): string | undefined => {
-    if (!isEmpty(fields[key])) {
+  const toNamePart = (key: 'first_name' | 'last_name', value: unknown): string | undefined => {
+    if (!isEmpty(value)) {
       // The part has a value: send it as text.
-      return toText(key, fields[key])
+      return toText(key, value)
     } else if (isCreate) {
       // Create, empty part: leave it out. There is nothing to blank out.
       return undefined
@@ -135,37 +145,37 @@ export function toNames(
     }
   }
 
-  let firstName = toNamePart('first_name')
-  let lastName = toNamePart('last_name')
+  let firstPart = toNamePart('first_name', firstName)
+  let lastPart = toNamePart('last_name', lastName)
 
-  if (firstName === '' && lastName === '') {
+  if (firstPart === '' && lastPart === '') {
     // Update, both parts empty: Pipedrive rejects this, so send neither part.
-    firstName = undefined
-    lastName = undefined
+    firstPart = undefined
+    lastPart = undefined
   }
 
-  if (firstName !== undefined && lastName !== undefined) {
+  if (firstPart !== undefined && lastPart !== undefined) {
     // Both parts: send both. They win over name.
-    return { first_name: firstName, last_name: lastName }
+    return { first_name: firstPart, last_name: lastPart }
   }
 
-  const name = toText('name', fields.name)
+  const nameText = toText('name', name)
 
-  if (name !== undefined) {
+  if (nameText !== undefined) {
     // name, with one part or no part: send name. It wins over a lone part.
-    return { name }
-  } else if (firstName === undefined && lastName === undefined) {
+    return { name: nameText }
+  } else if (firstPart === undefined && lastPart === undefined) {
     // No name and no part: send nothing.
     return {}
   } else if (isCreate) {
     // Create, one part and no name: pair the part with '', because create needs both parts.
-    return { first_name: firstName ?? '', last_name: lastName ?? '' }
-  } else if (firstName !== undefined) {
+    return { first_name: firstPart ?? '', last_name: lastPart ?? '' }
+  } else if (firstPart !== undefined) {
     // Update, only first_name: send it alone. Pipedrive keeps the current last_name.
-    return { first_name: firstName }
+    return { first_name: firstPart }
   } else {
     // Update, only last_name: send it alone. Pipedrive keeps the current first_name.
-    return { last_name: lastName }
+    return { last_name: lastPart }
   }
 }
 
@@ -175,11 +185,11 @@ export function toText(key: string, value: unknown): string | undefined {
   throw new PayloadValidationError(`${key} must be text.`)
 }
 
-// Pipedrive fails the event when the record does not exist.
+// Pipedrive fails the event when the record does not exist. Pipedrive ids are always more than 0.
 export function toId(key: string, value: unknown): number | undefined {
   if (!hasValue(value)) return undefined
   const id = toInteger(value)
-  if (id === undefined) throw new PayloadValidationError(`${key} must be a whole number.`)
+  if (id === undefined || id <= 0) throw new PayloadValidationError(`${key} must be a positive whole number.`)
   return id
 }
 
@@ -205,6 +215,10 @@ export function toNotes(value: unknown): string | undefined {
     throw new PayloadValidationError(`notes must be ${NOTES_MAX_LENGTH} characters or fewer.`)
   }
   return notes
+}
+
+function isNonCustomKey(key: string): key is NonCustomKey {
+  return (NON_CUSTOM_KEYS as readonly string[]).includes(key)
 }
 
 export function isEmpty(value: unknown): boolean {
