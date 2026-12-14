@@ -1,10 +1,10 @@
 import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
-import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
+import { PIPEDRIVE_API_V2_PERSON_FLAG } from '../../../flags'
 import { UNKNOWN_PERSON_ID, describe, subscribe, testName } from '../helpers'
 
 const VERSION = 2
-const features = { [PIPEDRIVE_API_V2_FLAG]: true }
+const features = { [PIPEDRIVE_API_V2_PERSON_FLAG]: true }
 const create = { method: 'POST', url: '/api/v2/persons' }
 
 /*

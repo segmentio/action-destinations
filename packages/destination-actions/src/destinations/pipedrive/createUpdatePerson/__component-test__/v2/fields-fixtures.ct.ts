@@ -2,7 +2,7 @@ import type { CTExpectation, CTFixture } from '../../../../../lib/component-test
 import type { JSONObject } from '@segment/actions-core'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
 import { CUSTOM_FIELDS, OPTION_IDS } from '../../../__component-test__/suite-hooks'
-import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
+import { PIPEDRIVE_API_V2_PERSON_FLAG } from '../../../flags'
 import {
   UNKNOWN_PERSON_ID,
   deleteOrganization,
@@ -16,7 +16,7 @@ import {
 } from '../helpers'
 
 const VERSION = 2
-const features = { [PIPEDRIVE_API_V2_FLAG]: true }
+const features = { [PIPEDRIVE_API_V2_PERSON_FLAG]: true }
 const create = { method: 'POST', url: '/api/v2/persons' }
 
 const fixtures: CTFixture[] = [fixtureD3(), fixtureD4()]

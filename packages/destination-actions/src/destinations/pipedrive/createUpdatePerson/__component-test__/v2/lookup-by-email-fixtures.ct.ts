@@ -1,6 +1,6 @@
 import type { CTFixture } from '../../../../../lib/component-test/types'
 import { createCTEvent } from '../../../../../lib/component-test/helpers'
-import { PIPEDRIVE_API_V2_FLAG } from '../../../flags'
+import { PIPEDRIVE_API_V2_PERSON_FLAG } from '../../../flags'
 import { deletePerson, deletePersonsWhere, describe, email, seedPerson, subscribe, testName } from '../helpers'
 
 const VERSION = 2
@@ -30,7 +30,7 @@ function fixtureF1(): CTFixture {
     },
     event: createCTEvent('identify', undefined, { userId: seededEmail, traits: { name } }),
     mapping: {},
-    features: { [PIPEDRIVE_API_V2_FLAG]: true },
+    features: { [PIPEDRIVE_API_V2_PERSON_FLAG]: true },
     expect: {
       status: 'success',
       exchange: { method: 'PATCH', url: '/api/v2/persons' },

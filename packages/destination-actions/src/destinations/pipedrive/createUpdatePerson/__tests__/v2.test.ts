@@ -1,7 +1,7 @@
 import nock from 'nock'
 import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import Destination from '../../index'
-import { PIPEDRIVE_API_V2_FLAG } from '../../flags'
+import { PIPEDRIVE_API_V2_PERSON_FLAG } from '../../flags'
 import {
   API_KEY,
   DOMAIN,
@@ -15,7 +15,7 @@ const testDestination = createTestIntegration(Destination)
 
 const PERSON_ID = 33333
 const base = `https://${DOMAIN}.pipedrive.com/api/v2`
-const features = { [PIPEDRIVE_API_V2_FLAG]: true }
+const features = { [PIPEDRIVE_API_V2_PERSON_FLAG]: true }
 
 describe('Pipedrive.createUpdatePerson (API v2)', () => {
   beforeEach(() => mockPersonFields())
@@ -131,7 +131,7 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
 
     await testDestination.testAction('createUpdatePerson', {
       settings,
-      features: { [PIPEDRIVE_API_V2_FLAG]: false },
+      features: { [PIPEDRIVE_API_V2_PERSON_FLAG]: false },
       mapping: { match_value: 'u1', name: 'Ann' }
     })
 

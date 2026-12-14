@@ -1,5 +1,5 @@
 import nock from 'nock'
-import { PIPEDRIVE_API_V2_FLAG } from '../../flags'
+import { PIPEDRIVE_API_V2_PERSON_FLAG } from '../../flags'
 
 export type Version = 1 | 2
 
@@ -30,7 +30,7 @@ const config = {
 }
 
 export function featuresFor(version: Version): Record<string, boolean> | undefined {
-  return version === 2 ? { [PIPEDRIVE_API_V2_FLAG]: true } : undefined
+  return version === 2 ? { [PIPEDRIVE_API_V2_PERSON_FLAG]: true } : undefined
 }
 
 export function mockLookup(version: Version, fieldType: LookupType, fieldKey: string, term: string, ids: number[]) {

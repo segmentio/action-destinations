@@ -6,7 +6,7 @@ import PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
 import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
 import { fetchAndCoerceCustomFieldsV2 } from '../v2/custom-fields-coercion-functions'
-import { useApiV2 } from '../flags'
+import { usePersonApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -94,7 +94,7 @@ const action: ActionDefinition<Settings, Payload> = {
   perform: async (request, { payload, settings, features }) => {
     const searchField = payload.match_field || settings.personField || 'id'
 
-    if (useApiV2(features)) {
+    if (usePersonApiV2(features)) {
       const clientV2 = new PipedriveClientV2(settings, request)
 
       const personIdV2 = await clientV2.getId('person', searchField, payload.match_value)
