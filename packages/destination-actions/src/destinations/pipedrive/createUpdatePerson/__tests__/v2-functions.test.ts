@@ -256,6 +256,18 @@ describe('buildPersonV2', () => {
     expect(buildPersonV2(payload, PERSON_ID)).toEqual({ label_ids: [4] })
   })
 
+  it('does not blank out labels when the other label key has a value that gives no id', () => {
+    const payload: Payload = { match_value: 'u1', custom_fields: { label: null, label_ids: ['Hot lead'] } }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({})
+  })
+
+  it('blanks out labels when both label keys are empty', () => {
+    const payload: Payload = { match_value: 'u1', custom_fields: { label: '', label_ids: [] } }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({ label_ids: [] })
+  })
+
   it('does not blank out fields that Pipedrive v2 cannot clear', () => {
     const payload: Payload = {
       match_value: 'u1',

@@ -34,9 +34,12 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
   const visibleTo = toInteger(fields.visible_to)
   const ownerId = toId('owner_id', fields.owner_id)
   const orgId = isEmpty(fields.org_id) ? clearTo(null) : toId('org_id', fields.org_id)
+  // Labels are blanked out only when every label key that is set is empty.
+  // A label key with a value that gives no id, such as a label name, keeps the current labels.
+  const labelValues = [fields.label, fields.label_ids].filter((value) => value !== undefined)
   const labelIds =
     toLabelIds(fields.label, fields.label_ids) ??
-    (isEmpty(fields.label) || isEmpty(fields.label_ids) ? clearTo<number[]>([]) : undefined)
+    (labelValues.length > 0 && labelValues.every(isEmpty) ? clearTo<number[]>([]) : undefined)
   const jobTitle = isEmpty(fields.job_title) ? clearTo(null) : toText('job_title', fields.job_title)
   const marketingStatus = toChoice('marketing_status', fields.marketing_status, MARKETING_STATUSES)
   const trackOpen = toChoice('track_open', fields.track_open, TRACKING_CONSENTS)
