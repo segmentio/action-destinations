@@ -1,8 +1,8 @@
 import type { CTHookContext } from '../../../../lib/component-test/types'
 import type { CTObservation } from '../../../../lib/component-test/adapters/types'
-export type Version = 1
+export type Version = 1 | 2
 
-export const VERSIONS: Version[] = [1]
+export const VERSIONS: Version[] = [1, 2]
 
 export const NAME_PREFIX = 'CT Person'
 

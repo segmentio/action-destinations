@@ -2,7 +2,11 @@ import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
+import PipedriveClientV2 from '../pipedriveApi/v2/pipedrive-client'
 import { buildPerson, createOrUpdatePersonById } from './v1/functions'
+import { buildPersonV2, createOrUpdatePersonByIdV2 } from './v2/functions'
+import { fetchAndCoerceCustomFieldsV2 } from '../v2/custom-fields-coercion-functions'
+import { useApiV2 } from '../flags'
 
 const fieldHandler = PipedriveClient.fieldHandler
 
@@ -87,8 +91,28 @@ const action: ActionDefinition<Settings, Payload> = {
     match_field: fieldHandler('person')
   },
 
-  perform: async (request, { payload, settings }) => {
+  perform: async (request, { payload, settings, features }) => {
     const searchField = payload.match_field || settings.personField || 'id'
+
+    if (useApiV2(features)) {
+      const clientV2 = new PipedriveClientV2(settings, request)
+
+      const personIdV2 = await clientV2.getId('person', searchField, payload.match_value)
+
+      const personV2 = buildPersonV2(payload, personIdV2)
+
+      const customFieldsV2 = await fetchAndCoerceCustomFieldsV2(
+        clientV2,
+        settings.domain,
+        'person',
+        personV2.custom_fields
+      )
+
+      return createOrUpdatePersonByIdV2(request, settings.domain, personIdV2, {
+        ...personV2,
+        custom_fields: customFieldsV2
+      })
+    }
 
     const client = new PipedriveClient(settings, request)
 
