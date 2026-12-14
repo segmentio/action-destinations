@@ -758,18 +758,16 @@ export async function getDataManagerUserList(
 
 function buildDataManagerDestination(customerId: string, userListId: string, loginCustomerId?: string) {
   // loginAccount must match the authorization token (customer's GOOGLE_ADS token from extendRequest).
-  // For MCC setups: loginAccount = MCC, linkedAccount = sub-account the MCC manages, operatingAccount = sub-account.
+  // For MCC setups: loginAccount = MCC, operatingAccount = sub-account the MCC manages. A manager account has write
+  // access to its sub-accounts directly, so linkedAccount is not set: per Google's Destination reference it is only for
+  // accounts reached through an established account link (e.g. a data partner). Sending it with the MCC login makes
+  // Google reject the request with "destinations[0]: This destination is not valid."
   const loginAccountId = loginCustomerId || customerId
-  const dest: Record<string, unknown> = {
+  return {
     loginAccount: { accountId: loginAccountId, accountType: 'GOOGLE_ADS' },
     operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
     productDestinationId: userListId
   }
-  // linkedAccount: for MCC, this is the sub-account (customerId) that the MCC has access to via account link.
-  if (loginCustomerId) {
-    dest.linkedAccount = { accountId: customerId, accountType: 'GOOGLE_ADS' }
-  }
-  return dest
 }
 
 function toDataManagerConsentStatus(value?: string): string | undefined {
