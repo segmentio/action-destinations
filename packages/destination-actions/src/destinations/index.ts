@@ -112,7 +112,6 @@ register('6492cbb7df74e63cfa2f3e36', './iqm')
 register('6492cbd495feedacdcf431a4', './playerzero-cloud')
 register('649adeaa719bd3f55fe81bef', './devrev')
 register('649a1418b31e61334c66a7e7', './webhook-audiences')
-register('64b67be0d0dd66094c162ca7', './app-fit')
 register('64b67add9c22bc2cce3bf8bc', './m3ter')
 register('64b6a221baf168a989be641a', './listrak')
 register('64c022a713fa5f5a1452c106', './hilo')
@@ -245,6 +244,8 @@ register('6aeaf4f730ae4c0220fc250a', './tatari-web-events')
 register('6af304bafc0b2123be885e1d', './chatgpt-conversions-api')
 register('6af304f713eaa964139f779b', './applovin-conversions-api')
 register('6af3053d308bca0fc8aa46df', './eventguard')
+register('6b0eb83f071a03790e839ff5', './vero')
+register('6b0eb8c1a490d2c605dc271c', './inflection')
 
 function register(id: MetadataId, destinationPath: string) {
   // eslint-disable-next-line @typescript-eslint/no-var-requires

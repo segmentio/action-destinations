@@ -758,18 +758,16 @@ export async function getDataManagerUserList(
 
 function buildDataManagerDestination(customerId: string, userListId: string, loginCustomerId?: string) {
   // loginAccount must match the authorization token (customer's GOOGLE_ADS token from extendRequest).
-  // For MCC setups: loginAccount = MCC, linkedAccount = sub-account the MCC manages, operatingAccount = sub-account.
+  // For MCC setups: loginAccount = MCC, operatingAccount = sub-account the MCC manages. A manager account has write
+  // access to its sub-accounts directly, so linkedAccount is not set: per Google's Destination reference it is only for
+  // accounts reached through an established account link (e.g. a data partner). Sending it with the MCC login makes
+  // Google reject the request with "destinations[0]: This destination is not valid."
   const loginAccountId = loginCustomerId || customerId
-  const dest: Record<string, unknown> = {
+  return {
     loginAccount: { accountId: loginAccountId, accountType: 'GOOGLE_ADS' },
     operatingAccount: { accountId: customerId, accountType: 'GOOGLE_ADS' },
     productDestinationId: userListId
   }
-  // linkedAccount: for MCC, this is the sub-account (customerId) that the MCC has access to via account link.
-  if (loginCustomerId) {
-    dest.linkedAccount = { accountId: customerId, accountType: 'GOOGLE_ADS' }
-  }
-  return dest
 }
 
 function toDataManagerConsentStatus(value?: string): string | undefined {
@@ -951,7 +949,9 @@ export async function handleDataManagerUpdate(
   for (let i = 0; i < payloads.length; i++) {
     const payload = payloads[i]
     const member = buildAudienceMember(payload, idType, features, statsContext)
-    if (!member) continue
+    if (!member) {
+      throw new PayloadValidationError(`Missing or invalid data for ${idType}.`)
+    }
 
     const membership = Array.isArray(audienceMembership) ? audienceMembership[i] : audienceMembership
     if (
@@ -968,6 +968,8 @@ export async function handleDataManagerUpdate(
       membership === false
     ) {
       removeMembers.push(member)
+    } else {
+      throw new PayloadValidationError('Could not determine Operation Type.')
     }
   }
 
@@ -1055,7 +1057,20 @@ export async function handleDataManagerBatchUpdate(
   const removeMembers: IndexedMember[] = []
 
   payloads.forEach((payload, index) => {
-    const member = buildAudienceMember(payload, idType, features, statsContext)
+    // Invalid email/phone throws PayloadValidationError — fail only this payload, not the whole batch.
+    let member: DataManagerAudienceMember | null
+    try {
+      member = buildAudienceMember(payload, idType, features, statsContext)
+    } catch (err) {
+      if (!(err instanceof PayloadValidationError)) throw err
+      multiStatusResponse.setErrorResponseAtIndex(index, {
+        status: 400,
+        errortype: 'PAYLOAD_VALIDATION_FAILED',
+        errormessage: err.message,
+        sent: payload as unknown as JSONLikeObject
+      })
+      return
+    }
     if (!member) {
       multiStatusResponse.setErrorResponseAtIndex(index, {
         status: 400,
@@ -1152,7 +1167,8 @@ export async function getDataManagerListIds(
   request: RequestClient,
   settings: CreateAudienceInput['settings'],
   auth?: CreateAudienceInput['settings']['oauth'],
-  statsContext?: StatsContext
+  statsContext?: StatsContext,
+  page?: string
 ) {
   try {
     if (!auth?.refresh_token) {
@@ -1184,7 +1200,8 @@ export async function getDataManagerListIds(
     try {
       response = await request(`${DATA_MANAGER_BASE_URL}/accountTypes/GOOGLE_ADS/accounts/${customerId}/userLists`, {
         method: 'get',
-        headers
+        headers,
+        ...(page ? { searchParams: { pageToken: page } } : {})
       })
     } catch (err) {
       throwDataManagerError(err)
