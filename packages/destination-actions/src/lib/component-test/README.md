@@ -74,10 +74,10 @@ Write a secret:
 aws-okta exec stage-write -- chamber write -b s3 --backend-s3-bucket segment-secrets-stage action-destinations-component-test ct_mixpanel_project_token '<PROJECT_TOKEN>'
 
 # production
-aws-okta exec prod-admin -- chamber write -b s3 --backend-s3-bucket segment-secrets-production action-destinations-component-test ct_mixpanel_project_token '<PROJECT_TOKEN>'
+aws-okta exec prod-write -- chamber write -b s3 --backend-s3-bucket segment-secrets-production action-destinations-component-test ct_mixpanel_project_token '<PROJECT_TOKEN>'
 ```
 
-The profiles match integrations' `scripts/write-chamber-secret.js`. Single quotes keep `$` or `!` in
+Single quotes keep `$` or `!` in
 the value from expanding. The value lands in shell history: in zsh, `setopt HIST_IGNORE_SPACE` and
 start the command with a space. Check what is there (names only):
 
