@@ -12,9 +12,9 @@ export interface ContactV2 {
 export interface PersonV2 {
   /** Cannot be sent with first_name or last_name. */
   name?: string
-  /** On create, send with last_name. On update, a missing last_name keeps its current value. */
+  /** On create, send with last_name. On update, a missing last_name keeps its current value. '' blanks it out. */
   first_name?: string
-  /** On create, send with first_name. On update, a missing first_name keeps its current value. */
+  /** On create, send with first_name. On update, a missing first_name keeps its current value. '' blanks it out. */
   last_name?: string
   /** RFC 3339 date-time, e.g. 2021-01-01T00:00:00Z. Create only. */
   add_time?: string
@@ -23,12 +23,12 @@ export interface PersonV2 {
   visible_to?: number
   /** Id of a Pipedrive user. */
   owner_id?: number
-  /** Id of an organization. */
-  org_id?: number
-  /** Ids of the person's label options. */
+  /** Id of an organization. null removes the organization. */
+  org_id?: number | null
+  /** Ids of the person's label options. [] removes all labels. */
   label_ids?: number[]
   /** Contact sync only. */
-  job_title?: string
+  job_title?: string | null
   /** Campaigns only. Can be changed once. */
   marketing_status?: MarketingStatus
   /** Email tracking consent setting only. */
@@ -36,9 +36,9 @@ export interface PersonV2 {
   /** Email tracking consent setting only. */
   track_click?: TrackingConsent
   /** YYYY-MM-DD, e.g. 2000-12-31, per Pipedrive's response example (no documented rule). Contact sync only. */
-  birthday?: string
+  birthday?: string | null
   /** Up to NOTES_MAX_LENGTH characters. Contact sync only. */
-  notes?: string
+  notes?: string | null
   /** Keyed by the field's 40-character hash. null clears a value. */
   custom_fields?: Record<string, unknown>
 }

@@ -5,6 +5,7 @@ import {
   createOrUpdatePersonByIdV2,
   hasContent,
   hasValue,
+  isEmpty,
   toChoice,
   toContacts,
   toId,
@@ -218,6 +219,52 @@ describe('buildPersonV2', () => {
     expect(buildPersonV2({ match_value: 'u1' }, PERSON_ID)).toEqual({})
   })
 
+  it.each([null, '', []])('on update, blanks out standard fields in custom_fields set to %j', (empty: unknown) => {
+    const keys = ['last_name', 'email', 'phone', 'org_id', 'label_ids', 'job_title', 'birthday', 'notes']
+    const payload: Payload = { match_value: 'u1', custom_fields: Object.fromEntries(keys.map((key) => [key, empty])) }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({
+      last_name: '',
+      emails: [],
+      phones: [],
+      org_id: null,
+      label_ids: [],
+      job_title: null,
+      birthday: null,
+      notes: null
+    })
+  })
+
+  it('on create, leaves out standard fields in custom_fields that are empty', () => {
+    const payload: Payload = {
+      match_value: 'u1',
+      custom_fields: { first_name: null, email: [], phone: '', org_id: null, label: [], job_title: [], notes: '' }
+    }
+
+    expect(buildPersonV2(payload, null)).toEqual({})
+  })
+
+  it('does not blank out a field that has a value of its own', () => {
+    const payload: Payload = { match_value: 'u1', email: ['ann@example.com'], custom_fields: { email: null } }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({ emails: [{ value: 'ann@example.com', primary: true }] })
+  })
+
+  it('sends label ids when one label key is empty and the other has ids', () => {
+    const payload: Payload = { match_value: 'u1', custom_fields: { label: null, label_ids: [4] } }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({ label_ids: [4] })
+  })
+
+  it('does not blank out fields that Pipedrive v2 cannot clear', () => {
+    const payload: Payload = {
+      match_value: 'u1',
+      custom_fields: { name: null, owner_id: null, visible_to: '', marketing_status: null, track_open: '' }
+    }
+
+    expect(buildPersonV2(payload, PERSON_ID)).toEqual({})
+  })
+
   it.each([
     [{ job_title: { a: 1 } }, 'job_title must be text.'],
     [{ marketing_status: 'maybe' }, 'marketing_status must be one of: no_consent, unsubscribed, subscribed, archived.'],
@@ -330,6 +377,22 @@ describe('toNames', () => {
     expect(toNames({ last_name: 'Smith' }, false)).toEqual({ last_name: 'Smith' })
   })
 
+  it('on update, blanks out an empty part with an empty string', () => {
+    expect(toNames({ first_name: null }, false)).toEqual({ first_name: '' })
+    expect(toNames({ last_name: [] }, false)).toEqual({ last_name: '' })
+    expect(toNames({ first_name: '', last_name: 'Smith' }, false)).toEqual({ first_name: '', last_name: 'Smith' })
+  })
+
+  it('on update, sends neither part when both are empty, because Pipedrive rejects that', () => {
+    expect(toNames({ first_name: null, last_name: '' }, false)).toEqual({})
+    expect(toNames({ name: 'Ann Smith', first_name: null, last_name: null }, false)).toEqual({ name: 'Ann Smith' })
+  })
+
+  it('on create, leaves out an empty part', () => {
+    expect(toNames({ first_name: 'Ann', last_name: null }, true)).toEqual({ first_name: 'Ann', last_name: '' })
+    expect(toNames({ first_name: [], last_name: null }, true)).toEqual({})
+  })
+
   it('throws when a name part is not text', () => {
     expect(() => toNames({ first_name: { a: 1 } }, true)).toThrow('first_name must be text.')
     expect(() => toNames({ name: ['Ann'] }, true)).toThrow('name must be text.')
@@ -423,6 +486,16 @@ describe('toNotes', () => {
 
   it('rejects notes over the maximum length', () => {
     expect(() => toNotes('x'.repeat(10001))).toThrow('notes must be 10000 characters or fewer.')
+  })
+})
+
+describe('isEmpty', () => {
+  it.each([null, '', []])('is true for %j', (value: unknown) => {
+    expect(isEmpty(value)).toBe(true)
+  })
+
+  it.each([undefined, ' ', 0, false, [''], {}])('is false for %j', (value: unknown) => {
+    expect(isEmpty(value)).toBe(false)
   })
 })
 

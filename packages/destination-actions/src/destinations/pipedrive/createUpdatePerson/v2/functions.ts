@@ -22,22 +22,28 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
     ...newPersonMatch
   }
 
-  const names = toNames(fields, personId === null)
-  const emails = toContacts('email', fields.email)
-  const phones = toContacts('phone', fields.phone)
+  const isCreate = personId === null
+  // On update, null, '' or [] blanks out the field, sent as the empty value Pipedrive v2 accepts for it.
+  const clearTo = <T>(empty: T): T | undefined => (isCreate ? undefined : empty)
+
+  const names = toNames(fields, isCreate)
+  const emails = isEmpty(fields.email) ? clearTo<ContactV2[]>([]) : toContacts('email', fields.email)
+  const phones = isEmpty(fields.phone) ? clearTo<ContactV2[]>([]) : toContacts('phone', fields.phone)
   // Pipedrive v2 only accepts add_time when creating a person, and needs it in RFC 3339 format.
   const addTime = personId ? undefined : toRfc3339(fields.add_time)
   const visibleTo = toInteger(fields.visible_to)
   const ownerId = toId('owner_id', fields.owner_id)
-  const orgId = toId('org_id', fields.org_id)
-  const labelIds = toLabelIds(fields.label, fields.label_ids)
-  const jobTitle = toText('job_title', fields.job_title)
+  const orgId = isEmpty(fields.org_id) ? clearTo(null) : toId('org_id', fields.org_id)
+  const labelIds =
+    toLabelIds(fields.label, fields.label_ids) ??
+    (isEmpty(fields.label) || isEmpty(fields.label_ids) ? clearTo<number[]>([]) : undefined)
+  const jobTitle = isEmpty(fields.job_title) ? clearTo(null) : toText('job_title', fields.job_title)
   const marketingStatus = toChoice('marketing_status', fields.marketing_status, MARKETING_STATUSES)
   const trackOpen = toChoice('track_open', fields.track_open, TRACKING_CONSENTS)
   const trackClick = toChoice('track_click', fields.track_click, TRACKING_CONSENTS)
   // Pipedrive does not document a birthday format (its example is YYYY-MM-DD), so the value is sent as given.
-  const birthday = toText('birthday', fields.birthday)
-  const notes = toNotes(fields.notes)
+  const birthday = isEmpty(fields.birthday) ? clearTo(null) : toText('birthday', fields.birthday)
+  const notes = isEmpty(fields.notes) ? clearTo(null) : toNotes(fields.notes)
   const customFields = Object.fromEntries(Object.entries(fields).filter(([key]) => !NON_CUSTOM_KEYS.includes(key)))
 
   return {
@@ -92,24 +98,72 @@ export function toContacts(key: string, value: unknown): ContactV2[] | undefined
   return contacts.length > 0 ? contacts : undefined
 }
 
-// Pipedrive v2 takes either name, or first_name and last_name, never both.
-// first_name and last_name together win over name, and name wins over a lone part.
-// A lone part with no name is paired with an empty part on create, because create needs both.
-// On update it is sent alone, which changes only that part.
+/**
+ * Pipedrive v2 takes either name, or first_name and last_name, never both.
+ * first_name and last_name together win over name, and name wins over a lone part.
+ * A lone part with no name is paired with an empty part on create, because create needs both.
+ * On update it is sent alone, which changes only that part.
+ *
+ * Blanking out a name part (first_name or last_name set to null, '' or [] in custom_fields):
+ * - On create, the empty part is left out. There is nothing to blank out.
+ * - On update, the empty part is sent as ''. Pipedrive v2 blanks out that part. It rejects null.
+ *   Example: { first_name: null } sends { first_name: '' }, so 'Ann Smith' becomes 'Smith'.
+ * - The other rules still apply to an empty part. With the other part set, both are sent:
+ *   { first_name: null, last_name: 'Lee' } sends { first_name: '', last_name: 'Lee' }.
+ *   With name set and no other part, name wins and the empty part is not sent.
+ * - Pipedrive rejects both parts empty, so if both are empty neither part is sent.
+ *   name is sent if it has a value, otherwise nothing is sent.
+ * - name itself cannot be blanked out: Pipedrive requires it. An empty name is not sent.
+ */
 export function toNames(
   fields: Record<string, unknown>,
   isCreate: boolean
 ): Pick<PersonV2, 'name' | 'first_name' | 'last_name'> {
-  const firstName = toText('first_name', fields.first_name)
-  const lastName = toText('last_name', fields.last_name)
-  if (firstName !== undefined && lastName !== undefined) return { first_name: firstName, last_name: lastName }
+  const toNamePart = (key: string): string | undefined => {
+    if (!isEmpty(fields[key])) {
+      // The part has a value: send it as text.
+      return toText(key, fields[key])
+    } else if (isCreate) {
+      // Create, empty part: leave it out. There is nothing to blank out.
+      return undefined
+    } else {
+      // Update, empty part: send '' to blank it out. Pipedrive v2 rejects null.
+      return ''
+    }
+  }
+
+  let firstName = toNamePart('first_name')
+  let lastName = toNamePart('last_name')
+
+  if (firstName === '' && lastName === '') {
+    // Update, both parts empty: Pipedrive rejects this, so send neither part.
+    firstName = undefined
+    lastName = undefined
+  }
+
+  if (firstName !== undefined && lastName !== undefined) {
+    // Both parts: send both. They win over name.
+    return { first_name: firstName, last_name: lastName }
+  }
 
   const name = toText('name', fields.name)
-  if (name !== undefined) return { name }
-  if (firstName === undefined && lastName === undefined) return {}
-  if (isCreate) return { first_name: firstName ?? '', last_name: lastName ?? '' }
 
-  return firstName !== undefined ? { first_name: firstName } : { last_name: lastName }
+  if (name !== undefined) {
+    // name, with one part or no part: send name. It wins over a lone part.
+    return { name }
+  } else if (firstName === undefined && lastName === undefined) {
+    // No name and no part: send nothing.
+    return {}
+  } else if (isCreate) {
+    // Create, one part and no name: pair the part with '', because create needs both parts.
+    return { first_name: firstName ?? '', last_name: lastName ?? '' }
+  } else if (firstName !== undefined) {
+    // Update, only first_name: send it alone. Pipedrive keeps the current last_name.
+    return { first_name: firstName }
+  } else {
+    // Update, only last_name: send it alone. Pipedrive keeps the current first_name.
+    return { last_name: lastName }
+  }
 }
 
 export function toText(key: string, value: unknown): string | undefined {
@@ -148,6 +202,10 @@ export function toNotes(value: unknown): string | undefined {
     throw new PayloadValidationError(`notes must be ${NOTES_MAX_LENGTH} characters or fewer.`)
   }
   return notes
+}
+
+export function isEmpty(value: unknown): boolean {
+  return value === null || value === '' || (Array.isArray(value) && value.length === 0)
 }
 
 export function hasValue(value: unknown): boolean {

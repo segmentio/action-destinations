@@ -92,6 +92,32 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('blanks out standard fields set to null in custom_fields when updating a person', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [PERSON_ID])
+    const update = nock(base)
+      .patch(`/persons/${PERSON_ID}`, {
+        last_name: '',
+        emails: [],
+        phones: [],
+        org_id: null,
+        label_ids: [],
+        notes: null
+      })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        custom_fields: { last_name: null, email: null, phone: '', org_id: null, label_ids: [], notes: null }
+      }
+    })
+
+    expect(update.isDone()).toBe(true)
+  })
+
   it('rejects an invalid value and writes nothing', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = mockCreate(2, '/persons')
