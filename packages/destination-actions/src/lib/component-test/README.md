@@ -67,16 +67,19 @@ Partner sandbox credentials live in the `action-destinations-component-test` cha
 there. The key is the variable name in lower case: `CT_MIXPANEL_PROJECT_TOKEN` is
 `ct_mixpanel_project_token`. Use sandbox accounts only; the fixtures send real requests.
 
-Write a secret. It prompts for the value, so it stays out of shell history and the process list:
+Write a secret:
 
 ```bash
-read -rs CT_VALUE && printf %s "$CT_VALUE" | \
-  aws-okta exec stage-write -- chamber write -b s3 --backend-s3-bucket segment-secrets-stage \
-    action-destinations-component-test ct_mixpanel_project_token - ; unset CT_VALUE
+# stage
+aws-okta exec stage-write -- chamber write -b s3 --backend-s3-bucket segment-secrets-stage action-destinations-component-test ct_mixpanel_project_token '<PROJECT_TOKEN>'
+
+# production
+aws-okta exec prod-admin -- chamber write -b s3 --backend-s3-bucket segment-secrets-production action-destinations-component-test ct_mixpanel_project_token '<PROJECT_TOKEN>'
 ```
 
-For production, use `prod-admin` and `segment-secrets-production` (integrations'
-`scripts/write-chamber-secret.js` uses the same profiles). Check what is there (names only):
+The profiles match integrations' `scripts/write-chamber-secret.js`. Single quotes keep `$` or `!` in
+the value from expanding. The value lands in shell history: in zsh, `setopt HIST_IGNORE_SPACE` and
+start the command with a space. Check what is there (names only):
 
 ```bash
 aws-okta exec stage-write -- chamber list -b s3 --backend-s3-bucket segment-secrets-stage \
