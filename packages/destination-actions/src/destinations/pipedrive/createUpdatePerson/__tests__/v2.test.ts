@@ -72,6 +72,26 @@ describe('Pipedrive.createUpdatePerson (API v2)', () => {
     expect(create.isDone()).toBe(true)
   })
 
+  it('sends owner_id, org_id and label_ids from custom_fields as integers', async () => {
+    mockLookup(2, 'personField', 'id', 'u1', [])
+    const create = nock(base)
+      .post('/persons', { name: 'Ann', owner_id: 9, org_id: 7, label_ids: [15, 14] })
+      .query({ api_token: API_KEY })
+      .reply(200)
+
+    await testDestination.testAction('createUpdatePerson', {
+      settings,
+      features,
+      mapping: {
+        match_value: 'u1',
+        name: 'Ann',
+        custom_fields: { owner_id: '9', org_id: 7, label: '15', label_ids: [14, 'Hot lead'] }
+      }
+    })
+
+    expect(create.isDone()).toBe(true)
+  })
+
   it('rejects an invalid value and writes nothing', async () => {
     mockLookup(2, 'personField', 'id', 'u1', [])
     const create = mockCreate(2, '/persons')

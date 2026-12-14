@@ -12,8 +12,8 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
       : undefined
 
   // v1 sent fields flat, so standard fields may be in custom_fields. v2 rejects them there, so they are hoisted.
-  // Hoisted: name, first_name, last_name, email, phone, add_time, visible_to, job_title,
-  //   marketing_status, track_open, track_click, birthday, notes.
+  // Hoisted: name, first_name, last_name, email, phone, add_time, visible_to, owner_id, org_id,
+  //   label, label_ids, job_title, marketing_status, track_open, track_click, birthday, notes.
   // Not hoisted (dropped from custom_fields): postal_address, im. Their v1 text format is not supported in v2.
   // Later entries win: custom_fields, then the action's own fields, then the new person's match value.
   const fields: Record<string, unknown> = {
@@ -28,6 +28,9 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
   // Pipedrive v2 only accepts add_time when creating a person, and needs it in RFC 3339 format.
   const addTime = personId ? undefined : toRfc3339(fields.add_time)
   const visibleTo = toInteger(fields.visible_to)
+  const ownerId = toId('owner_id', fields.owner_id)
+  const orgId = toId('org_id', fields.org_id)
+  const labelIds = toLabelIds(fields.label, fields.label_ids)
   const jobTitle = toText('job_title', fields.job_title)
   const marketingStatus = toChoice('marketing_status', fields.marketing_status, MARKETING_STATUSES)
   const trackOpen = toChoice('track_open', fields.track_open, TRACKING_CONSENTS)
@@ -43,6 +46,9 @@ export function buildPersonV2(payload: Payload, personId: number | null): Person
     ...(phones !== undefined ? { phones } : undefined),
     ...(addTime !== undefined ? { add_time: addTime } : undefined),
     ...(visibleTo !== undefined ? { visible_to: visibleTo } : undefined),
+    ...(ownerId !== undefined ? { owner_id: ownerId } : undefined),
+    ...(orgId !== undefined ? { org_id: orgId } : undefined),
+    ...(labelIds !== undefined ? { label_ids: labelIds } : undefined),
     ...(jobTitle !== undefined ? { job_title: jobTitle } : undefined),
     ...(marketingStatus !== undefined ? { marketing_status: marketingStatus } : undefined),
     ...(trackOpen !== undefined ? { track_open: trackOpen } : undefined),
@@ -110,6 +116,23 @@ export function toText(key: string, value: unknown): string | undefined {
   if (!hasValue(value)) return undefined
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value)
   throw new PayloadValidationError(`${key} must be text.`)
+}
+
+// Pipedrive fails the event when the record does not exist.
+export function toId(key: string, value: unknown): number | undefined {
+  if (!hasValue(value)) return undefined
+  const id = toInteger(value)
+  if (id === undefined) throw new PayloadValidationError(`${key} must be a whole number.`)
+  return id
+}
+
+// Label ids only. Pipedrive fails the event when a label does not exist.
+export function toLabelIds(...values: unknown[]): number[] | undefined {
+  const ids = values
+    .flatMap((value) => (Array.isArray(value) ? value : [value]))
+    .map((item) => toInteger(item))
+    .filter((id): id is number => id !== undefined && id > 0)
+  return ids.length > 0 ? ids : undefined
 }
 
 export function toChoice<T extends string>(key: string, value: unknown, choices: readonly T[]): T | undefined {

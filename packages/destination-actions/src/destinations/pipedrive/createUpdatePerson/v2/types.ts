@@ -21,6 +21,12 @@ export interface PersonV2 {
   emails?: ContactV2[]
   phones?: ContactV2[]
   visible_to?: number
+  /** Id of a Pipedrive user. */
+  owner_id?: number
+  /** Id of an organization. */
+  org_id?: number
+  /** Ids of the person's label options. */
+  label_ids?: number[]
   /** Contact sync only. */
   job_title?: string
   /** Campaigns only. Can be changed once. */

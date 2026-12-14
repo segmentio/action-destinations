@@ -7,6 +7,8 @@ import {
   hasValue,
   toChoice,
   toContacts,
+  toId,
+  toLabelIds,
   toNames,
   toNotes,
   toRfc3339,
@@ -177,17 +179,29 @@ describe('buildPersonV2', () => {
     expect(buildPersonV2(payload, null)).toEqual({ custom_fields: { [CUSTOM_KEY]: 'Gold' } })
   })
 
-  // Pipedrive's v2 API accepts owner, organization and labels, but this action does not support them yet.
-  // Support may be added later. Until then they are in NON_CUSTOM_KEYS, so they are stripped from
-  // custom_fields instead of being sent inside it, where Pipedrive would reject the whole request.
-  it('strips owner_id, org_id, label and label_ids from custom_fields', () => {
+  it('moves owner_id, org_id, label and label_ids out of custom_fields', () => {
     const payload: Payload = {
       match_value: 'u1',
       name: 'Ann',
-      custom_fields: { owner_id: 9, org_id: '7', label: ['4'], label_ids: [4], [CUSTOM_KEY]: 'Gold' }
+      custom_fields: { owner_id: 9, org_id: '7', label: '5', label_ids: [4], [CUSTOM_KEY]: 'Gold' }
     }
 
-    expect(buildPersonV2(payload, null)).toEqual({ name: 'Ann', custom_fields: { [CUSTOM_KEY]: 'Gold' } })
+    expect(buildPersonV2(payload, null)).toEqual({
+      name: 'Ann',
+      owner_id: 9,
+      org_id: 7,
+      label_ids: [5, 4],
+      custom_fields: { [CUSTOM_KEY]: 'Gold' }
+    })
+  })
+
+  it('fails when owner_id or org_id is not a whole number', () => {
+    expect(() => buildPersonV2({ match_value: 'u1', custom_fields: { owner_id: 'abc' } }, null)).toThrow(
+      'owner_id must be a whole number.'
+    )
+    expect(() => buildPersonV2({ match_value: 'u1', custom_fields: { org_id: 'Acme' } }, null)).toThrow(
+      'org_id must be a whole number.'
+    )
   })
 
   it('keeps null custom field values so they can be cleared, and drops empty standard fields', () => {
@@ -338,6 +352,40 @@ describe('toText', () => {
   it('rejects objects and lists', () => {
     expect(() => toText('job_title', { a: 1 })).toThrow('job_title must be text.')
     expect(() => toText('job_title', ['Engineer'])).toThrow('job_title must be text.')
+  })
+})
+
+describe('toId', () => {
+  it('returns undefined when there is no value', () => {
+    expect(toId('org_id', undefined)).toBeUndefined()
+    expect(toId('org_id', null)).toBeUndefined()
+    expect(toId('org_id', '')).toBeUndefined()
+  })
+
+  it('returns a whole number or whole-number text as an integer', () => {
+    expect(toId('org_id', 7)).toBe(7)
+    expect(toId('org_id', ' 7 ')).toBe(7)
+  })
+
+  it('throws for a value that is not a whole number', () => {
+    expect(() => toId('owner_id', 'abc')).toThrow('owner_id must be a whole number.')
+    expect(() => toId('owner_id', 1.5)).toThrow('owner_id must be a whole number.')
+    expect(() => toId('org_id', { value: 7 })).toThrow('org_id must be a whole number.')
+  })
+})
+
+describe('toLabelIds', () => {
+  it('returns undefined when there are no label ids', () => {
+    expect(toLabelIds(undefined, null)).toBeUndefined()
+    expect(toLabelIds('', [' '], [])).toBeUndefined()
+  })
+
+  it('joins single values and arrays, and changes whole-number text to integers', () => {
+    expect(toLabelIds(' 5 ', [4, '6'])).toEqual([5, 4, 6])
+  })
+
+  it('drops values that are not positive whole numbers', () => {
+    expect(toLabelIds('Hot lead', [4, 0, -1, 1.5, { id: 5 }, true])).toEqual([4])
   })
 })
 

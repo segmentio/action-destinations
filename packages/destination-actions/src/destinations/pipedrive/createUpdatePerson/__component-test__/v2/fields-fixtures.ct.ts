@@ -75,48 +75,67 @@ function fixtureD3(): CTFixture {
 }
 
 /*
- * Sends standard Person keys inside custom_fields. v2 moves email, phone and visible_to to the top level.
- * It does not send org_id, label_ids, or the text postal_address and im.
+ * Sends standard Person keys inside custom_fields. v2 moves email, phone, visible_to, owner_id, org_id
+ * and label ids to the top level. A label name is not an id, so it is dropped.
+ * It does not send the text postal_address and im.
  */
 function fixtureD4(): CTFixture {
   const description = describe('D4', VERSION, 'Creating a Person moves standard keys out of custom_fields')
   const name = testName('D4', VERSION)
   const personEmail = email('D4', VERSION)
   const phone = '+15555550401'
+  const labelName = 'Hot lead'
+  // The before hook sets these. The runner reads expect after the before hook.
+  const seeded = { ownerId: 0, orgId: 0, labelId: 0 }
   return {
     description,
     mode: 'single',
     subscribe,
-    // Create an organization. The test confirms that the Person does not join it.
-    before: async (ctx) => ({ orgId: String(await seedOrganization(ctx, `CT Org D4 v${VERSION}`)) }),
+    // Get the current user and the label id, and create an organization for the Person to join.
+    before: async (ctx) => {
+      const base = `https://${ctx.settings.domain}.pipedrive.com/api`
+      const me = await ctx.request<{ data: { id: number } }>(`${base}/v1/users/me`)
+      const fields = await ctx.request<{
+        data: { field_code: string; options?: { id: number; label: string }[] | null }[]
+      }>(`${base}/v2/personFields?limit=500`)
+      const labelOptions = fields.data.data.find((field) => field.field_code === 'label_ids')?.options ?? []
+      seeded.ownerId = me.data.data.id
+      seeded.orgId = await seedOrganization(ctx, `CT Org D4 v${VERSION}`)
+      seeded.labelId = labelOptions.find((option) => option.label === labelName)?.id ?? 0
+      return { ownerId: String(seeded.ownerId), orgId: String(seeded.orgId), labelId: String(seeded.labelId) }
+    },
     event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),
     mapping: {
       custom_fields: {
         email: personEmail,
         phone,
         visible_to: '3',
+        owner_id: '$before:ownerId',
         org_id: '$before:orgId',
-        label_ids: [999999901],
+        label: '$before:labelId',
+        label_ids: [labelName],
         postal_address: '1 Main St, Springfield',
         im: 'ct-d4-im'
       }
     },
     features,
-    expect: {
-      status: 'success',
-      exchange: create,
-      exchangeCount: 2,
-      jsonContains: {
-        success: true,
-        data: {
-          name,
-          emails: [{ value: personEmail, primary: true }],
-          phones: [{ value: phone, primary: true }],
-          visible_to: 3,
-          org_id: null,
-          label_ids: [],
-          postal_address: '$absent',
-          im: '$absent'
+    get expect(): CTExpectation {
+      return {
+        status: 'success',
+        exchange: create,
+        jsonContains: {
+          success: true,
+          data: {
+            name,
+            emails: [{ value: personEmail, primary: true }],
+            phones: [{ value: phone, primary: true }],
+            visible_to: 3,
+            owner_id: seeded.ownerId,
+            org_id: seeded.orgId,
+            label_ids: [seeded.labelId],
+            postal_address: '$absent',
+            im: '$absent'
+          }
         }
       }
     },
