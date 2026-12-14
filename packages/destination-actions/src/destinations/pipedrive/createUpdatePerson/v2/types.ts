@@ -1,8 +1,15 @@
-import type { MARKETING_STATUSES, TRACKING_CONSENTS } from './constants'
+import type { ADDRESS_PARTS, MARKETING_STATUSES, NON_CUSTOM_KEYS, TRACKING_CONSENTS } from './constants'
 
 export type MarketingStatus = typeof MARKETING_STATUSES[number]
 
 export type TrackingConsent = typeof TRACKING_CONSENTS[number]
+
+export type NonCustomKey = typeof NON_CUSTOM_KEYS[number]
+
+/** The values of the NON_CUSTOM_KEYS keys in an event. */
+export type NonCustomFields = Partial<Record<NonCustomKey, unknown>>
+
+export type AddressPart = typeof ADDRESS_PARTS[number]
 
 export interface ContactV2 {
   value: string

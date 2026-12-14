@@ -196,12 +196,15 @@ describe('buildPersonV2', () => {
     })
   })
 
-  it('fails when owner_id or org_id is not a whole number', () => {
+  it('fails when owner_id or org_id is not a positive whole number', () => {
     expect(() => buildPersonV2({ match_value: 'u1', custom_fields: { owner_id: 'abc' } }, null)).toThrow(
-      'owner_id must be a whole number.'
+      'owner_id must be a positive whole number.'
     )
     expect(() => buildPersonV2({ match_value: 'u1', custom_fields: { org_id: 'Acme' } }, null)).toThrow(
-      'org_id must be a whole number.'
+      'org_id must be a positive whole number.'
+    )
+    expect(() => buildPersonV2({ match_value: 'u1', custom_fields: { owner_id: 0 } }, PERSON_ID)).toThrow(
+      'owner_id must be a positive whole number.'
     )
   })
 
@@ -352,62 +355,56 @@ describe('toContacts', () => {
 
 describe('toNames', () => {
   it('returns nothing when no name is set', () => {
-    expect(toNames({}, true)).toEqual({})
-    expect(toNames({ name: '', first_name: '', last_name: '' }, false)).toEqual({})
+    expect(toNames(undefined, undefined, undefined, true)).toEqual({})
+    expect(toNames('', '', '', false)).toEqual({})
   })
 
   it('returns name when no first_name or last_name is set', () => {
-    expect(toNames({ name: 'Ann Smith' }, true)).toEqual({ name: 'Ann Smith' })
-    expect(toNames({ name: 'Ann Smith' }, false)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', undefined, undefined, true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', undefined, undefined, false)).toEqual({ name: 'Ann Smith' })
   })
 
   it('returns first_name and last_name instead of name when both are set', () => {
-    expect(toNames({ name: 'Ann Smith', first_name: 'Ann', last_name: 'Smith' }, true)).toEqual({
-      first_name: 'Ann',
-      last_name: 'Smith'
-    })
-    expect(toNames({ name: 'Ann Smith', first_name: 'Ann', last_name: 'Smith' }, false)).toEqual({
-      first_name: 'Ann',
-      last_name: 'Smith'
-    })
+    expect(toNames('Ann Smith', 'Ann', 'Smith', true)).toEqual({ first_name: 'Ann', last_name: 'Smith' })
+    expect(toNames('Ann Smith', 'Ann', 'Smith', false)).toEqual({ first_name: 'Ann', last_name: 'Smith' })
   })
 
   it('returns name instead of a lone first_name or last_name', () => {
-    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, true)).toEqual({ name: 'Ann Smith' })
-    expect(toNames({ name: 'Ann Smith', last_name: 'Smith' }, true)).toEqual({ name: 'Ann Smith' })
-    expect(toNames({ name: 'Ann Smith', first_name: 'Ann' }, false)).toEqual({ name: 'Ann Smith' })
-    expect(toNames({ name: 'Ann Smith', last_name: 'Smith' }, false)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', 'Ann', undefined, true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', undefined, 'Smith', true)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', 'Ann', undefined, false)).toEqual({ name: 'Ann Smith' })
+    expect(toNames('Ann Smith', undefined, 'Smith', false)).toEqual({ name: 'Ann Smith' })
   })
 
   it('on create without name, pairs a lone first_name or last_name with an empty part', () => {
-    expect(toNames({ first_name: 'Ann' }, true)).toEqual({ first_name: 'Ann', last_name: '' })
-    expect(toNames({ last_name: 'Smith' }, true)).toEqual({ first_name: '', last_name: 'Smith' })
+    expect(toNames(undefined, 'Ann', undefined, true)).toEqual({ first_name: 'Ann', last_name: '' })
+    expect(toNames(undefined, undefined, 'Smith', true)).toEqual({ first_name: '', last_name: 'Smith' })
   })
 
   it('on update without name, returns a lone first_name or last_name', () => {
-    expect(toNames({ first_name: 'Ann' }, false)).toEqual({ first_name: 'Ann' })
-    expect(toNames({ last_name: 'Smith' }, false)).toEqual({ last_name: 'Smith' })
+    expect(toNames(undefined, 'Ann', undefined, false)).toEqual({ first_name: 'Ann' })
+    expect(toNames(undefined, undefined, 'Smith', false)).toEqual({ last_name: 'Smith' })
   })
 
   it('on update, blanks out an empty part with an empty string', () => {
-    expect(toNames({ first_name: null }, false)).toEqual({ first_name: '' })
-    expect(toNames({ last_name: [] }, false)).toEqual({ last_name: '' })
-    expect(toNames({ first_name: '', last_name: 'Smith' }, false)).toEqual({ first_name: '', last_name: 'Smith' })
+    expect(toNames(undefined, null, undefined, false)).toEqual({ first_name: '' })
+    expect(toNames(undefined, undefined, [], false)).toEqual({ last_name: '' })
+    expect(toNames(undefined, '', 'Smith', false)).toEqual({ first_name: '', last_name: 'Smith' })
   })
 
   it('on update, sends neither part when both are empty, because Pipedrive rejects that', () => {
-    expect(toNames({ first_name: null, last_name: '' }, false)).toEqual({})
-    expect(toNames({ name: 'Ann Smith', first_name: null, last_name: null }, false)).toEqual({ name: 'Ann Smith' })
+    expect(toNames(undefined, null, '', false)).toEqual({})
+    expect(toNames('Ann Smith', null, null, false)).toEqual({ name: 'Ann Smith' })
   })
 
   it('on create, leaves out an empty part', () => {
-    expect(toNames({ first_name: 'Ann', last_name: null }, true)).toEqual({ first_name: 'Ann', last_name: '' })
-    expect(toNames({ first_name: [], last_name: null }, true)).toEqual({})
+    expect(toNames(undefined, 'Ann', null, true)).toEqual({ first_name: 'Ann', last_name: '' })
+    expect(toNames(undefined, [], null, true)).toEqual({})
   })
 
   it('throws when a name part is not text', () => {
-    expect(() => toNames({ first_name: { a: 1 } }, true)).toThrow('first_name must be text.')
-    expect(() => toNames({ name: ['Ann'] }, true)).toThrow('name must be text.')
+    expect(() => toNames(undefined, { a: 1 }, undefined, true)).toThrow('first_name must be text.')
+    expect(() => toNames(['Ann'], undefined, undefined, true)).toThrow('name must be text.')
   })
 })
 
@@ -443,9 +440,16 @@ describe('toId', () => {
   })
 
   it('throws for a value that is not a whole number', () => {
-    expect(() => toId('owner_id', 'abc')).toThrow('owner_id must be a whole number.')
-    expect(() => toId('owner_id', 1.5)).toThrow('owner_id must be a whole number.')
-    expect(() => toId('org_id', { value: 7 })).toThrow('org_id must be a whole number.')
+    expect(() => toId('owner_id', 'abc')).toThrow('owner_id must be a positive whole number.')
+    expect(() => toId('owner_id', 1.5)).toThrow('owner_id must be a positive whole number.')
+    expect(() => toId('org_id', { value: 7 })).toThrow('org_id must be a positive whole number.')
+  })
+
+  it('throws for zero and negative ids', () => {
+    expect(() => toId('owner_id', 0)).toThrow('owner_id must be a positive whole number.')
+    expect(() => toId('owner_id', '0')).toThrow('owner_id must be a positive whole number.')
+    expect(() => toId('org_id', -5)).toThrow('org_id must be a positive whole number.')
+    expect(() => toId('org_id', ' -5 ')).toThrow('org_id must be a positive whole number.')
   })
 })
 
