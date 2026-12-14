@@ -12,7 +12,7 @@ const create = { method: 'POST', url: '/api/v2/persons' }
  * and the framework's error expectation allows no partner request. Unit tests cover them.
  * E4 runs on v1 only. On v2 an option label is changed to its id, and G1 covers that.
  */
-const fixtures: CTFixture[] = [fixtureE3(), fixtureE5()]
+const fixtures: CTFixture[] = [fixtureE3(), fixtureE5(), fixtureE6()]
 
 // Sends an unknown key in custom_fields. v2 sends it in custom_fields, and Pipedrive rejects it.
 function fixtureE3(): CTFixture {
@@ -59,6 +59,29 @@ function fixtureE5(): CTFixture {
       exchange: { method: 'GET', url: '/api/v2/itemSearch/field' },
       exchangeCount: 1,
       jsonContains: { success: false, error: "Field with code 'not_a_field' not found for person" }
+    }
+  }
+}
+
+// Sends a label id that does not exist. The action does not check labels, so Pipedrive rejects it. v1 ignored it.
+function fixtureE6(): CTFixture {
+  const description = describe('E6', VERSION, 'Creating a Person fails with 400 when a label id does not exist')
+  return {
+    description,
+    mode: 'single',
+    subscribe,
+    event: createCTEvent('identify', undefined, {
+      userId: UNKNOWN_PERSON_ID,
+      traits: { name: testName('E6', VERSION) }
+    }),
+    mapping: { custom_fields: { label_ids: [999999901] } },
+    features,
+    expect: {
+      status: 'failure',
+      httpStatus: 400,
+      exchange: create,
+      exchangeCount: 2,
+      jsonContains: { success: false, error: 'Validation failed: label_ids: Label not found.' }
     }
   }
 }
