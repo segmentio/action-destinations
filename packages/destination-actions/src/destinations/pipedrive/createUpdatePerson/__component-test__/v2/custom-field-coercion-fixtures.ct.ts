@@ -8,6 +8,7 @@ import {
   deleteOrganization,
   deletePerson,
   describe,
+  getOwnerId,
   seedOrganization,
   seedPerson,
   subscribe,
@@ -45,10 +46,7 @@ function fixtureG1(): CTFixture {
     subscribe,
     // Get the current user, and create an organization and a Person to link to.
     before: async (ctx) => {
-      const me = await ctx.request<{ data: { id: number } }>(
-        `https://${ctx.settings.domain}.pipedrive.com/api/v1/users/me`
-      )
-      seeded.userId = me.data.data.id
+      seeded.userId = await getOwnerId(ctx)
       seeded.orgId = await seedOrganization(ctx, `CT Org G1 v${VERSION}`)
       seeded.linkedPersonId = await seedPerson(ctx, { name: testName('G1', VERSION, 'Linked') })
       return {

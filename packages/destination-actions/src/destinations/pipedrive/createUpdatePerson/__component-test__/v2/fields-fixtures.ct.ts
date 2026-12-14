@@ -9,6 +9,8 @@ import {
   deletePerson,
   describe,
   email,
+  getLabelId,
+  getOwnerId,
   seedOrganization,
   subscribe,
   testName,
@@ -93,15 +95,9 @@ function fixtureD4(): CTFixture {
     subscribe,
     // Get the current user and the label id, and create an organization for the Person to join.
     before: async (ctx) => {
-      const base = `https://${ctx.settings.domain}.pipedrive.com/api`
-      const me = await ctx.request<{ data: { id: number } }>(`${base}/v1/users/me`)
-      const fields = await ctx.request<{
-        data: { field_code: string; options?: { id: number; label: string }[] | null }[]
-      }>(`${base}/v2/personFields?limit=500`)
-      const labelOptions = fields.data.data.find((field) => field.field_code === 'label_ids')?.options ?? []
-      seeded.ownerId = me.data.data.id
+      seeded.ownerId = await getOwnerId(ctx)
       seeded.orgId = await seedOrganization(ctx, `CT Org D4 v${VERSION}`)
-      seeded.labelId = labelOptions.find((option) => option.label === labelName)?.id ?? 0
+      seeded.labelId = await getLabelId(ctx, labelName)
       return { ownerId: String(seeded.ownerId), orgId: String(seeded.orgId), labelId: String(seeded.labelId) }
     },
     event: createCTEvent('identify', undefined, { userId: UNKNOWN_PERSON_ID, traits: { name } }),

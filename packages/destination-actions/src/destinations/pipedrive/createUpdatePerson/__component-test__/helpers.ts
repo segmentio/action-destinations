@@ -50,6 +50,21 @@ export async function deleteOrganization(ctx: CTHookContext, id: number): Promis
   await ctx.request(`${baseUrl(ctx)}/organizations/${id}`, { method: 'DELETE', throwHttpErrors: false })
 }
 
+/** Id of the user that owns the API token. Pipedrive v2 has no users endpoint, so this uses v1. */
+export async function getOwnerId(ctx: CTHookContext): Promise<number> {
+  const me = await ctx.request<{ data: { id: number } }>(`https://${ctx.settings.domain}.pipedrive.com/api/v1/users/me`)
+  return me.data.data.id
+}
+
+/** Id of the Person label option with this name, or 0 if there is no such label. */
+export async function getLabelId(ctx: CTHookContext, labelName: string): Promise<number> {
+  const fields = await ctx.request<{
+    data: { field_code: string; options?: { id: number; label: string }[] | null }[]
+  }>(`${baseUrl(ctx)}/personFields?limit=500`)
+  const options = fields.data.data.find((field) => field.field_code === 'label_ids')?.options ?? []
+  return options.find((option) => option.label === labelName)?.id ?? 0
+}
+
 export async function findPersonIds(ctx: CTHookContext, field: string, term: string): Promise<number[]> {
   const response = await ctx.request<{ data: { id: number }[] | null }>(`${baseUrl(ctx)}/itemSearch/field`, {
     searchParams: { term, field, entity_type: 'person', match: 'exact' }
