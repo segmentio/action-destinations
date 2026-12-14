@@ -265,8 +265,15 @@ describe('toContacts', () => {
     expect(toContacts('phone', 353851234567)).toEqual([{ value: '353851234567', primary: true }])
   })
 
-  it('rejects a value that is not text', () => {
-    expect(() => toContacts('email', [{ value: 'ann@example.com' }])).toThrow('email must be text.')
+  it('drops values that are objects and keeps the rest', () => {
+    expect(toContacts('email', [{ value: 'a@example.com' }, 'ann@example.com', ['b@example.com']])).toEqual([
+      { value: 'ann@example.com', primary: true }
+    ])
+  })
+
+  it('returns undefined when every value is an object', () => {
+    expect(toContacts('email', { value: 'ann@example.com' })).toBeUndefined()
+    expect(toContacts('phone', [{ value: '123', primary: true }])).toBeUndefined()
   })
 })
 

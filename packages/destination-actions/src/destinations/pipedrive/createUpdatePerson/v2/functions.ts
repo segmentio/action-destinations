@@ -79,7 +79,7 @@ export async function createOrUpdatePersonByIdV2(
 export function toContacts(key: string, value: unknown): ContactV2[] | undefined {
   if (!hasValue(value)) return undefined
   const contacts = (Array.isArray(value) ? value : [value])
-    .map((item) => toText(key, item)?.trim())
+    .map((item) => (typeof item === 'object' ? undefined : toText(key, item)?.trim()))
     .filter((item): item is string => item !== undefined && item !== '')
     .map((item, index) => ({ value: item, primary: index === 0 }))
 
