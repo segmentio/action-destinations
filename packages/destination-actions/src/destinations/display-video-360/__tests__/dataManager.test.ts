@@ -129,12 +129,9 @@ describe('Display Video 360 Data Manager API', () => {
     it.each([
       ['the flag is off', undefined],
       ['the flag is explicitly false', { [FLAGON_NAME_DATA_MANAGER]: false }]
-    ])('uses the legacy Audience Partner API when %s', async (_name, flagFeatures) => {
-      const legacyName = `products/${accountType}/customers/${advertiserId}/userLists/${listId}`
+    ])('still uses Data Manager when %s (Data Manager is always on)', async (_name, flagFeatures) => {
       const dm = nock(DATA_MANAGER_BASE_URL).post(listsPath).reply(200, { name: listName, id: listId })
-      const legacy = nock('https://audiencepartner.googleapis.com')
-        .post(/userLists:mutate/)
-        .reply(200, { results: [{ resourceName: legacyName }] })
+      const legacy = nock('https://audiencepartner.googleapis.com').post(/.*/).reply(200, {})
 
       const res = await testDestination.createAudience({
         settings: {},
@@ -143,43 +140,27 @@ describe('Display Video 360 Data Manager API', () => {
         features: flagFeatures
       })
 
-      expect(res).toEqual({ externalId: legacyName })
-      expect(legacy.isDone()).toBe(true)
-      expect(dm.isDone()).toBe(false)
+      expect(res).toEqual({ externalId: listName })
+      expect(dm.isDone()).toBe(true)
+      expect(legacy.isDone()).toBe(false)
     })
   })
 
   describe('getAudience', () => {
-    it.each([
-      ['the flag is off', undefined],
-      ['the flag is explicitly false', { [FLAGON_NAME_DATA_MANAGER]: false }]
-    ])('uses the legacy Audience Partner API when %s', async (_name, flagFeatures) => {
+    it('still uses Data Manager when the flag is off (Data Manager is always on)', async () => {
       const legacyId = `products/${accountType}/customers/${advertiserId}/userLists/${listId}`
       const dm = nock(DATA_MANAGER_BASE_URL).get(`${listsPath}/${listId}`).reply(200, { name: listName, id: listId })
-      const legacy = nock('https://audiencepartner.googleapis.com')
-        .post(/audiencePartner:searchStream/)
-        .reply(200, [{ results: [{ userList: { resourceName: legacyId } }] }])
+      const legacy = nock('https://audiencepartner.googleapis.com').post(/.*/).reply(200, [])
 
       const res = await testDestination.getAudience({
         settings: {},
         audienceSettings,
-        externalId: legacyId,
-        features: flagFeatures
+        externalId: legacyId
       })
 
       expect(res).toEqual({ externalId: legacyId })
-      expect(legacy.isDone()).toBe(true)
-      expect(dm.isDone()).toBe(false)
-    })
-
-    it('reads a legacy Audience Partner externalId through Data Manager when the flag is on', async () => {
-      const legacyId = `products/${accountType}/customers/${advertiserId}/userLists/${listId}`
-      const dm = nock(DATA_MANAGER_BASE_URL).get(`${listsPath}/${listId}`).reply(200, { name: listName, id: listId })
-
-      const res = await testDestination.getAudience({ settings: {}, audienceSettings, externalId: legacyId, features })
-
-      expect(res).toEqual({ externalId: legacyId })
       expect(dm.isDone()).toBe(true)
+      expect(legacy.isDone()).toBe(false)
     })
 
     it('returns the externalId when the list exists', async () => {
