@@ -6,9 +6,10 @@ import addToAudience from './addToAudience'
 import removeFromAudience from './removeFromAudience'
 import syncAudience from './syncAudience'
 
-import { CREATE_AUDIENCE_URL, GET_AUDIENCE_URL } from './constants'
+import { CREATE_AUDIENCE_URL, GET_AUDIENCE_URL, DATA_MANAGER_ENABLED } from './constants'
 import { buildHeaders, getAuthToken, getAuthSettings } from './shared'
 import { handleRequestError } from './errors'
+import { createDataManagerUserList, getDataManagerUserList } from './dataManager'
 
 const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
   name: 'Display and Video 360 (Actions)',
@@ -68,6 +69,28 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
         throw new IntegrationError('Missing account type value', 'MISSING_REQUIRED_FIELD', 400)
       }
 
+      if (DATA_MANAGER_ENABLED) {
+        const dmStatsName = 'createAudienceDataManager'
+        let authToken: string
+        try {
+          authToken = await getAuthToken(request, authSettings)
+        } catch (error) {
+          throw handleRequestError(error, dmStatsName, statsContext)
+        }
+        const dmAudienceSettings = { ...audienceSettings, advertiserId, accountType }
+
+        // Data Manager errors are already mapped to the repo's error classes here
+        const externalId = await createDataManagerUserList(
+          request,
+          audienceName,
+          dmAudienceSettings,
+          authToken,
+          statsContext
+        )
+        statsClient?.incr(`${dmStatsName}.success`, 1, statsTags)
+        return { externalId }
+      }
+
       const listTypeMap = { basicUserList: {}, type: 'REMARKETING', membershipStatus: 'OPEN' }
       const partnerCreateAudienceUrl = CREATE_AUDIENCE_URL.replace('advertiserID', advertiserId).replace(
         'accountType',
@@ -125,6 +148,25 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
         statsTags?.push('error:missing-settings')
         statsClient?.incr(`${statsName}.error`, 1, statsTags)
         throw new IntegrationError('Missing account type value', 'MISSING_REQUIRED_FIELD', 400)
+      }
+
+      if (DATA_MANAGER_ENABLED) {
+        const dmStatsName = 'getAudienceDataManager'
+        let authToken: string
+        try {
+          authToken = await getAuthToken(request, authSettings)
+        } catch (error) {
+          throw handleRequestError(error, dmStatsName, statsContext)
+        }
+        await getDataManagerUserList(
+          request,
+          getAudienceInput.externalId,
+          { ...audienceSettings, advertiserId, accountType },
+          authToken,
+          statsContext
+        )
+        statsClient?.incr(`${dmStatsName}.success`, 1, statsTags)
+        return { externalId: getAudienceInput.externalId }
       }
 
       const advertiserGetAudienceUrl = GET_AUDIENCE_URL.replace('advertiserID', advertiserId).replace(
