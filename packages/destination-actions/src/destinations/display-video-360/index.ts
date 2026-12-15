@@ -6,7 +6,7 @@ import addToAudience from './addToAudience'
 import removeFromAudience from './removeFromAudience'
 import syncAudience from './syncAudience'
 
-import { CREATE_AUDIENCE_URL, GET_AUDIENCE_URL, FLAGON_NAME_DATA_MANAGER } from './constants'
+import { CREATE_AUDIENCE_URL, GET_AUDIENCE_URL, DATA_MANAGER_ENABLED } from './constants'
 import { buildHeaders, getAuthToken, getAuthSettings } from './shared'
 import { handleRequestError } from './errors'
 import { createDataManagerUserList, getDataManagerUserList } from './dataManager'
@@ -41,7 +41,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
       full_audience_sync: false
     },
     async createAudience(request, createAudienceInput) {
-      const { audienceName, audienceSettings, statsContext, features } = createAudienceInput
+      const { audienceName, audienceSettings, statsContext } = createAudienceInput
       const { accountType } = audienceSettings || {}
       const advertiserId = audienceSettings?.advertiserId.trim()
       const { statsClient, tags: statsTags } = statsContext || {}
@@ -69,7 +69,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
         throw new IntegrationError('Missing account type value', 'MISSING_REQUIRED_FIELD', 400)
       }
 
-      if (features?.[FLAGON_NAME_DATA_MANAGER]) {
+      if (DATA_MANAGER_ENABLED) {
         const dmStatsName = 'createAudienceDataManager'
         let authToken: string
         try {
@@ -128,7 +128,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
       }
     },
     async getAudience(request, getAudienceInput) {
-      const { statsContext, audienceSettings, features } = getAudienceInput
+      const { statsContext, audienceSettings } = getAudienceInput
       const { statsClient, tags: statsTags } = statsContext || {}
       const { accountType } = audienceSettings || {}
       const advertiserId = audienceSettings?.advertiserId.trim()
@@ -150,7 +150,7 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
         throw new IntegrationError('Missing account type value', 'MISSING_REQUIRED_FIELD', 400)
       }
 
-      if (features?.[FLAGON_NAME_DATA_MANAGER]) {
+      if (DATA_MANAGER_ENABLED) {
         const dmStatsName = 'getAudienceDataManager'
         let authToken: string
         try {
