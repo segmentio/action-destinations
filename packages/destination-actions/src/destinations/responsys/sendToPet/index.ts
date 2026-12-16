@@ -11,7 +11,7 @@ import {
 } from '../shared-properties'
 import { getUserDataFieldNames, validateListMemberPayload } from '../utils'
 import { Data } from '../types'
-import { sendToPet } from './functions'
+import { hasUnsafeFolderOrPetName, sendToPet } from './functions'
 import { AuthTokens } from '@segment/actions-core/destination-kit/parse-settings'
 
 const action: ActionDefinition<Settings, Payload> = {
@@ -81,6 +81,11 @@ const action: ActionDefinition<Settings, Payload> = {
 
     const validatedPayloads: Payload[] = []
     for (const item of payload) {
+      // Items with a reserved folder or PET name are dropped, like items without a PET name or identifier.
+      if (hasUnsafeFolderOrPetName(item, settings)) {
+        continue
+      }
+
       const profileExtensionTable = String(item.pet_name || settings.profileExtensionTable)
       if (!profileExtensionTable || profileExtensionTable.trim().length === 0) {
         continue
