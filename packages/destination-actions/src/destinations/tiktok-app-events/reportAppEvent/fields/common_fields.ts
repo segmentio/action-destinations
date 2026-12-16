@@ -334,8 +334,8 @@ export const common_fields: Record<string, InputField> = {
   },
   num_items: {
     label: 'Number of Items',
-    type: 'number',
-    description: 'Number of items when checkout was initiated. Used with the InitiateCheckout event.',
+    type: 'integer',
+    description: 'The number of items. Used with the Checkout event.',
     default: {
       '@path': '$.properties.num_items'
     }

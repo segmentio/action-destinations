@@ -158,7 +158,7 @@ export interface Payload {
    */
   content_ids?: string[]
   /**
-   * Number of items when checkout was initiated. Used with the InitiateCheckout event.
+   * The number of items. Used with the Checkout event.
    */
   num_items?: number
   /**

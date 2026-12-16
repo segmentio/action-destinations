@@ -1053,8 +1053,8 @@
         },
         "num_items": {
           "label": "Number of Items",
-          "description": "Number of items when checkout was initiated. Used with the InitiateCheckout event.",
-          "type": "number",
+          "description": "The number of items. Used with the Checkout event.",
+          "type": "integer",
           "required": false,
           "multiple": false,
           "allowNull": false,
