@@ -17,7 +17,7 @@ import type { Settings } from '../../generated-types'
 import { extractSchema } from './schema-functions'
 import { warehouseColumns } from './warehouse-columns'
 import { createEncryptionSession, EncryptionSession } from './encryption-functions'
-import { validateEvent } from './event-validator-functions'
+import { validateEvent, hasOwn } from './event-validator-functions'
 import { Payload } from '../generated-types'
 import { DEFAULT_BASE_URL } from '../../constants'
 
@@ -302,7 +302,7 @@ function convertWirePropToConstraints(wire: PropertyConstraintWire, eventIds: st
     } else if (typeof wire.v === 'object') {
       // New format: v is already an object mapping JSON-stringified arrays to event IDs
       // Use the event IDs from wire.v directly (they specify which events this constraint applies to)
-      result.allowedValues = {}
+      result.allowedValues = Object.create(null) as Record<string, string[]>
       for (const [allowedArrayJson, vEventIds] of Object.entries(wire.v)) {
         result.allowedValues[allowedArrayJson] = [...vEventIds]
       }
@@ -324,7 +324,7 @@ function convertWirePropToConstraints(wire: PropertyConstraintWire, eventIds: st
   const nestedSchema =
     depth < MAX_WIRE_DEPTH && wire && typeof wire.t === 'object' && wire.t !== null ? wire.t : undefined
   if (nestedSchema) {
-    result.children = {}
+    result.children = Object.create(null) as Record<string, PropertyConstraint>
     for (const [childName, childWire] of Object.entries(nestedSchema)) {
       result.children[childName] = convertWirePropToConstraints(childWire, eventIds, depth + 1)
     }
@@ -349,7 +349,7 @@ export function mergeValidationResults(
   propertyResults: Record<string, PropertyValidationResult>
 ): void {
   for (const prop of eventProperties) {
-    const validationResult = propertyResults[prop.propertyName]
+    const validationResult = hasOwn(propertyResults, prop.propertyName) ? propertyResults[prop.propertyName] : undefined
     if (validationResult) {
       // Attach validation results to the property
       if (validationResult.failedEventIds && validationResult.failedEventIds.length > 0) {
@@ -363,7 +363,7 @@ export function mergeValidationResults(
       if (prop.children && Array.isArray(prop.children) && validationResult.children) {
         // Convert children array to a lookup map for efficient matching
         // Filter to only include EventProperty objects (not strings)
-        const childrenMap: Record<string, EventProperty> = {}
+        const childrenMap: Record<string, EventProperty> = Object.create(null)
         for (const child of prop.children) {
           if (isEventProperty(child)) {
             childrenMap[child.propertyName] = child
@@ -371,7 +371,7 @@ export function mergeValidationResults(
         }
         // Merge validation results for each child
         for (const [childName, childValidationResult] of Object.entries(validationResult.children)) {
-          const childProp = childrenMap[childName]
+          const childProp = hasOwn(childrenMap, childName) ? childrenMap[childName] : undefined
           if (childProp) {
             // Attach validation results to the child property
             if (childValidationResult.failedEventIds && childValidationResult.failedEventIds.length > 0) {
