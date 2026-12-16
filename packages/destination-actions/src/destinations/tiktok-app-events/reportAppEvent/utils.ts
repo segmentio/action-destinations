@@ -2,6 +2,7 @@ import {
   RequestClient,
   IntegrationError,
   InvalidAuthenticationError,
+  PayloadValidationError,
   RetryableError
 } from '@segment/actions-core'
 import { Payload } from './generated-types'
@@ -192,18 +193,45 @@ function getProps(payload: Payload): TTBaseProps {
 function getApp(payload: Payload): TTApp {
 
   const { 
-    app_id,
+    ios_app_store_id,
+    android_package_name,
     app_name, 
     app_version 
   } = payload.app || {}
 
   const app: TTApp = {
-    app_id,
+    app_id: getAppId(ios_app_store_id?.trim(), android_package_name?.trim(), payload.device_details?.device_type?.toLowerCase()),
     ...(app_name ? { app_name } : {}),
     ...(app_version ? { app_version } : {})
   }
 
   return app
+}
+
+function getAppId(iosAppStoreId?: string, androidPackageName?: string, deviceType?: string): string {
+  if (deviceType === 'ios') {
+    if (!iosAppStoreId) {
+      throw new PayloadValidationError('iOS App Store ID is required for iOS events.')
+    }
+    return iosAppStoreId
+  }
+
+  if (deviceType === 'android') {
+    if (!androidPackageName) {
+      throw new PayloadValidationError('Android Package Name is required for Android events.')
+    }
+    return androidPackageName
+  }
+
+  if (iosAppStoreId && androidPackageName) {
+    throw new PayloadValidationError('Device Type is required when both iOS App Store ID and Android Package Name are provided.')
+  }
+
+  const appId = iosAppStoreId || androidPackageName
+  if (!appId) {
+    throw new PayloadValidationError('Either iOS App Store ID or Android Package Name is required.')
+  }
+  return appId
 }
 
 function getAd(payload: Payload): TTAd {

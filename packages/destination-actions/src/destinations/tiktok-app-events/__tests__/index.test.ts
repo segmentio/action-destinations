@@ -11,6 +11,13 @@ const settings: Settings = {
   appID: 'appIdTest'
 }
 
+const appMapping = {
+  android_package_name: { '@path': '$.context.app.namespace' },
+  ios_app_store_id: '343200656',
+  app_name: { '@path': '$.context.app.name' },
+  app_version: { '@path': '$.context.app.version' }
+}
+
 describe('Tiktok App Events', () => {
   describe('reportAppEvent', () => {
     beforeEach(() => {
@@ -85,6 +92,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'Checkout',
           contents: {
             '@arrayPath': [
@@ -199,6 +207,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'AddToCart',
           contents: {
             '@arrayPath': [
@@ -305,6 +314,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'AddToCart',
           contents: {
             '@arrayPath': [
@@ -424,6 +434,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'Checkout',
           contents: {
             '@arrayPath': [
@@ -477,6 +488,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'ViewContent',
           contents: {
             '@arrayPath': ['$.properties', { ...productProperties }]
@@ -517,6 +529,7 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
+          app: appMapping,
           event: 'Purchase',
           contents: {
             '@arrayPath': ['$.properties.products', { ...productProperties }]
@@ -620,7 +633,7 @@ describe('Tiktok App Events', () => {
         event,
         settings,
         useDefaultMappings: true,
-        mapping: { event: 'LaunchAPP' }
+        mapping: { event: 'LaunchAPP', app: appMapping }
       })
 
       expect(responses[0].status).toBe(200)
@@ -787,6 +800,84 @@ describe('Tiktok App Events', () => {
       expect(response?.choices).toHaveLength(27)
       expect(response?.choices).toContainEqual({ label: 'Purchase', value: 'Purchase' })
       expect(response?.choices).toContainEqual({ label: 'LaunchAPP', value: 'LaunchAPP' })
+    })
+  })
+
+  describe('Mobile App ID', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithApp = async (deviceType: string | undefined, app: Record<string, unknown>) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Purchase',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {},
+        context: {
+          device: deviceType ? { type: deviceType } : {},
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: { event: 'Purchase', app }
+      })
+
+      return (responses[0].options.json as { data: { app: { app_id: string } }[] }).data[0].app.app_id
+    }
+
+    const bothIds = {
+      android_package_name: { '@path': '$.context.app.namespace' },
+      ios_app_store_id: ' 343200656 '
+    }
+
+    it('should send the iOS App Store ID for iOS events', async () => {
+      expect(await sendWithApp('ios', bothIds)).toBe('343200656')
+    })
+
+    it('should send the Android Package Name for Android events', async () => {
+      expect(await sendWithApp('android', bothIds)).toBe('com.production.segment')
+    })
+
+    it('should throw for iOS events without an iOS App Store ID', async () => {
+      await expect(
+        sendWithApp('ios', { android_package_name: { '@path': '$.context.app.namespace' } })
+      ).rejects.toThrowError('iOS App Store ID is required for iOS events.')
+    })
+
+    it('should throw for Android events without an Android Package Name', async () => {
+      await expect(sendWithApp('android', { ios_app_store_id: '343200656' })).rejects.toThrowError(
+        'Android Package Name is required for Android events.'
+      )
+    })
+
+    it('should send the only provided ID when the device type is unknown', async () => {
+      expect(await sendWithApp(undefined, { ios_app_store_id: '343200656' })).toBe('343200656')
+      expect(await sendWithApp(undefined, { android_package_name: 'com.example.app' })).toBe('com.example.app')
+    })
+
+    it('should throw when the device type is unknown and both IDs are provided', async () => {
+      await expect(sendWithApp(undefined, bothIds)).rejects.toThrowError(
+        'Device Type is required when both iOS App Store ID and Android Package Name are provided.'
+      )
+    })
+
+    it('should throw when both IDs are missing', async () => {
+      await expect(sendWithApp('ios', { app_name: 'InitechGlobal' })).rejects.toThrowError(
+        'iOS App Store ID is required for iOS events.'
+      )
+      await expect(sendWithApp(undefined, { app_name: 'InitechGlobal' })).rejects.toThrowError(
+        'Either iOS App Store ID or Android Package Name is required.'
+      )
     })
   })
 })
