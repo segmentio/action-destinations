@@ -1,7 +1,7 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
-import { createNote, Note } from '../pipedriveApi/notes'
-import PipedriveClient from '../pipedriveApi/pipedrive-client'
+import { buildNote, createUpdateNote } from './v1/functions'
+import PipedriveClient from '../pipedriveApi/v1/pipedrive-client'
 import type { Payload } from './generated-types'
 import { IntegrationError } from '@segment/actions-core'
 
@@ -108,16 +108,7 @@ const action: ActionDefinition<Settings, Payload> = {
       client.getId('deal', dealSearchField, payload.deal_match_value)
     ])
 
-    const note: Note = {
-      id: payload.note_id,
-      content: payload.content,
-      lead_id: payload.lead_id,
-      person_id: personId || undefined,
-      org_id: organizationId || undefined,
-      deal_id: dealId || undefined
-    }
-
-    if ([note.id, note.lead_id, note.person_id, note.org_id, note.deal_id].every((v) => v === undefined)) {
+    if (payload.note_id === undefined && payload.lead_id === undefined && !personId && !organizationId && !dealId) {
       throw new IntegrationError(
         'No related organization or person, unable to create/update note!',
         'INVALID_REQUEST_DATA',
@@ -125,7 +116,9 @@ const action: ActionDefinition<Settings, Payload> = {
       )
     }
 
-    return createNote(client, note)
+    const note = buildNote(payload, { personId, organizationId, dealId })
+
+    return createUpdateNote(client, note)
   }
 }
 

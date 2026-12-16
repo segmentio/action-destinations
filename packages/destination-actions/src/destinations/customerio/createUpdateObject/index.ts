@@ -1,17 +1,8 @@
 import type { ActionDefinition } from '@segment/actions-core'
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
-import {
-  convertAttributeTimestamps,
-  sendSingle,
-  sendBatch,
-  resolveIdentifiers,
-  validateIdentifiers,
-  VALIDATE_IDENTIFIERS_FLAG
-} from '../utils'
+import { convertAttributeTimestamps, sendSingle, sendBatch, resolveIdentifiers, validateIdentifiers } from '../utils'
 import { eventProperties } from '../customerio-properties'
-
-type Action = 'identify' | 'identify_anonymous'
 
 const action: ActionDefinition<Settings, Payload> = {
   title: 'Create or Update Object',
@@ -99,40 +90,21 @@ const action: ActionDefinition<Settings, Payload> = {
   },
 
   performBatch: (request, { payload: payloads, settings }) => {
-    const payloadsByAction: Record<Action, Record<string, unknown>[]> = {
-      identify: [],
-      identify_anonymous: []
-    }
-
-    for (const payload of payloads) {
+    const entries = payloads.map((payload) => {
       const { action, body } = mapPayload(payload)
 
-      payloadsByAction[action as Action].push(body)
-    }
+      return { action, payload: body, settings, type: 'object' }
+    })
 
-    return Promise.all([
-      sendBatch(
-        request,
-        payloadsByAction.identify.map((payload) => ({ action: 'identify', payload, settings, type: 'object' }))
-      ),
-      sendBatch(
-        request,
-        payloadsByAction.identify_anonymous.map((payload) => ({
-          action: 'identify_anonymous',
-          payload,
-          settings,
-          type: 'object'
-        }))
-      )
-    ])
+    // Send `identify` and `identify_anonymous` entries in a single batch request, preserving the
+    // original payload order so the per-entry multi-status response lines up with `payloads`.
+    return sendBatch(request, entries)
   },
 
-  perform: (request, { payload, settings, features }) => {
+  perform: (request, { payload, settings }) => {
     const { action, body } = mapPayload(payload)
     // Only the object identifies an object request; the person in `body` is used for `cio_relationships`.
-    if (features && features[VALIDATE_IDENTIFIERS_FLAG]) {
-      validateIdentifiers({ object_id: body.object_id, object_type_id: body.object_type_id }, ['Object ID'])
-    }
+    validateIdentifiers({ object_id: body.object_id, object_type_id: body.object_type_id }, ['Object ID'])
 
     return sendSingle(request, { action, payload: body, settings, type: 'object' })
   }

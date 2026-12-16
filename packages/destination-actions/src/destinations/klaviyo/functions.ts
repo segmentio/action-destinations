@@ -15,6 +15,9 @@ import {
 import {
   API_URL,
   REVISION_DATE,
+  CANARY_REVISION_DATE,
+  KLAVIYO_CANARY_API_VERSION_FLAG,
+  KLAVIYO_API_REVISION_METRIC,
   MAX_EXTERNAL_ID_LENGTH,
   GET_PROFILES_MAX_FILTER_VALUES,
   GET_PROFILES_PAGE_SIZE,
@@ -165,11 +168,19 @@ export async function createProfile(
   }
 }
 
-export function buildHeaders(authKey: string) {
+export function getRevisionDate(features?: Features): string {
+  return features?.[KLAVIYO_CANARY_API_VERSION_FLAG] ? CANARY_REVISION_DATE : REVISION_DATE
+}
+
+export function trackRevisionUsage(revision: string, statsContext?: StatsContext): void {
+  statsContext?.statsClient?.incr(KLAVIYO_API_REVISION_METRIC, 1, [...(statsContext.tags ?? []), `version:${revision}`])
+}
+
+export function buildHeaders(authKey: string, features?: Features) {
   return {
     Authorization: `Klaviyo-API-Key ${authKey}`,
     Accept: 'application/json',
-    revision: REVISION_DATE,
+    revision: getRevisionDate(features),
     'Content-Type': 'application/json'
   }
 }
@@ -487,11 +498,11 @@ export function formatUnsubscribeProfile(email: string | undefined, phone_number
   return profileToUnSubscribe
 }
 
-export async function getList(request: RequestClient, settings: Settings, listId: string) {
+export async function getList(request: RequestClient, settings: Settings, listId: string, features?: Features) {
   const apiKey = settings.api_key
   const response = await request(`${API_URL}/lists/${listId}`, {
     method: 'GET',
-    headers: buildHeaders(apiKey),
+    headers: buildHeaders(apiKey, features),
     throwHttpErrors: false
   })
 
@@ -521,7 +532,7 @@ export async function getList(request: RequestClient, settings: Settings, listId
   }
 }
 
-export async function createList(request: RequestClient, settings: Settings, listName: string) {
+export async function createList(request: RequestClient, settings: Settings, listName: string, features?: Features) {
   const apiKey = settings.api_key
   if (!listName) {
     throw new PayloadValidationError('Missing audience name value')
@@ -533,7 +544,7 @@ export async function createList(request: RequestClient, settings: Settings, lis
 
   const response = await request(`${API_URL}/lists`, {
     method: 'POST',
-    headers: buildHeaders(apiKey),
+    headers: buildHeaders(apiKey, features),
     json: {
       data: { type: 'list', attributes: { name: listName } }
     },

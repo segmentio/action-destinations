@@ -21,16 +21,16 @@ export interface FlatProperties {
   [k: string]: string
 }
 
-// Heap's add_user_properties `custom_properties` preserves primitive types.
+// custom_properties accepts string values only.
 export interface UserProperties {
-  [k: string]: string | number | boolean | null
+  [k: string]: string
 }
 
 export interface HeapTrackEvent {
   event: string
   user_identifier: UserIdentifier // ≥1 key
   custom_properties?: FlatProperties
-  idempotency_key?: string // ≥8 chars
+  idempotency_key?: string
   timestamp?: string | number // ISO8601 or unix
 }
 
