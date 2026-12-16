@@ -71,123 +71,14 @@
         },
         "event": {
           "label": "Event Name",
-          "description": "Conversion event name. Please refer to the \"App Standard Events\" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.",
+          "description": "The name of the event. Select a TikTok App Standard Event from the list, or enter a custom event name. Standard event names are case-sensitive. Custom app events can be used for reporting and audiences, but not for campaign optimization. See TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for details.",
           "type": "string",
           "required": true,
           "multiple": false,
           "allowNull": false,
-          "dynamic": false,
+          "dynamic": true,
           "default": null,
-          "choices": [
-            {
-              "label": "AchieveLevel",
-              "value": "AchieveLevel"
-            },
-            {
-              "label": "AddPaymentInfo",
-              "value": "AddPaymentInfo"
-            },
-            {
-              "label": "AddToCart",
-              "value": "AddToCart"
-            },
-            {
-              "label": "AddToWishlist",
-              "value": "AddToWishlist"
-            },
-            {
-              "label": "Checkout",
-              "value": "Checkout"
-            },
-            {
-              "label": "CompleteTutorial",
-              "value": "CompleteTutorial"
-            },
-            {
-              "label": "CreateGroup",
-              "value": "CreateGroup"
-            },
-            {
-              "label": "CreateRole",
-              "value": "CreateRole"
-            },
-            {
-              "label": "GenerateLead",
-              "value": "GenerateLead"
-            },
-            {
-              "label": "InAppADClick",
-              "value": "InAppADClick"
-            },
-            {
-              "label": "InAppADImpr",
-              "value": "InAppADImpr"
-            },
-            {
-              "label": "InstallApp",
-              "value": "InstallApp"
-            },
-            {
-              "label": "JoinGroup",
-              "value": "JoinGroup"
-            },
-            {
-              "label": "LaunchAPP",
-              "value": "LaunchAPP"
-            },
-            {
-              "label": "LoanApplication",
-              "value": "LoanApplication"
-            },
-            {
-              "label": "LoanApproval",
-              "value": "LoanApproval"
-            },
-            {
-              "label": "LoanDisbursal",
-              "value": "LoanDisbursal"
-            },
-            {
-              "label": "Login",
-              "value": "Login"
-            },
-            {
-              "label": "Purchase",
-              "value": "Purchase"
-            },
-            {
-              "label": "Rate",
-              "value": "Rate"
-            },
-            {
-              "label": "Registration",
-              "value": "Registration"
-            },
-            {
-              "label": "Search",
-              "value": "Search"
-            },
-            {
-              "label": "SpendCredits",
-              "value": "SpendCredits"
-            },
-            {
-              "label": "StartTrial",
-              "value": "StartTrial"
-            },
-            {
-              "label": "Subscribe",
-              "value": "Subscribe"
-            },
-            {
-              "label": "UnlockAchievement",
-              "value": "UnlockAchievement"
-            },
-            {
-              "label": "ViewContent",
-              "value": "ViewContent"
-            }
-          ],
+          "choices": null,
           "placeholder": null,
           "properties": null,
           "category": null,

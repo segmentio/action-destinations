@@ -1,7 +1,7 @@
 import { InputField } from '@segment/actions-core'
 import { APP, APP_STATUS } from '../constants'
 
-const STANDARD_EVENTS = [
+export const STANDARD_EVENTS = [
   'AchieveLevel',
   'AddPaymentInfo',
   'AddToCart',
@@ -51,11 +51,8 @@ export const common_fields: Record<string, InputField> = {
     type: 'string',
     required: true,
     description:
-      'Conversion event name. Please refer to the "App Standard Events" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.',
-    choices: STANDARD_EVENTS.map((event) => ({
-      label: event,
-      value: event
-    }))
+      'The name of the event. Select a TikTok App Standard Event from the list, or enter a custom event name. Standard event names are case-sensitive. Custom app events can be used for reporting and audiences, but not for campaign optimization. See TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for details.',
+    dynamic: true
   },
   event_id: {
     label: 'Event ID',

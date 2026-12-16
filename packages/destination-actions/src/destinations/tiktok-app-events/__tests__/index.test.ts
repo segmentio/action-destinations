@@ -744,4 +744,49 @@ describe('Tiktok App Events', () => {
       expect(error.status).toBe(400)
     })
   })
+
+  describe('Event name', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    it('should send a custom event name', async () => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Level Completed',
+        messageId: 'corey123',
+        type: 'track',
+        properties: {},
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: { event: { '@path': '$.event' } }
+      })
+
+      expect(responses[0].status).toBe(200)
+      expect((responses[0].options.json as { data: { event: string }[] }).data[0].event).toBe('Level Completed')
+    })
+
+    it('should list the TikTok App Standard Events as event name choices', async () => {
+      const response = await testDestination.testDynamicField('reportAppEvent', 'event', {
+        settings,
+        payload: {}
+      })
+
+      expect(response?.choices).toHaveLength(27)
+      expect(response?.choices).toContainEqual({ label: 'Purchase', value: 'Purchase' })
+      expect(response?.choices).toContainEqual({ label: 'LaunchAPP', value: 'LaunchAPP' })
+    })
+  })
 })
