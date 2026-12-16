@@ -14,7 +14,7 @@ import removeProfileFromList from './removeProfileFromList'
 import trackEvent from './trackEvent'
 import orderCompleted from './orderCompleted'
 import subscribeProfile from './subscribeProfile'
-import { buildHeaders } from './functions'
+import { buildHeaders, getRevisionDate, trackRevisionUsage } from './functions'
 import removeProfile from './removeProfile'
 import addOrRemoveProfilesFromList from './addOrRemoveProfilesFromList'
 
@@ -61,9 +61,10 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
     })
   },
 
-  extendRequest({ settings }) {
+  extendRequest({ settings, features, statsContext }) {
+    trackRevisionUsage(getRevisionDate(features), statsContext)
     return {
-      headers: buildHeaders(settings.api_key)
+      headers: buildHeaders(settings.api_key, features)
     }
   },
   audienceFields: {
@@ -95,9 +96,10 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
         throw new PayloadValidationError('Missing Api Key value')
       }
 
+      trackRevisionUsage(getRevisionDate(createAudienceInput.features), createAudienceInput.statsContext)
       const response = await request(`${API_URL}/lists`, {
         method: 'POST',
-        headers: buildHeaders(apiKey),
+        headers: buildHeaders(apiKey, createAudienceInput.features),
         json: {
           data: { type: 'list', attributes: { name: audienceName } }
         }
@@ -117,9 +119,10 @@ const destination: AudienceDestinationDefinition<Settings, AudienceSettings> = {
       const listId = getAudienceInput.externalId
       const apiKey = getAudienceInput.settings.api_key
 
+      trackRevisionUsage(getRevisionDate(getAudienceInput.features), getAudienceInput.statsContext)
       const response = await request(`${API_URL}/lists/${listId}`, {
         method: 'GET',
-        headers: buildHeaders(apiKey),
+        headers: buildHeaders(apiKey, getAudienceInput.features),
         throwHttpErrors: false
       })
 
