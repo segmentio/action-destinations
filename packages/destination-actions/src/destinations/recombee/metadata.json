@@ -287,6 +287,30 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the bookmark are created in Recombee if they do not exist yet. If disabled, the bookmark is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     },
@@ -580,6 +604,30 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the cart addition are created in Recombee if they do not exist yet. If disabled, the cart addition is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     },
@@ -812,6 +860,30 @@
           "minimum": null,
           "maximum": null,
           "defaultObjectUI": "keyvalue:only",
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the view are created in Recombee if they do not exist yet. If disabled, the view is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
           "disabledInputMethods": null,
           "displayMode": null,
           "format": null,
@@ -1141,6 +1213,30 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the purchase are created in Recombee if they do not exist yet. If disabled, the purchase is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     },
@@ -1375,6 +1471,30 @@
           "minimum": null,
           "maximum": null,
           "defaultObjectUI": "keyvalue:only",
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the rating are created in Recombee if they do not exist yet. If disabled, the rating is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
           "disabledInputMethods": null,
           "displayMode": null,
           "format": null,
@@ -1930,6 +2050,30 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the view portion are created in Recombee if they do not exist yet. If disabled, the view portion is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     },
@@ -2248,6 +2392,30 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "cascadeCreate": {
+          "label": "Cascade Create",
+          "description": "If enabled, the user and item of the view portion are created in Recombee if they do not exist yet. If disabled, the view portion is rejected when the user or item does not exist.",
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": true,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     }
@@ -2308,7 +2476,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2377,7 +2546,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2454,7 +2624,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2577,7 +2748,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2646,7 +2818,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2753,7 +2926,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2826,7 +3000,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2906,7 +3081,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -2976,7 +3152,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -3049,7 +3226,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },
@@ -3108,7 +3286,8 @@
               }
             }
           }
-        }
+        },
+        "cascadeCreate": true
       },
       "eventSlug": null
     },

@@ -5,7 +5,7 @@ Object {
   "additionalData": Object {
     "testType": "ANsNPl1sV!#5(%#",
   },
-  "cascadeCreate": true,
+  "cascadeCreate": false,
   "itemId": "ANsNPl1sV!#5(%#",
   "rating": 29019912231976.96,
   "recommId": "ANsNPl1sV!#5(%#",
