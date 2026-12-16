@@ -12,14 +12,11 @@ function toExchange(response: DecoratedResponse): CTExchange {
   }
 }
 
-// Mirrors integrations' createActionDestination send(): HTTP errors take the response status as
-// their code, and Ajv / ValidationError become PAYLOAD_VALIDATION_FAILED, which is not retried (400).
+// The error as core throws it; integrations' renaming of it is covered by integrations' unit tests.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toObservedError(err: any): CTObservedError {
-  const isValidation = err?.name === 'AggregateAjvError' || err?.name === 'ValidationError'
-  const status: number | undefined = err?.response?.status ?? err?.status ?? (isValidation ? 400 : undefined)
-  const type = isValidation ? 'PAYLOAD_VALIDATION_FAILED' : err?.code ?? (status ? String(status) : err?.name)
-  return { type: String(type ?? 'UNKNOWN'), message: String(err?.message ?? err), status }
+  const status: number | undefined = err?.response?.status ?? err?.status
+  return { type: String(err?.code ?? err?.name ?? 'UNKNOWN'), message: String(err?.message ?? err), status }
 }
 
 /**

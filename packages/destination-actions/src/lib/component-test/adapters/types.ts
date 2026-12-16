@@ -1,6 +1,6 @@
 // The seam between the runner core and whatever executes a fixture. The core builds an
 // CTInvocation and judges the CTObservation; an adapter only sends and reports. The in-process
-// adapter lives here; integrations implements its own against its CloudEvents route.
+// adapter lives here.
 import type { JSONObject, RefreshAccessTokenResult, SegmentEvent } from '@segment/actions-core'
 import type { CTExecutionMode, CTSuite } from '../types'
 
@@ -29,7 +29,7 @@ export interface CTExchange {
 }
 
 export interface CTObservedError {
-  /** Segment error code, as integrations reports it (e.g. 'PAYLOAD_VALIDATION_FAILED'). */
+  /** The thrown error's code, or its name when it has none (e.g. 'AggregateAjvError'). */
   type: string
   message: string
   status?: number
@@ -66,7 +66,7 @@ export interface CTObservation {
 }
 
 export interface CTAdapter {
-  /** 'in-process' here; integrations names its own. Recorded in the report. */
+  /** e.g. 'in-process'. Recorded in the report. */
   readonly name: string
   /**
    * Send one invocation and report what happened. Throw CTSetupError when the target itself is

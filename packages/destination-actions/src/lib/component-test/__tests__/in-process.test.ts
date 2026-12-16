@@ -74,7 +74,7 @@ const invalid = fixture('invalid', {
   event: event(),
   expect: {
     status: 'error',
-    errorType: 'PAYLOAD_VALIDATION_FAILED',
+    errorType: 'AggregateAjvError',
     httpStatus: 400,
     errorMessage: "missing the required field 'name'"
   }

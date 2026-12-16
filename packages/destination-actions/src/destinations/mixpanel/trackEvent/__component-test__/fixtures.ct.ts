@@ -49,7 +49,7 @@ const fixtures: CTFixture[] = [
     mapping: {},
     expect: {
       status: 'error',
-      errorType: 'PAYLOAD_VALIDATION_FAILED',
+      errorType: 'AggregateAjvError',
       httpStatus: 400,
       errorMessage: "missing the required field 'event'"
     },

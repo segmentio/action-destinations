@@ -4,10 +4,10 @@ Runs a cloud-mode destination's fixtures **live** against a real partner sandbox
 mocks. Unit tests prove our code matches our mock; these prove the live partner accepts what the
 destination sends.
 
-The runner core is adapter-neutral. Locally, fixtures run in-process through the destination
-definition. The integrations pre-deploy harness runs the same fixtures, from this package, through
-its own adapter against the integrations service. A fixture written here is the unit of coverage in
-both places.
+Fixtures run in-process through the destination definition, the same way on a laptop and in the
+integrations pre-deploy gate, which runs them from this package. Expectations describe what core
+returns or throws; how integrations reports those results to Centrifuge is covered by integrations'
+own unit tests.
 
 ## Layout
 
@@ -23,8 +23,8 @@ src/lib/component-test/
   registry.ts       # every onboarded destination's suites
   adapters/
     types.ts        # CTAdapter, CTInvocation, CTObservation, CTSetupError
-    in-process.ts   # InProcessAdapter (local runs and the integrations gate's first pass)
-  index.ts          # what the integrations harness imports
+    in-process.ts   # InProcessAdapter (local runs and the integrations gate)
+  index.ts          # what the integrations gate imports
 
 src/destinations/<dest>/__component-test__/index.ts           # config (settings via { $env }) + suites
 src/destinations/<dest>/<action>/__component-test__/*.ct.ts  # default-export CTFixture[]
@@ -69,21 +69,21 @@ Implement `CTAdapter` and call `runSuites(adapter, suites, opts)`. The core hand
 stored subscription carries it. The adapter sends it and returns a `CTObservation`:
 
 - `exchanges`: the partner request/response pairs (`url`, `method`, response `status` and `body`).
-- `error`: what our code threw, as the Segment error code integrations reports (for example
-  `PAYLOAD_VALIDATION_FAILED`) and its status.
+- `error`: what our code threw, as core throws it: its code, or its name when it has none (for
+  example `AggregateAjvError`), and its status where it has one.
 - `multistatus`: the per-event results of a batch.
 - `returnedMultiStatus`: whether the action's `performBatch` returned a `MultiStatusResponse`. Core
   turns any other return into per-event results that copy one status. Leave it unset when the
   adapter can't see it.
 - `refreshedTokens`: the tokens core passed to `onTokenRefresh` after a 401. The runner writes them
   over `settings.oauth` for the rest of the run (see OAuth below). Leave it unset when the
-  target keeps tokens itself, as integrations' token store does.
+  target keeps tokens itself.
 - `refreshFailed`: the destination's `refreshAccessToken` threw or returned nothing. Core reports a
   throw as the token request's own error, so the report needs this to name the cause.
 
 Throw `CTSetupError` when the target itself is unusable. `InProcessAdapter` calls
 `destination.onEvent` / `onBatch` with the subscription in settings, the same entry points
-integrations uses, and maps errors the way integrations does.
+integrations uses, and reports errors as core throws them.
 
 ## Expectation shapes
 
@@ -92,8 +92,9 @@ integrations uses, and maps errors the way integrations does.
 - `failure`: the partner returned non-2xx (proves we reject known-bad input). `httpStatus`
   required; optional response checks.
 - `error`: our code rejected the event before any request left: it threw, or in batch modes every
-  multistatus item carries the error. `errorType` is the Segment error code; optional `httpStatus` and
-  `errorMessage`.
+  multistatus item carries the error. `errorType` is the thrown error's code, or its name when it has
+  none (`AggregateAjvError` for schema validation), or each item's `errortype` in batch modes;
+  optional `httpStatus` and `errorMessage`.
 - `multistatus`: a batch's per-event results, one `items` entry per event in order. `status` is exact
   or `'2xx'`; a rejected item also needs `errortype` (exact) and `errormessage` (substring), and may
   set `errorreporter`. Use with `batchWithMultistatus`.

@@ -94,7 +94,8 @@ const fixtures: CTFixture[] = [
     mapping: { method: 'POST' },
     expect: {
       status: 'error',
-      errorType: 'PAYLOAD_VALIDATION_FAILED',
+      errorType: 'AggregateAjvError',
+      httpStatus: 400,
       errorMessage: "missing the required field 'url'"
     }
   },
@@ -104,7 +105,7 @@ const fixtures: CTFixture[] = [
     subscribe: 'type = "track"',
     event: createCTEvent('track', 'E2E Bad Url', { userId: 'e2e-webhook-user-err-002' }),
     mapping: { url: 'not-a-url', method: 'POST' },
-    expect: { status: 'error', errorType: 'PAYLOAD_VALIDATION_FAILED', errorMessage: 'must be a valid URI' }
+    expect: { status: 'error', errorType: 'AggregateAjvError', httpStatus: 400, errorMessage: 'must be a valid URI' }
   }
 ]
 
