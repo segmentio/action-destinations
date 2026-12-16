@@ -5,25 +5,142 @@
   "authentication": {
     "scheme": "custom",
     "fields": {
-      "api_user": {
-        "label": "API username",
-        "description": "Your Emarsys API username",
+      "auth_type": {
+        "label": "Authentication Method",
+        "description": "Select which authentication method to use.",
         "type": "string",
-        "required": true,
+        "required": false,
         "multiple": false,
-        "choices": null,
-        "default": null,
+        "choices": [
+          {
+            "label": "New (Recommended)",
+            "value": "new"
+          },
+          {
+            "label": "Legacy",
+            "value": "legacy"
+          }
+        ],
+        "default": "new",
         "depends_on": null
       },
-      "api_password": {
-        "label": "API password",
-        "description": "Your Emarsys API password.",
-        "type": "password",
-        "required": true,
+      "api_user": {
+        "label": "API username (legacy)",
+        "description": "Your Emarsys API username. Required when using legacy authentication.",
+        "type": "string",
+        "required": false,
         "multiple": false,
         "choices": null,
         "default": null,
-        "depends_on": null
+        "depends_on": {
+          "match": "any",
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is"
+            },
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "legacy"
+            }
+          ]
+        }
+      },
+      "api_password": {
+        "label": "API password (legacy)",
+        "description": "Your Emarsys API password. Required when using legacy authentication.",
+        "type": "password",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": {
+          "match": "any",
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is"
+            },
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "legacy"
+            }
+          ]
+        }
+      },
+      "apiAuthEndpoint": {
+        "label": "Auth endpoint",
+        "description": "Authentication endpoint URL. Required when using new (OIDC) authentication.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": "https://auth.emarsys.net/oauth2/token",
+        "depends_on": {
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "new"
+            }
+          ]
+        }
+      },
+      "apiBaseUrl": {
+        "label": "API base URL",
+        "description": "The base URL for API requests. Required when using new (OIDC) authentication.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": "https://api.emarsys.net/api/v3/",
+        "depends_on": {
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "new"
+            }
+          ]
+        }
+      },
+      "apiClientId": {
+        "label": "API ClientId",
+        "description": "The ClientId for API authentication. Required when using new (OIDC) authentication.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": {
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "new"
+            }
+          ]
+        }
+      },
+      "apiClientSecret": {
+        "label": "API Client Secret",
+        "description": "The Client Secret for API authentication. Required when using new (OIDC) authentication.",
+        "type": "password",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": {
+          "conditions": [
+            {
+              "fieldKey": "auth_type",
+              "operator": "is",
+              "value": "new"
+            }
+          ]
+        }
       }
     }
   },
@@ -380,6 +497,91 @@
         "event_payload": {
           "label": "Event payload",
           "description": "A JSON object that will be passed to the Emarsys template engine and can be used for personalization",
+          "type": "object",
+          "required": false,
+          "multiple": false,
+          "allowNull": true,
+          "dynamic": false,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": true
+        }
+      }
+    },
+    "triggerEngagementEvent": {
+      "title": "Trigger Engagement Event",
+      "description": "Trigger an engagement event (only available with new authentication). JSON schema must be configured in Engagement cloud before it can be used here.",
+      "platform": "cloud",
+      "defaultSubscription": null,
+      "hidden": false,
+      "hasPerformBatch": false,
+      "syncMode": null,
+      "hooks": null,
+      "dynamicFields": null,
+      "fields": {
+        "integrationId": {
+          "label": "Id of the integration",
+          "description": "The id of the integration",
+          "type": "string",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "eventConfigurationId": {
+          "label": "Id of the event configuration",
+          "description": "The id of the event configuration",
+          "type": "string",
+          "required": true,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "event_payload": {
+          "label": "Event payload",
+          "description": "A JSON object that will be passed to the Engagement Cloud",
           "type": "object",
           "required": false,
           "multiple": false,
