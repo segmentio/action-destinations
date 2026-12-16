@@ -622,7 +622,7 @@
           "properties": {
             "device_type": {
               "label": "Device Type",
-              "description": "Used to help determine which device the Mobile Advertising ID is and Mobile Device ID is for.",
+              "description": "The platform of the device: 'ios' or 'android'. Segment uses this value to select the Mobile App ID (iOS App Store ID or Android Package Name), to send the Mobile Advertising ID as IDFA or GAID, to send the Device ID as IDFV, and to set the ATT status when you select AUTO. Segment mobile libraries set this value automatically. For events from server-side sources, map this field to 'ios' or 'android'.",
               "type": "string",
               "required": false,
               "multiple": false,
@@ -694,7 +694,7 @@
             },
             "ad_tracking_enabled": {
               "label": "Ad Tracking Enabled",
-              "description": "Indicates whether the user has limited ad tracking on their device.",
+              "description": "Indicates whether the user permits ad tracking on their device. Used when ATT status is AUTO.",
               "type": "boolean",
               "required": false,
               "multiple": false,

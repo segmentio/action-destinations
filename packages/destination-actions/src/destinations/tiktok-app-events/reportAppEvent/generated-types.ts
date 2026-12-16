@@ -92,7 +92,7 @@ export interface Payload {
    */
   device_details?: {
     /**
-     * Used to help determine which device the Mobile Advertising ID is and Mobile Device ID is for.
+     * The platform of the device: 'ios' or 'android'. Segment uses this value to select the Mobile App ID (iOS App Store ID or Android Package Name), to send the Mobile Advertising ID as IDFA or GAID, to send the Device ID as IDFV, and to set the ATT status when you select AUTO. Segment mobile libraries set this value automatically. For events from server-side sources, map this field to 'ios' or 'android'.
      */
     device_type?: string
     /**
@@ -104,7 +104,7 @@ export interface Payload {
      */
     device_version?: string
     /**
-     * Indicates whether the user has limited ad tracking on their device.
+     * Indicates whether the user permits ad tracking on their device. Used when ATT status is AUTO.
      */
     ad_tracking_enabled?: boolean
   }
