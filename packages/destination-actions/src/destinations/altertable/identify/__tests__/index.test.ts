@@ -13,6 +13,7 @@ describe('Altertable.identify', () => {
 
   it('should send identify event to Altertable', async () => {
     const event = createTestEvent({
+      messageId: 'test-message-id',
       userId: 'test-user-id',
       traits: {
         name: 'Test User',
@@ -44,24 +45,25 @@ describe('Altertable.identify', () => {
     expect(responses[0].status).toBe(200)
     const payload = JSON.parse(responses[0].options.body as string)
     expect(payload).toMatchObject({
-      anonymous_id: "anonId1234",
-      distinct_id: "test-user-id",
-      environment: "test-environment",
-      timestamp: "2024-01-01T00:00:00.000Z",
+      anonymous_id: 'anonId1234',
+      distinct_id: 'test-user-id',
+      environment: 'test-environment',
+      insert_id: 'test-message-id',
+      timestamp: '2024-01-01T00:00:00.000Z',
       traits: {
-        $ip: "192.168.1.1",
-        $lib: "altertable-segment",
-        $referer: "https://example.com",
-        $url: "https://example.com/page",
-        $user_agent: "Mozilla/5.0",
-        $utm_campaign: "spring-sale",
-        $utm_content: "top-banner",
-        $utm_medium: "email",
-        $utm_source: "newsletter",
-        $utm_term: "shoes",
-        email: "test@example.com",
-        name: "Test User",
-        plan: "premium",
+        $ip: '192.168.1.1',
+        $lib: 'altertable-segment',
+        $referer: 'https://example.com',
+        $url: 'https://example.com/page',
+        $user_agent: 'Mozilla/5.0',
+        $utm_campaign: 'spring-sale',
+        $utm_content: 'top-banner',
+        $utm_medium: 'email',
+        $utm_source: 'newsletter',
+        $utm_term: 'shoes',
+        email: 'test@example.com',
+        name: 'Test User',
+        plan: 'premium'
       }
     })
   })

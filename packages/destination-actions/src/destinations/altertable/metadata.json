@@ -129,6 +129,32 @@
           "format": null,
           "additionalProperties": false
         },
+        "messageId": {
+          "label": "Message ID",
+          "description": "The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.messageId"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
         "context": {
           "label": "Context",
           "description": "The context properties to send with the event",
@@ -825,6 +851,32 @@
           "format": null,
           "additionalProperties": false
         },
+        "messageId": {
+          "label": "Message ID",
+          "description": "The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.messageId"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
         "context": {
           "label": "Context",
           "description": "The context properties to send with the event",
@@ -1469,6 +1521,32 @@
           "format": null,
           "additionalProperties": false
         },
+        "messageId": {
+          "label": "Message ID",
+          "description": "The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.messageId"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
         "context": {
           "label": "Context",
           "description": "The context properties to send with the event",
@@ -2023,18 +2101,6 @@
           "additionalProperties": false
         }
       }
-    },
-    "sessionId": {
-      "title": "Session Plugin",
-      "description": "Generates a session ID and attaches it to every Altertable browser event. A new session starts after 30 minutes without events.",
-      "platform": "web",
-      "defaultSubscription": "type = \"track\" or type = \"identify\" or type = \"page\" or type = \"group\" or type = \"alias\"",
-      "hidden": false,
-      "hasPerformBatch": false,
-      "syncMode": null,
-      "hooks": null,
-      "dynamicFields": null,
-      "fields": {}
     }
   },
   "presets": [
@@ -2066,6 +2132,9 @@
         },
         "anonymousId": {
           "@path": "$.anonymousId"
+        },
+        "messageId": {
+          "@path": "$.messageId"
         },
         "context": {
           "ip": {
@@ -2142,6 +2211,9 @@
         "anonymousId": {
           "@path": "$.anonymousId"
         },
+        "messageId": {
+          "@path": "$.messageId"
+        },
         "context": {
           "ip": {
             "@path": "$.context.ip"
@@ -2217,6 +2289,9 @@
         "anonymousId": {
           "@path": "$.anonymousId"
         },
+        "messageId": {
+          "@path": "$.messageId"
+        },
         "context": {
           "ip": {
             "@path": "$.context.ip"
@@ -2288,6 +2363,9 @@
         "anonymousId": {
           "@path": "$.anonymousId"
         },
+        "messageId": {
+          "@path": "$.messageId"
+        },
         "context": {
           "ip": {
             "@path": "$.context.ip"
@@ -2358,6 +2436,9 @@
         },
         "anonymousId": {
           "@path": "$.anonymousId"
+        },
+        "messageId": {
+          "@path": "$.messageId"
         },
         "context": {
           "ip": {

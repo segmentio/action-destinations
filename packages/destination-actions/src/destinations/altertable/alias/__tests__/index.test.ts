@@ -13,6 +13,7 @@ describe('Altertable.alias', () => {
 
   it('should send alias to Altertable', async () => {
     const event = createTestEvent({
+      messageId: 'test-message-id',
       previousId: 'prev-anon-id',
       userId: 'new-user-id',
       timestamp: '2026-01-05T09:35:42.275Z',
@@ -42,6 +43,7 @@ describe('Altertable.alias', () => {
       distinct_id: 'prev-anon-id',
       device_id: 'device-xyz',
       environment: 'test-environment',
+      insert_id: 'test-message-id',
       new_user_id: 'new-user-id',
       timestamp: '2026-01-05T09:35:42.275Z'
     })

@@ -5,6 +5,7 @@ Object {
   "device_id": "p*Ezt^",
   "distinct_id": "p*Ezt^",
   "environment": "p*Ezt^",
+  "insert_id": "p*Ezt^",
   "timestamp": "2024-06-01T12:00:00.000Z",
   "traits": Object {
     "$ip": "p*Ezt^",

@@ -13,6 +13,7 @@ describe('Altertable.event', () => {
 
   it('should send event to Altertable', async () => {
     const event = createTestEvent({
+      messageId: 'test-message-id',
       timestamp: '2026-01-05T09:35:42.275Z',
       properties: {
         testProperty: 'test-value'
@@ -45,6 +46,7 @@ describe('Altertable.event', () => {
       distinct_id: 'user1234',
       environment: 'test-environment',
       event: 'Test Event',
+      insert_id: 'test-message-id',
       properties: {
         $lib: 'altertable-segment',
         testProperty: 'test-value'

@@ -16,6 +16,10 @@ export interface Payload {
    */
   anonymousId?: string
   /**
+   * The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.
+   */
+  messageId?: string
+  /**
    * The context properties to send with the event
    */
   context?: {
