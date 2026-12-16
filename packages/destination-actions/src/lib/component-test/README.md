@@ -77,7 +77,7 @@ stored subscription carries it. The adapter sends it and returns a `CTObservatio
   adapter can't see it.
 - `refreshedTokens`: the tokens core passed to `onTokenRefresh` after a 401. The runner writes them
   over `settings.oauth` for the rest of the run (see OAuth below). Leave it unset when the
-  target keeps tokens itself, as integrations' token store does.
+  target keeps tokens itself.
 - `refreshFailed`: the destination's `refreshAccessToken` threw or returned nothing. Core reports a
   throw as the token request's own error, so the report needs this to name the cause.
 

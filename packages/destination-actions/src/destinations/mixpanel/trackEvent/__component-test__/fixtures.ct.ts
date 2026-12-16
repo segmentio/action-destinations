@@ -50,6 +50,7 @@ const fixtures: CTFixture[] = [
     expect: {
       status: 'error',
       errorType: 'AggregateAjvError',
+      httpStatus: 400,
       errorMessage: "missing the required field 'event'"
     },
     verboseFailureHint: 'The required "event" field is missing, so validation should fail before any request.'

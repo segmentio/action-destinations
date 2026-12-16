@@ -95,6 +95,7 @@ const fixtures: CTFixture[] = [
     expect: {
       status: 'error',
       errorType: 'AggregateAjvError',
+      httpStatus: 400,
       errorMessage: "missing the required field 'url'"
     }
   },
@@ -104,7 +105,7 @@ const fixtures: CTFixture[] = [
     subscribe: 'type = "track"',
     event: createCTEvent('track', 'E2E Bad Url', { userId: 'e2e-webhook-user-err-002' }),
     mapping: { url: 'not-a-url', method: 'POST' },
-    expect: { status: 'error', errorType: 'AggregateAjvError', errorMessage: 'must be a valid URI' }
+    expect: { status: 'error', errorType: 'AggregateAjvError', httpStatus: 400, errorMessage: 'must be a valid URI' }
   }
 ]
 

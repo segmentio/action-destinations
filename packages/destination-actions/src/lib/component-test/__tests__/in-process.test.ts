@@ -75,6 +75,7 @@ const invalid = fixture('invalid', {
   expect: {
     status: 'error',
     errorType: 'AggregateAjvError',
+    httpStatus: 400,
     errorMessage: "missing the required field 'name'"
   }
 })
