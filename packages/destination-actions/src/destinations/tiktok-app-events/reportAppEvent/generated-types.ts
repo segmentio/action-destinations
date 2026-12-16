@@ -59,15 +59,15 @@ export interface Payload {
      */
     callback?: string
     /**
-     * The TikTok Ad Campaign ID.
+     * The TikTok campaign ID, typically parsed from the landing URL or deeplink.
      */
     campaign_id?: string
     /**
-     * Ad group ID.
+     * The TikTok ad group ID, typically parsed from the landing URL or deeplink.
      */
     ad_id?: string
     /**
-     * Ad ID.
+     * The TikTok ad ID, typically parsed from the landing URL or deeplink.
      */
     creative_id?: string
     /**

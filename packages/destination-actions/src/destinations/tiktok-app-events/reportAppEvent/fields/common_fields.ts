@@ -161,17 +161,17 @@ export const common_fields: Record<string, InputField> = {
       },
       campaign_id: {
         label: 'Campaign ID',
-        description: 'The TikTok Ad Campaign ID.',
+        description: 'The TikTok campaign ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       ad_id: {
-        label: 'Ad ID',
-        description: 'Ad group ID.',
+        label: 'Ad Group ID',
+        description: 'The TikTok ad group ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       creative_id: {
-        label: 'Creative ID',
-        description: 'Ad ID.',
+        label: 'Ad ID',
+        description: 'The TikTok ad ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       is_retargeting: {
@@ -196,15 +196,6 @@ export const common_fields: Record<string, InputField> = {
       }
     }, 
     default: {
-      campaign_id: {
-        '@path': '$.properties.campaign.name'
-      },
-      ad_id: {
-        '@path': '$.properties.campaign.ad_group'
-      },
-      creative_id: {
-        '@path': '$.properties.campaign.ad_creative'
-      },
       attribution_provider: {
         '@path': '$.properties.provider'
       }
