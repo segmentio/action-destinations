@@ -55,8 +55,9 @@ export interface CTFailureExpectation extends CTResponseChecks {
 export interface CTErrorExpectation {
   status: 'error'
   /**
-   * The Segment error code integrations reports for the thrown error (e.g. 'PAYLOAD_VALIDATION_FAILED'),
-   * not the JS class name: integrations never sees the class, so both adapters assert the code.
+   * What core threw: the error's code (e.g. 'PAYLOAD_VALIDATION_FAILED' from PayloadValidationError),
+   * or its name when it has none (e.g. 'AggregateAjvError' for a field that fails schema validation).
+   * In batch modes, the errortype of each rejected event. How integrations reports it is tested there.
    */
   errorType: string
   errorMessage?: string

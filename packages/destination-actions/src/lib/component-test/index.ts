@@ -1,8 +1,7 @@
 /**
  * Component test framework for cloud-mode destinations: fixtures, the adapter-neutral runner core, the
  * registry of onboarded suites, and InProcessAdapter. Any harness plugs in a CTAdapter and calls
- * runSuites; the integrations harness imports this from the published package and runs
- * InProcessAdapter first, then its own adapter for the contract subset.
+ * runSuites; the integrations gate imports this from the published package and runs InProcessAdapter.
  */
 export * from './types'
 export * from './helpers'

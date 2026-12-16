@@ -49,8 +49,7 @@ const fixtures: CTFixture[] = [
     mapping: {},
     expect: {
       status: 'error',
-      errorType: 'PAYLOAD_VALIDATION_FAILED',
-      httpStatus: 400,
+      errorType: 'AggregateAjvError',
       errorMessage: "missing the required field 'event'"
     },
     verboseFailureHint: 'The required "event" field is missing, so validation should fail before any request.'

@@ -29,7 +29,7 @@ export interface CTExchange {
 }
 
 export interface CTObservedError {
-  /** Segment error code, as integrations reports it (e.g. 'PAYLOAD_VALIDATION_FAILED'). */
+  /** The thrown error's code, or its name when it has none (e.g. 'AggregateAjvError'). */
   type: string
   message: string
   status?: number
