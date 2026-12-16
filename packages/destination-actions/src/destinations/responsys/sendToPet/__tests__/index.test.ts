@@ -274,7 +274,34 @@ describe('Responsys.sendToPet', () => {
       expect(petBody.recordData.records).toHaveLength(2)
     })
 
-    it.each(['__proto__', 'constructor', 'prototype'])(
+    it('accepts "prototype" as an ordinary folder and PET name', async () => {
+      nock(responsysHost)
+        .get(`/rest/api/v1.3/lists/${profileListName}/listExtensions`)
+        .reply(200, [{ profileExtension: { objectName: 'prototype', folderName: 'prototype' } }])
+      nock(responsysHost)
+        .post(`/rest/asyncApi/v1.3/lists/${profileListName}/members`)
+        .reply(200, { requestId: '23456' })
+      nock(responsysHost).get(`/rest/asyncApi/v1.3/requests/23456`).reply(200, {})
+      let petBody: any
+      nock(responsysHost)
+        .post(`/rest/api/v1.3/lists/${profileListName}/listExtensions/prototype/members`, (body) => {
+          petBody = body
+          return true
+        })
+        .reply(200, { requestId: '34567' })
+
+      await testDestination.testBatchAction('sendToPet', {
+        events: [event],
+        mapping: makeMapping('prototype', 'prototype'),
+        settings,
+        auth
+      })
+
+      expect(petBody.recordData.records).toHaveLength(1)
+      expect(Object.keys(Object.prototype)).toEqual([])
+    })
+
+    it.each(['__proto__', 'constructor'])(
       'rejects %s as folder_name or pet_name for a single event without polluting Object.prototype',
       async (bad) => {
         for (const mapping of [makeMapping(bad, petName), makeMapping(folderName, bad)]) {
@@ -287,7 +314,7 @@ describe('Responsys.sendToPet', () => {
       }
     )
 
-    it.each(['__proto__', 'constructor', 'prototype'])(
+    it.each(['__proto__', 'constructor'])(
       'drops items with %s as folder_name in a batch and still sends the other items',
       async (bad) => {
         const upsertBodies: any[] = []

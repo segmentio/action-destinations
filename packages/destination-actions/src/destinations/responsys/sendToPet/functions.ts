@@ -53,8 +53,10 @@ export const createPet = async (
 }
 
 // folder_name / pet_name can be derived from event data, so they must never be able to address
-// Object.prototype when used as object keys.
-const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype']
+// Object.prototype when used as object keys. The grouping containers have no prototype, so "prototype"
+// is an ordinary key there and stays allowed; only names that reach a prototype or the global Object
+// are rejected.
+const UNSAFE_KEYS = ['__proto__', 'constructor']
 
 export const UNSAFE_NAME_ERROR_MESSAGE = 'Invalid folder or PET name: reserved names are not allowed.'
 
