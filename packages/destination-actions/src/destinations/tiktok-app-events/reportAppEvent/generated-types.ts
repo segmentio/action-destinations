@@ -113,7 +113,7 @@ export interface Payload {
    */
   locale?: string
   /**
-   * The App Tracking Transparency (ATT) status of the user on iOS devices. This field is required when sending events from iOS 14.5+ devices but should be set to 'Not Applicable' if the iOS version is below 14 or the device is running Android. Selecting AUTO will allow Segment to determine the value to send based on Mobile platform, version, and ad tracking settings.
+   * The App Tracking Transparency (ATT) status of the user on iOS devices. TikTok requires this field for events from iOS 14.5+ devices. If you select AUTO, Segment sets the value as follows. Events where Device Type is not 'ios', and events from iOS versions below 14, get NOT_APPLICABLE. For other iOS events, AUTO uses the Ad Tracking Enabled field: true sends AUTHORIZED, false sends DENIED, and a missing value sends NOT_DETERMINED. AUTO cannot detect RESTRICTED, and it sends DENIED for users who were never asked. For more accurate results, map this field to the exact ATT status from your app. Use one of these values: AUTHORIZED, DENIED, NOT_DETERMINED, RESTRICTED or NOT_APPLICABLE.
    */
   att_status: string
   /**
