@@ -803,6 +803,53 @@ describe('Tiktok App Events', () => {
     })
   })
 
+  describe('Order, shop and customer type', () => {
+    beforeEach(() => {
+      nock.cleanAll()
+      testDestination = createTestIntegration(Definition)
+    })
+
+    const sendWithProps = async (properties: Record<string, unknown>, customerType?: string) => {
+      const event = createTestEvent({
+        timestamp: timestamp,
+        event: 'Order Completed',
+        messageId: 'corey123',
+        type: 'track',
+        properties,
+        context: {
+          device: { type: 'android' },
+          app: { name: 'InitechGlobal', version: '545', namespace: 'com.production.segment' }
+        },
+        userId: 'testId123'
+      })
+
+      nock('https://business-api.tiktok.com/open_api/v1.3/event/track/').post('/').reply(200, { code: 0 })
+
+      const responses = await testDestination.testAction('reportAppEvent', {
+        event,
+        settings,
+        useDefaultMappings: true,
+        mapping: { event: 'Purchase', ...(customerType !== undefined ? { customer_type: customerType } : {}) }
+      })
+
+      return (responses[0].options.json as { data: { properties: Record<string, unknown> }[] }).data[0].properties
+    }
+
+    it('should send order_id, shop_id and customer_type', async () => {
+      const props = await sendWithProps({ order_id: 'ord_123', shop_id: 'shop_1' }, ' New ')
+      expect(props.order_id).toBe('ord_123')
+      expect(props.shop_id).toBe('shop_1')
+      expect(props.customer_type).toBe('new')
+    })
+
+    it('should not send an invalid customer_type', async () => {
+      const props = await sendWithProps({}, 'loyal')
+      expect(props.customer_type).toBeUndefined()
+      expect(props.order_id).toBeUndefined()
+      expect(props.shop_id).toBeUndefined()
+    })
+  })
+
   describe('Mobile App ID', () => {
     beforeEach(() => {
       nock.cleanAll()

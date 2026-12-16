@@ -189,4 +189,16 @@ export interface Payload {
    * The text string entered by the user for the search. Optionally used with the Search event.
    */
   search_string?: string
+  /**
+   * Order ID of the transaction.
+   */
+  order_id?: string
+  /**
+   * Shop ID of the transaction.
+   */
+  shop_id?: string
+  /**
+   * Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent.
+   */
+  customer_type?: string
 }

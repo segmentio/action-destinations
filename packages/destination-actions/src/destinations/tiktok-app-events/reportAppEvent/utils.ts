@@ -162,8 +162,13 @@ function getProps(payload: Payload): TTBaseProps {
     content_ids,
     num_items,
     search_string,
-    contents
+    contents,
+    order_id,
+    shop_id,
+    customer_type
   } = payload
+
+  const customerType = customer_type?.trim().toLowerCase()
 
   const requestProperties: TTBaseProps = {
     ...(contents?.length
@@ -184,7 +189,10 @@ function getProps(payload: Payload): TTBaseProps {
     ...(description !== undefined && { description }),
     ...(content_ids !== undefined && { content_ids }),
     ...(num_items !== undefined && { num_items }),
-    ...(search_string !== undefined && { search_string })
+    ...(search_string !== undefined && { search_string }),
+    ...(order_id ? { order_id } : {}),
+    ...(shop_id ? { shop_id } : {}),
+    ...(customerType === 'new' || customerType === 'returning' ? { customer_type: customerType } : {})
   }
 
   return requestProperties

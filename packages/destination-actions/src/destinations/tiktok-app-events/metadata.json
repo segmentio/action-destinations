@@ -1279,6 +1279,82 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "order_id": {
+          "label": "Order ID",
+          "description": "Order ID of the transaction.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.properties.order_id"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "shop_id": {
+          "label": "Shop ID",
+          "description": "Shop ID of the transaction.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.properties.shop_id"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "customer_type": {
+          "label": "Customer Type",
+          "description": "Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     }
@@ -1394,6 +1470,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -1535,6 +1617,12 @@
         "search_string": {
           "@path": "$.properties.search_string"
         },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
+        },
         "contents": {
           "@arrayPath": [
             "$.properties.products",
@@ -1674,6 +1762,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -1815,6 +1909,12 @@
         "search_string": {
           "@path": "$.properties.search_string"
         },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
+        },
         "event": "Search"
       },
       "eventSlug": null
@@ -1929,6 +2029,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2070,6 +2176,12 @@
         "search_string": {
           "@path": "$.properties.search_string"
         },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
+        },
         "contents": {
           "@arrayPath": [
             "$.properties",
@@ -2209,6 +2321,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2350,6 +2468,12 @@
         "search_string": {
           "@path": "$.properties.search_string"
         },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
+        },
         "event": "InstallApp"
       },
       "eventSlug": null
@@ -2464,6 +2588,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "LaunchAPP"
       },
@@ -2580,6 +2710,12 @@
         "search_string": {
           "@path": "$.properties.search_string"
         },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
+        },
         "event": "Login"
       },
       "eventSlug": null
@@ -2694,6 +2830,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "Registration"
       },

@@ -58,6 +58,9 @@ export interface TTBaseProps {
   content_ids?: string[]
   num_items?: number
   search_string?: string
+  order_id?: string
+  shop_id?: string
+  customer_type?: 'new' | 'returning'
 }
 
 interface TTContentItem {

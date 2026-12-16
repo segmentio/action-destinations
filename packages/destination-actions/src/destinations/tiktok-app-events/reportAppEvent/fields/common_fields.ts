@@ -407,5 +407,26 @@ export const common_fields: Record<string, InputField> = {
         }
       ]
     }
+  },
+  order_id: {
+    label: 'Order ID',
+    type: 'string',
+    description: 'Order ID of the transaction.',
+    default: {
+      '@path': '$.properties.order_id'
+    }
+  },
+  shop_id: {
+    label: 'Shop ID',
+    type: 'string',
+    description: 'Shop ID of the transaction.',
+    default: {
+      '@path': '$.properties.shop_id'
+    }
+  },
+  customer_type: {
+    label: 'Customer Type',
+    type: 'string',
+    description: "Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent."
   }
 }
