@@ -169,6 +169,7 @@ function getProps(payload: Payload): TTBaseProps {
   } = payload
 
   const customerType = customer_type?.trim().toLowerCase()
+  const currencyCode = currency?.trim().toUpperCase()
 
   const requestProperties: TTBaseProps = {
     ...(contents?.length
@@ -184,7 +185,7 @@ function getProps(payload: Payload): TTBaseProps {
         }
       : {}),
     ...(content_type !== undefined && { content_type }),
-    ...(currency !== undefined && { currency }),
+    ...(currencyCode ? { currency: currencyCode } : {}),
     ...(value !== undefined && { value }),
     ...(description !== undefined && { description }),
     ...(content_ids !== undefined && { content_ids }),

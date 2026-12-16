@@ -842,6 +842,11 @@ describe('Tiktok App Events', () => {
       expect(props.customer_type).toBe('new')
     })
 
+    it('should trim and uppercase currency', async () => {
+      const props = await sendWithProps({ currency: ' usd ' })
+      expect(props.currency).toBe('USD')
+    })
+
     it('should not send an invalid customer_type', async () => {
       const props = await sendWithProps({}, 'loyal')
       expect(props.customer_type).toBeUndefined()
