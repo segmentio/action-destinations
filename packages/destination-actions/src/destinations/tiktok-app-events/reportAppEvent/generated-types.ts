@@ -6,11 +6,11 @@ export interface Payload {
    */
   event_source: string
   /**
-   * Conversion event name. Please refer to the "App Standard Events" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.
+   * The name of the event. Select a TikTok App Standard Event from the list, or enter a custom event name. Standard event names are case-sensitive. Custom app events can be used for reporting and audiences, but not for campaign optimization. See TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for details.
    */
   event: string
   /**
-   * Any hashed ID that can identify a unique user/session.
+   * A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.
    */
   event_id?: string
   /**
@@ -18,7 +18,7 @@ export interface Payload {
    */
   timestamp?: string
   /**
-   * A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.
+   * A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.
    */
   phone_number?: string[]
   /**
@@ -30,13 +30,13 @@ export interface Payload {
    */
   advertising_id?: string
   /**
-   * Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the mobile app where the event took place.
    */
   app: {
     /**
-     * For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.
+     * The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.
      */
-    app_id: string
+    android_package_name?: string
     /**
      * The name of the mobile app.
      */
@@ -47,7 +47,7 @@ export interface Payload {
     app_version?: string
   }
   /**
-   * Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.
+   * Information about the ad that led to the app event.
    */
   ad?: {
     /**
@@ -55,15 +55,15 @@ export interface Payload {
      */
     callback?: string
     /**
-     * The TikTok Ad Campaign ID.
+     * The TikTok campaign ID, typically parsed from the landing URL or deeplink.
      */
     campaign_id?: string
     /**
-     * Ad group ID.
+     * The TikTok ad group ID, typically parsed from the landing URL or deeplink.
      */
     ad_id?: string
     /**
-     * Ad ID.
+     * The TikTok ad ID, typically parsed from the landing URL or deeplink.
      */
     creative_id?: string
     /**
@@ -88,7 +88,7 @@ export interface Payload {
    */
   device_details?: {
     /**
-     * Used to help determine which device the Mobile Advertising ID is and Mobile Device ID is for.
+     * The platform of the device: 'ios' or 'android'. Segment uses this value to select the Mobile App ID (iOS App Store ID or Android Package Name), to send the Mobile Advertising ID as IDFA or GAID, to send the Device ID as IDFV, and to set the ATT status when you select AUTO. Segment mobile libraries set this value automatically. For events from server-side sources, map this field to 'ios' or 'android'.
      */
     device_type?: string
     /**
@@ -100,20 +100,16 @@ export interface Payload {
      */
     device_version?: string
     /**
-     * Indicates whether the user has limited ad tracking on their device.
+     * Indicates whether the user permits ad tracking on their device. Used when ATT status is AUTO.
      */
     ad_tracking_enabled?: boolean
   }
-  /**
-   * Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).
-   */
-  external_id?: string[]
   /**
    * The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).
    */
   locale?: string
   /**
-   * The App Tracking Transparency (ATT) status of the user on iOS devices. This field is required when sending events from iOS 14.5+ devices but should be set to 'Not Applicable' if the iOS version is below 14 or the device is running Android. Selecting AUTO will allow Segment to determine the value to send based on Mobile platform, version, and ad tracking settings.
+   * The App Tracking Transparency (ATT) status of the user on iOS devices. TikTok requires this field for events from iOS 14.5+ devices. If you select AUTO, Segment sets the value as follows. Events where Device Type is not 'ios', and events from iOS versions below 14, get NOT_APPLICABLE. For other iOS events, AUTO uses the Ad Tracking Enabled field: true sends AUTHORIZED, false sends DENIED, and a missing value sends NOT_DETERMINED. AUTO cannot detect RESTRICTED, and it sends DENIED for users who were never asked. For more accurate results, map this field to the exact ATT status from your app. Use one of these values: AUTHORIZED, DENIED, NOT_DETERMINED, RESTRICTED or NOT_APPLICABLE.
    */
   att_status: string
   /**
@@ -125,7 +121,7 @@ export interface Payload {
    */
   user_agent?: string
   /**
-   * Related item details for the event.
+   * Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   contents?: {
     /**
@@ -133,7 +129,7 @@ export interface Payload {
      */
     price?: number
     /**
-     * Number of items.
+     * Number of items. Recommended for Checkout.
      */
     quantity?: number
     /**
@@ -158,19 +154,19 @@ export interface Payload {
    */
   content_ids?: string[]
   /**
-   * Number of items when checkout was initiated. Used with the InitiateCheckout event.
+   * The number of items. Used with the Checkout event.
    */
   num_items?: number
   /**
-   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.
+   * Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.
    */
   content_type?: string
   /**
-   * Currency for the value specified as ISO 4217 code.
+   * ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   currency?: string
   /**
-   * Value of the order or items sold.
+   * Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.
    */
   value?: number
   /**
@@ -189,4 +185,16 @@ export interface Payload {
    * The text string entered by the user for the search. Optionally used with the Search event.
    */
   search_string?: string
+  /**
+   * Order ID of the transaction.
+   */
+  order_id?: string
+  /**
+   * Shop ID of the transaction.
+   */
+  shop_id?: string
+  /**
+   * Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent.
+   */
+  customer_type?: string
 }

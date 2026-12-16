@@ -1,155 +1,35 @@
 import { InputField } from '@segment/actions-core'
 import { APP, APP_STATUS } from '../constants'
-import { StandardEventItem } from '../types' 
 
-export const PRODUCT_MAPPING_TYPE = {
-    MULTIPLE: 'MULTIPLE',
-    SINGLE: 'SINGLE',
-    NONE: 'NONE'
-} as const
-
-export const STANDARD_EVENTS: StandardEventItem[] = [
-  {
-    key: 'ACHIEVE_LEVEL',
-    ttEventName: 'AchieveLevel',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'ADD_PAYMENT_INFO',
-    ttEventName: 'AddPaymentInfo',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'ADD_TO_CART',
-    ttEventName: 'AddToCart',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-  {
-    key: 'ADD_TO_WISHLIST',
-    ttEventName: 'AddToWishlist',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-  {
-    key: 'CHECKOUT',
-    ttEventName: 'Checkout',
-    productMappingType: PRODUCT_MAPPING_TYPE.MULTIPLE,
-  },
-  {
-    key: 'COMPLETE_TUTORIAL',
-    ttEventName: 'CompleteTutorial',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'CREATE_GROUP',
-    ttEventName: 'CreateGroup',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'CREATE_ROLE',
-    ttEventName: 'CreateRole',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'GENERATE_LEAD',
-    ttEventName: 'GenerateLead',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'IN_APP_AD_CLICK',
-    ttEventName: 'InAppADClick',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'IN_APP_AD_IMPR',
-    ttEventName: 'InAppADImpr',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'INSTALL_APP',
-    ttEventName: 'InstallApp',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'JOIN_GROUP',
-    ttEventName: 'JoinGroup',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LAUNCH_APP',
-    ttEventName: 'LaunchAPP',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_APPLICATION',
-    ttEventName: 'LoanApplication',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_APPROVAL',
-    ttEventName: 'LoanApproval',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOAN_DISBURSAL',
-    ttEventName: 'LoanDisbursal',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'LOGIN',
-    ttEventName: 'Login',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'PURCHASE',
-    ttEventName: 'Purchase',
-    productMappingType: PRODUCT_MAPPING_TYPE.MULTIPLE,
-  },
-  {
-    key: 'RATE',
-    ttEventName: 'Rate',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'REGISTRATION',
-    ttEventName: 'Registration',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SEARCH',
-    ttEventName: 'Search',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SPEND_CREDITS',
-    ttEventName: 'SpendCredits',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'START_TRIAL',
-    ttEventName: 'StartTrial',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'SUBSCRIBE',
-    ttEventName: 'Subscribe',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'UNLOCK_ACHIEVEMENT',
-    ttEventName: 'UnlockAchievement',
-    productMappingType: PRODUCT_MAPPING_TYPE.NONE,
-  },
-  {
-    key: 'VIEW_CONTENT',
-    ttEventName: 'ViewContent',
-    productMappingType: PRODUCT_MAPPING_TYPE.SINGLE,
-  },
-] as const
-
-export const APP_STANDARD_EVENT_NAMES = STANDARD_EVENTS.reduce((acc, item) => {
-  acc[item.key] = item.ttEventName
-  return acc
-}, {} as Record<string, string>)
+export const STANDARD_EVENTS = [
+  'AchieveLevel',
+  'AddPaymentInfo',
+  'AddToCart',
+  'AddToWishlist',
+  'Checkout',
+  'CompleteTutorial',
+  'CreateGroup',
+  'CreateRole',
+  'GenerateLead',
+  'InAppADClick',
+  'InAppADImpr',
+  'InstallApp',
+  'JoinGroup',
+  'LaunchAPP',
+  'LoanApplication',
+  'LoanApproval',
+  'LoanDisbursal',
+  'Login',
+  'Purchase',
+  'Rate',
+  'Registration',
+  'Search',
+  'SpendCredits',
+  'StartTrial',
+  'Subscribe',
+  'UnlockAchievement',
+  'ViewContent'
+]
 
 export const common_fields: Record<string, InputField> = {
   event_source: {
@@ -171,16 +51,14 @@ export const common_fields: Record<string, InputField> = {
     type: 'string',
     required: true,
     description:
-      'Conversion event name. Please refer to the "App Standard Events" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.',
-    choices: STANDARD_EVENTS.map((event) => ({
-      label: event.ttEventName,
-      value: event.ttEventName
-    }))   
+      'The name of the event. Select a TikTok App Standard Event from the list, or enter a custom event name. Standard event names are case-sensitive. Custom app events can be used for reporting and audiences, but not for campaign optimization. See TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for details.',
+    dynamic: true
   },
   event_id: {
     label: 'Event ID',
     type: 'string',
-    description: 'Any hashed ID that can identify a unique user/session.',
+    description:
+      'A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.',
     default: {
       '@path': '$.messageId'
     }
@@ -196,7 +74,7 @@ export const common_fields: Record<string, InputField> = {
   phone_number: {
     label: 'Phone Number',
     description:
-      'A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.',
+      'A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.',
     type: 'string',
     multiple: true,
     default: {
@@ -233,15 +111,14 @@ export const common_fields: Record<string, InputField> = {
   app: {
     label: 'App Information',
     type: 'object',
-    description: 'Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.',
+    description: 'Information about the mobile app where the event took place.',
     defaultObjectUI: 'keyvalue',
     required: true,
     properties: {
-      app_id: {
-        label: 'Mobile App ID',
-        description: 'For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.',
-        type: 'string',
-        required: true
+      android_package_name: {
+        label: 'Android Package Name',
+        description: 'The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.',
+        type: 'string'
       },
       app_name: {
         label: 'App Name',
@@ -255,7 +132,7 @@ export const common_fields: Record<string, InputField> = {
       }
     },
     default: {
-      app_id: {
+      android_package_name: {
         '@path': '$.context.app.namespace'
       },
       app_name: {
@@ -269,7 +146,7 @@ export const common_fields: Record<string, InputField> = {
   ad: {
     label: 'Ad Information',
     type: 'object',
-    description: 'Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.',
+    description: 'Information about the ad that led to the app event.',
     defaultObjectUI: 'keyvalue',
     properties: {
       callback: {
@@ -279,17 +156,17 @@ export const common_fields: Record<string, InputField> = {
       },
       campaign_id: {
         label: 'Campaign ID',
-        description: 'The TikTok Ad Campaign ID.',
+        description: 'The TikTok campaign ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       ad_id: {
-        label: 'Ad ID',
-        description: 'Ad group ID.',
+        label: 'Ad Group ID',
+        description: 'The TikTok ad group ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       creative_id: {
-        label: 'Creative ID',
-        description: 'Ad ID.',
+        label: 'Ad ID',
+        description: 'The TikTok ad ID, typically parsed from the landing URL or deeplink.',
         type: 'string'
       },
       is_retargeting: {
@@ -314,15 +191,6 @@ export const common_fields: Record<string, InputField> = {
       }
     }, 
     default: {
-      campaign_id: {
-        '@path': '$.properties.campaign.name'
-      },
-      ad_id: {
-        '@path': '$.properties.campaign.ad_group'
-      },
-      creative_id: {
-        '@path': '$.properties.campaign.ad_creative'
-      },
       attribution_provider: {
         '@path': '$.properties.provider'
       }
@@ -336,7 +204,7 @@ export const common_fields: Record<string, InputField> = {
     properties: {
       device_type: {
         label: 'Device Type',
-        description: 'Used to help determine which device the Mobile Advertising ID is and Mobile Device ID is for.',
+        description: "The platform of the device: 'ios' or 'android'. Segment uses this value to select the Mobile App ID (iOS App Store ID or Android Package Name), to send the Mobile Advertising ID as IDFA or GAID, to send the Device ID as IDFV, and to set the ATT status when you select AUTO. Segment mobile libraries set this value automatically. For events from server-side sources, map this field to 'ios' or 'android'.",
         type: 'string'
       },
       device_id: {
@@ -351,7 +219,7 @@ export const common_fields: Record<string, InputField> = {
       },
       ad_tracking_enabled: {
         label: 'Ad Tracking Enabled',
-        description: 'Indicates whether the user has limited ad tracking on their device.',
+        description: 'Indicates whether the user permits ad tracking on their device. Used when ATT status is AUTO.',
         type: 'boolean'
       }
     },
@@ -370,20 +238,6 @@ export const common_fields: Record<string, InputField> = {
       }
     }
   },
-  external_id: {
-    label: 'External ID',
-    description:
-      'Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).',
-    type: 'string',
-    multiple: true,
-    default: {
-      '@if': {
-        exists: { '@path': '$.userId' },
-        then: { '@path': '$.userId' },
-        else: { '@path': '$.anonymousId' }
-      }
-    }
-  },
   locale: {
     label: 'Locale',
     description:
@@ -395,7 +249,7 @@ export const common_fields: Record<string, InputField> = {
   },
   att_status: {
     label: 'App Tracking Transparency Status',
-    description: "The App Tracking Transparency (ATT) status of the user on iOS devices. This field is required when sending events from iOS 14.5+ devices but should be set to 'Not Applicable' if the iOS version is below 14 or the device is running Android. Selecting AUTO will allow Segment to determine the value to send based on Mobile platform, version, and ad tracking settings.",
+    description: "The App Tracking Transparency (ATT) status of the user on iOS devices. TikTok requires this field for events from iOS 14.5+ devices. If you select AUTO, Segment sets the value as follows. Events where Device Type is not 'ios', and events from iOS versions below 14, get NOT_APPLICABLE. For other iOS events, AUTO uses the Ad Tracking Enabled field: true sends AUTHORIZED, false sends DENIED, and a missing value sends NOT_DETERMINED. AUTO cannot detect RESTRICTED, and it sends DENIED for users who were never asked. For more accurate results, map this field to the exact ATT status from your app. Use one of these values: AUTHORIZED, DENIED, NOT_DETERMINED, RESTRICTED or NOT_APPLICABLE.",
     type: 'string',
     required: true,
     choices: [
@@ -428,7 +282,7 @@ export const common_fields: Record<string, InputField> = {
     label: 'Contents',
     type: 'object',
     multiple: true,
-    description: 'Related item details for the event.',
+    description: 'Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.',
     defaultObjectUI: 'keyvalue',
     properties: {
       price: {
@@ -438,18 +292,8 @@ export const common_fields: Record<string, InputField> = {
       },
       quantity: {
         label: 'Quantity',
-        description: 'Number of items.',
-        type: 'number',
-        required: {
-          match: 'any',
-          conditions: [
-            {
-                fieldKey: 'event',
-                operator: 'is',
-                value: APP_STANDARD_EVENT_NAMES.PURCHASE
-            }
-          ]
-        }
+        description: 'Number of items. Recommended for Checkout.',
+        type: 'number'
       },
       content_category: {
         label: 'Content Category',
@@ -471,36 +315,6 @@ export const common_fields: Record<string, InputField> = {
         description: 'Brand name of the product item.',
         type: 'string'
       }
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.SUBSCRIBE
-        }
-      ]
     }
   },
   content_ids: {
@@ -515,8 +329,8 @@ export const common_fields: Record<string, InputField> = {
   },
   num_items: {
     label: 'Number of Items',
-    type: 'number',
-    description: 'Number of items when checkout was initiated. Used with the InitiateCheckout event.',
+    type: 'integer',
+    description: 'The number of items. Used with the Checkout event.',
     default: {
       '@path': '$.properties.num_items'
     }
@@ -524,122 +338,32 @@ export const common_fields: Record<string, InputField> = {
   content_type: {
     label: 'Content Type',
     description:
-      'Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.',
+      'Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.',
     type: 'string',
     choices: [
       { label: 'product', value: 'product' },
       { label: 'product_group', value: 'product_group' }
     ],
-    default: 'product',
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
-    }
+    default: 'product'
   },
   currency: {
     label: 'Currency',
     type: 'string',
-    description: 'Currency for the value specified as ISO 4217 code.',
+    description: 'ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.',
     default: {
       '@path': '$.properties.currency'
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
     }
   },
   value: {
     label: 'Value',
     type: 'number',
-    description: 'Value of the order or items sold.',
+    description: 'Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.',
     default: {
       '@if': {
         exists: { '@path': '$.properties.value' },
         then: { '@path': '$.properties.value' },
         else: { '@path': '$.properties.revenue' }
       }
-    },
-    required: {
-      match: 'any',
-      conditions: [
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_CART
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.ADD_TO_WISHLIST
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.CHECKOUT
-        },
-          {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.PURCHASE
-        },
-        {
-            fieldKey: 'event',
-            operator: 'is',
-            value: APP_STANDARD_EVENT_NAMES.VIEW_CONTENT
-        }
-      ]
     }
   },
   description: {
@@ -678,5 +402,26 @@ export const common_fields: Record<string, InputField> = {
         }
       ]
     }
+  },
+  order_id: {
+    label: 'Order ID',
+    type: 'string',
+    description: 'Order ID of the transaction.',
+    default: {
+      '@path': '$.properties.order_id'
+    }
+  },
+  shop_id: {
+    label: 'Shop ID',
+    type: 'string',
+    description: 'Shop ID of the transaction.',
+    default: {
+      '@path': '$.properties.shop_id'
+    }
+  },
+  customer_type: {
+    label: 'Customer Type',
+    type: 'string',
+    description: "Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent."
   }
 }

@@ -7,7 +7,7 @@
     "fields": {
       "accessToken": {
         "label": "Access Token",
-        "description": "Your TikTok Access Token. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to generate an access token via the TikTok Ads Manager or API.",
+        "description": "Your TikTok Access Token. Please see TikTok’s [Events API documentation](https://business-api.tiktok.com/portal/docs?id=1771101111730178) for information on how to generate an access token via the TikTok Ads Manager or API.",
         "type": "password",
         "required": true,
         "multiple": false,
@@ -17,9 +17,19 @@
       },
       "appID": {
         "label": "TikTok App ID",
-        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://ads.tiktok.com/marketing_api/docs?id=1701890979375106) for information on how to find this value.",
+        "description": "Your TikTok App ID. Please see TikTok’s [Events API documentation](https://business-api.tiktok.com/portal/docs?id=1771101111730178) for information on how to find this value. TikTok App Events is allowlist-only. Contact your TikTok representative to enable it for your ad account.",
         "type": "string",
         "required": true,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
+      },
+      "iosAppStoreId": {
+        "label": "iOS App Store ID",
+        "description": "The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Required to send iOS events. Segment sends this value as the Mobile App ID for events where Device Type is ios.",
+        "type": "string",
+        "required": false,
         "multiple": false,
         "choices": null,
         "default": null,
@@ -71,123 +81,14 @@
         },
         "event": {
           "label": "Event Name",
-          "description": "Conversion event name. Please refer to the \"App Standard Events\" section on in TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for accepted event names.",
+          "description": "The name of the event. Select a TikTok App Standard Event from the list, or enter a custom event name. Standard event names are case-sensitive. Custom app events can be used for reporting and audiences, but not for campaign optimization. See TikTok’s [Supported events documentation](https://business-api.tiktok.com/portal/docs?id=1771101186666498) for details.",
           "type": "string",
           "required": true,
           "multiple": false,
           "allowNull": false,
-          "dynamic": false,
+          "dynamic": true,
           "default": null,
-          "choices": [
-            {
-              "label": "AchieveLevel",
-              "value": "AchieveLevel"
-            },
-            {
-              "label": "AddPaymentInfo",
-              "value": "AddPaymentInfo"
-            },
-            {
-              "label": "AddToCart",
-              "value": "AddToCart"
-            },
-            {
-              "label": "AddToWishlist",
-              "value": "AddToWishlist"
-            },
-            {
-              "label": "Checkout",
-              "value": "Checkout"
-            },
-            {
-              "label": "CompleteTutorial",
-              "value": "CompleteTutorial"
-            },
-            {
-              "label": "CreateGroup",
-              "value": "CreateGroup"
-            },
-            {
-              "label": "CreateRole",
-              "value": "CreateRole"
-            },
-            {
-              "label": "GenerateLead",
-              "value": "GenerateLead"
-            },
-            {
-              "label": "InAppADClick",
-              "value": "InAppADClick"
-            },
-            {
-              "label": "InAppADImpr",
-              "value": "InAppADImpr"
-            },
-            {
-              "label": "InstallApp",
-              "value": "InstallApp"
-            },
-            {
-              "label": "JoinGroup",
-              "value": "JoinGroup"
-            },
-            {
-              "label": "LaunchAPP",
-              "value": "LaunchAPP"
-            },
-            {
-              "label": "LoanApplication",
-              "value": "LoanApplication"
-            },
-            {
-              "label": "LoanApproval",
-              "value": "LoanApproval"
-            },
-            {
-              "label": "LoanDisbursal",
-              "value": "LoanDisbursal"
-            },
-            {
-              "label": "Login",
-              "value": "Login"
-            },
-            {
-              "label": "Purchase",
-              "value": "Purchase"
-            },
-            {
-              "label": "Rate",
-              "value": "Rate"
-            },
-            {
-              "label": "Registration",
-              "value": "Registration"
-            },
-            {
-              "label": "Search",
-              "value": "Search"
-            },
-            {
-              "label": "SpendCredits",
-              "value": "SpendCredits"
-            },
-            {
-              "label": "StartTrial",
-              "value": "StartTrial"
-            },
-            {
-              "label": "Subscribe",
-              "value": "Subscribe"
-            },
-            {
-              "label": "UnlockAchievement",
-              "value": "UnlockAchievement"
-            },
-            {
-              "label": "ViewContent",
-              "value": "ViewContent"
-            }
-          ],
+          "choices": null,
           "placeholder": null,
           "properties": null,
           "category": null,
@@ -204,7 +105,7 @@
         },
         "event_id": {
           "label": "Event ID",
-          "description": "Any hashed ID that can identify a unique user/session.",
+          "description": "A unique ID for this event, such as an order ID. Defaults to the Segment message ID. Use a different value for every event. Hashed or unhashed values are accepted.",
           "type": "string",
           "required": false,
           "multiple": false,
@@ -256,7 +157,7 @@
         },
         "phone_number": {
           "label": "Phone Number",
-          "description": "A single phone number or array of phone numbers in E.164 standard format. Segment will hash this value before sending to TikTok. e.g. +14150000000. Segment will hash this value before sending to TikTok.",
+          "description": "A single phone number or array of phone numbers, including the country code (e.g. +14155550123). Segment normalizes each number to E.164 format (removes spaces and symbols, removes a leading 00 international prefix, keeps up to 15 digits, and adds a leading +), then hashes it before sending to TikTok. Numbers without a country code will not match.",
           "type": "string",
           "required": false,
           "multiple": true,
@@ -354,14 +255,14 @@
         },
         "app": {
           "label": "App Information",
-          "description": "Information about the mobile app where the event took place. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the mobile app where the event took place.",
           "type": "object",
           "required": true,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
           "default": {
-            "app_id": {
+            "android_package_name": {
               "@path": "$.context.app.namespace"
             },
             "app_name": {
@@ -374,11 +275,11 @@
           "choices": null,
           "placeholder": null,
           "properties": {
-            "app_id": {
-              "label": "Mobile App ID",
-              "description": "For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.",
+            "android_package_name": {
+              "label": "Android Package Name",
+              "description": "The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.",
               "type": "string",
-              "required": true,
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
@@ -461,22 +362,13 @@
         },
         "ad": {
           "label": "Ad Information",
-          "description": "Information about the ad that led to the app event. This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative.",
+          "description": "Information about the ad that led to the app event.",
           "type": "object",
           "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
           "default": {
-            "campaign_id": {
-              "@path": "$.properties.campaign.name"
-            },
-            "ad_id": {
-              "@path": "$.properties.campaign.ad_group"
-            },
-            "creative_id": {
-              "@path": "$.properties.campaign.ad_creative"
-            },
             "attribution_provider": {
               "@path": "$.properties.provider"
             }
@@ -510,7 +402,7 @@
             },
             "campaign_id": {
               "label": "Campaign ID",
-              "description": "The TikTok Ad Campaign ID.",
+              "description": "The TikTok campaign ID, typically parsed from the landing URL or deeplink.",
               "type": "string",
               "required": false,
               "multiple": false,
@@ -533,8 +425,8 @@
               "additionalProperties": false
             },
             "ad_id": {
-              "label": "Ad ID",
-              "description": "Ad group ID.",
+              "label": "Ad Group ID",
+              "description": "The TikTok ad group ID, typically parsed from the landing URL or deeplink.",
               "type": "string",
               "required": false,
               "multiple": false,
@@ -557,8 +449,8 @@
               "additionalProperties": false
             },
             "creative_id": {
-              "label": "Creative ID",
-              "description": "Ad ID.",
+              "label": "Ad ID",
+              "description": "The TikTok ad ID, typically parsed from the landing URL or deeplink.",
               "type": "string",
               "required": false,
               "multiple": false,
@@ -716,7 +608,7 @@
           "properties": {
             "device_type": {
               "label": "Device Type",
-              "description": "Used to help determine which device the Mobile Advertising ID is and Mobile Device ID is for.",
+              "description": "The platform of the device: 'ios' or 'android'. Segment uses this value to select the Mobile App ID (iOS App Store ID or Android Package Name), to send the Mobile Advertising ID as IDFA or GAID, to send the Device ID as IDFV, and to set the ATT status when you select AUTO. Segment mobile libraries set this value automatically. For events from server-side sources, map this field to 'ios' or 'android'.",
               "type": "string",
               "required": false,
               "multiple": false,
@@ -788,7 +680,7 @@
             },
             "ad_tracking_enabled": {
               "label": "Ad Tracking Enabled",
-              "description": "Indicates whether the user has limited ad tracking on their device.",
+              "description": "Indicates whether the user permits ad tracking on their device. Used when ATT status is AUTO.",
               "type": "boolean",
               "required": false,
               "multiple": false,
@@ -823,42 +715,6 @@
           "format": null,
           "additionalProperties": false
         },
-        "external_id": {
-          "label": "External ID",
-          "description": "Uniquely identifies the user who triggered the conversion event. Segment will hash this value before sending to TikTok. TikTok Conversions Destination supports both string and string[] types for sending external ID(s).",
-          "type": "string",
-          "required": false,
-          "multiple": true,
-          "allowNull": false,
-          "dynamic": false,
-          "default": {
-            "@if": {
-              "exists": {
-                "@path": "$.userId"
-              },
-              "then": {
-                "@path": "$.userId"
-              },
-              "else": {
-                "@path": "$.anonymousId"
-              }
-            }
-          },
-          "choices": null,
-          "placeholder": null,
-          "properties": null,
-          "category": null,
-          "depends_on": null,
-          "readOnly": null,
-          "hidden": null,
-          "minimum": null,
-          "maximum": null,
-          "defaultObjectUI": null,
-          "disabledInputMethods": null,
-          "displayMode": null,
-          "format": null,
-          "additionalProperties": false
-        },
         "locale": {
           "label": "Locale",
           "description": "The BCP 47 language identifier. For reference, refer to the [IETF BCP 47 standardized code](https://www.rfc-editor.org/rfc/bcp/bcp47.txt).",
@@ -887,7 +743,7 @@
         },
         "att_status": {
           "label": "App Tracking Transparency Status",
-          "description": "The App Tracking Transparency (ATT) status of the user on iOS devices. This field is required when sending events from iOS 14.5+ devices but should be set to 'Not Applicable' if the iOS version is below 14 or the device is running Android. Selecting AUTO will allow Segment to determine the value to send based on Mobile platform, version, and ad tracking settings.",
+          "description": "The App Tracking Transparency (ATT) status of the user on iOS devices. TikTok requires this field for events from iOS 14.5+ devices. If you select AUTO, Segment sets the value as follows. Events where Device Type is not 'ios', and events from iOS versions below 14, get NOT_APPLICABLE. For other iOS events, AUTO uses the Ad Tracking Enabled field: true sends AUTHORIZED, false sends DENIED, and a missing value sends NOT_DETERMINED. AUTO cannot detect RESTRICTED, and it sends DENIED for users who were never asked. For more accurate results, map this field to the exact ATT status from your app. Use one of these values: AUTHORIZED, DENIED, NOT_DETERMINED, RESTRICTED or NOT_APPLICABLE.",
           "type": "string",
           "required": true,
           "multiple": false,
@@ -988,38 +844,9 @@
         },
         "contents": {
           "label": "Contents",
-          "description": "Related item details for the event.",
+          "description": "Products related to the event. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "object",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Subscribe"
-              }
-            ]
-          },
+          "required": false,
           "multiple": true,
           "allowNull": false,
           "dynamic": false,
@@ -1053,18 +880,9 @@
             },
             "quantity": {
               "label": "Quantity",
-              "description": "Number of items.",
+              "description": "Number of items. Recommended for Checkout.",
               "type": "number",
-              "required": {
-                "match": "any",
-                "conditions": [
-                  {
-                    "fieldKey": "event",
-                    "operator": "is",
-                    "value": "Purchase"
-                  }
-                ]
-              },
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
@@ -1221,8 +1039,8 @@
         },
         "num_items": {
           "label": "Number of Items",
-          "description": "Number of items when checkout was initiated. Used with the InitiateCheckout event.",
-          "type": "number",
+          "description": "The number of items. Used with the Checkout event.",
+          "type": "integer",
           "required": false,
           "multiple": false,
           "allowNull": false,
@@ -1247,38 +1065,9 @@
         },
         "content_type": {
           "label": "Content Type",
-          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`.",
+          "description": "Type of the product item. When the `content_id` in the `Contents` field is specified as a `sku_id`, set this field to `product`. When the `content_id` in the `Contents` field is specified as an `item_group_id`, set this field to `product_group`. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1309,38 +1098,9 @@
         },
         "currency": {
           "label": "Currency",
-          "description": "Currency for the value specified as ISO 4217 code.",
+          "description": "ISO 4217 currency code. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "string",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1364,38 +1124,9 @@
         },
         "value": {
           "label": "Value",
-          "description": "Value of the order or items sold.",
+          "description": "Total value of the order or items. Recommended for AddToCart, AddToWishlist, Checkout, Purchase and ViewContent. Needed for TikTok ROAS reporting and value-based optimization.",
           "type": "number",
-          "required": {
-            "match": "any",
-            "conditions": [
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToCart"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "AddToWishlist"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Checkout"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "Purchase"
-              },
-              {
-                "fieldKey": "event",
-                "operator": "is",
-                "value": "ViewContent"
-              }
-            ]
-          },
+          "required": false,
           "multiple": false,
           "allowNull": false,
           "dynamic": false,
@@ -1534,6 +1265,82 @@
           "displayMode": null,
           "format": null,
           "additionalProperties": false
+        },
+        "order_id": {
+          "label": "Order ID",
+          "description": "Order ID of the transaction.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.properties.order_id"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "shop_id": {
+          "label": "Shop ID",
+          "description": "Shop ID of the transaction.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": {
+            "@path": "$.properties.shop_id"
+          },
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
+        },
+        "customer_type": {
+          "label": "Customer Type",
+          "description": "Indicates if the customer is new or returning. Accepted values are 'new' and 'returning'. Other values are not sent.",
+          "type": "string",
+          "required": false,
+          "multiple": false,
+          "allowNull": false,
+          "dynamic": false,
+          "default": null,
+          "choices": null,
+          "placeholder": null,
+          "properties": null,
+          "category": null,
+          "depends_on": null,
+          "readOnly": null,
+          "hidden": null,
+          "minimum": null,
+          "maximum": null,
+          "defaultObjectUI": null,
+          "disabledInputMethods": null,
+          "displayMode": null,
+          "format": null,
+          "additionalProperties": false
         }
       }
     }
@@ -1582,7 +1389,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -1593,15 +1400,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -1618,19 +1416,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -1671,6 +1456,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -1744,7 +1535,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -1755,15 +1546,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -1780,19 +1562,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -1833,6 +1602,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -1906,7 +1681,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -1917,15 +1692,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -1942,19 +1708,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -1995,6 +1748,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2068,7 +1827,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2079,15 +1838,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2104,19 +1854,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2157,6 +1894,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "Search"
       },
@@ -2205,7 +1948,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2216,15 +1959,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2241,19 +1975,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2294,6 +2015,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2367,7 +2094,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2378,15 +2105,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2403,19 +2121,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2456,6 +2161,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2529,7 +2240,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2540,15 +2251,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2565,19 +2267,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2618,6 +2307,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "contents": {
           "@arrayPath": [
@@ -2691,7 +2386,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2702,15 +2397,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2727,19 +2413,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2780,6 +2453,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "InstallApp"
       },
@@ -2828,7 +2507,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2839,15 +2518,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -2864,19 +2534,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -2917,6 +2574,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "LaunchAPP"
       },
@@ -2965,7 +2628,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2976,15 +2639,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -3001,19 +2655,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -3054,6 +2695,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "Login"
       },
@@ -3102,7 +2749,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -3113,15 +2760,6 @@
           }
         },
         "ad": {
-          "campaign_id": {
-            "@path": "$.properties.campaign.name"
-          },
-          "ad_id": {
-            "@path": "$.properties.campaign.ad_group"
-          },
-          "creative_id": {
-            "@path": "$.properties.campaign.ad_creative"
-          },
           "attribution_provider": {
             "@path": "$.properties.provider"
           }
@@ -3138,19 +2776,6 @@
           },
           "ad_tracking_enabled": {
             "@path": "$.context.device.adTrackingEnabled"
-          }
-        },
-        "external_id": {
-          "@if": {
-            "exists": {
-              "@path": "$.userId"
-            },
-            "then": {
-              "@path": "$.userId"
-            },
-            "else": {
-              "@path": "$.anonymousId"
-            }
           }
         },
         "locale": {
@@ -3191,6 +2816,12 @@
         },
         "search_string": {
           "@path": "$.properties.search_string"
+        },
+        "order_id": {
+          "@path": "$.properties.order_id"
+        },
+        "shop_id": {
+          "@path": "$.properties.shop_id"
         },
         "event": "Registration"
       },
