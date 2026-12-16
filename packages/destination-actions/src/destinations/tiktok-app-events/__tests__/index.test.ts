@@ -8,14 +8,8 @@ let testDestination = createTestIntegration(Definition)
 const timestamp = '2024-01-08T13:52:50.212Z'
 const settings: Settings = {
   accessToken: 'test',
-  appID: 'appIdTest'
-}
-
-const appMapping = {
-  android_package_name: { '@path': '$.context.app.namespace' },
-  ios_app_store_id: '343200656',
-  app_name: { '@path': '$.context.app.name' },
-  app_version: { '@path': '$.context.app.version' }
+  appID: 'appIdTest',
+  iosAppStoreId: '343200656'
 }
 
 describe('Tiktok App Events', () => {
@@ -92,7 +86,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'Checkout',
           contents: {
             '@arrayPath': [
@@ -207,7 +200,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'AddToCart',
           contents: {
             '@arrayPath': [
@@ -314,7 +306,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'AddToCart',
           contents: {
             '@arrayPath': [
@@ -434,7 +425,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'Checkout',
           contents: {
             '@arrayPath': [
@@ -488,7 +478,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'ViewContent',
           contents: {
             '@arrayPath': ['$.properties', { ...productProperties }]
@@ -529,7 +518,6 @@ describe('Tiktok App Events', () => {
         settings,
         useDefaultMappings: true,
         mapping: {
-          app: appMapping,
           event: 'Purchase',
           contents: {
             '@arrayPath': ['$.properties.products', { ...productProperties }]
@@ -633,7 +621,7 @@ describe('Tiktok App Events', () => {
         event,
         settings,
         useDefaultMappings: true,
-        mapping: { event: 'LaunchAPP', app: appMapping }
+        mapping: { event: 'LaunchAPP' }
       })
 
       expect(responses[0].status).toBe(200)
@@ -861,7 +849,13 @@ describe('Tiktok App Events', () => {
       testDestination = createTestIntegration(Definition)
     })
 
-    const sendWithApp = async (deviceType: string | undefined, app: Record<string, unknown>) => {
+    const noIosSettings: Settings = { accessToken: 'test', appID: 'appIdTest' }
+
+    const sendWithApp = async (
+      deviceType: string | undefined,
+      testSettings: Settings,
+      app?: Record<string, unknown>
+    ) => {
       const event = createTestEvent({
         timestamp: timestamp,
         event: 'Purchase',
@@ -879,56 +873,48 @@ describe('Tiktok App Events', () => {
 
       const responses = await testDestination.testAction('reportAppEvent', {
         event,
-        settings,
+        settings: testSettings,
         useDefaultMappings: true,
-        mapping: { event: 'Purchase', app }
+        mapping: { event: 'Purchase', ...(app ? { app } : {}) }
       })
 
       return (responses[0].options.json as { data: { app: { app_id: string } }[] }).data[0].app.app_id
     }
 
-    const bothIds = {
-      android_package_name: { '@path': '$.context.app.namespace' },
-      ios_app_store_id: ' 343200656 '
-    }
-
-    it('should send the iOS App Store ID for iOS events', async () => {
-      expect(await sendWithApp('ios', bothIds)).toBe('343200656')
+    it('should send the iOS App Store ID setting for iOS events with default mappings', async () => {
+      expect(await sendWithApp('ios', { ...settings, iosAppStoreId: ' 343200656 ' })).toBe('343200656')
     })
 
-    it('should send the Android Package Name for Android events', async () => {
-      expect(await sendWithApp('android', bothIds)).toBe('com.production.segment')
+    it('should send the Android Package Name for Android events with default mappings', async () => {
+      expect(await sendWithApp('android', settings)).toBe('com.production.segment')
     })
 
-    it('should throw for iOS events without an iOS App Store ID', async () => {
-      await expect(
-        sendWithApp('ios', { android_package_name: { '@path': '$.context.app.namespace' } })
-      ).rejects.toThrowError('iOS App Store ID is required for iOS events.')
+    it('should throw for iOS events when the iOS App Store ID setting is empty', async () => {
+      await expect(sendWithApp('ios', noIosSettings)).rejects.toThrowError(
+        'Set the iOS App Store ID setting to send iOS events.'
+      )
     })
 
     it('should throw for Android events without an Android Package Name', async () => {
-      await expect(sendWithApp('android', { ios_app_store_id: '343200656' })).rejects.toThrowError(
+      await expect(sendWithApp('android', settings, { app_name: 'InitechGlobal' })).rejects.toThrowError(
         'Android Package Name is required for Android events.'
       )
     })
 
     it('should send the only provided ID when the device type is unknown', async () => {
-      expect(await sendWithApp(undefined, { ios_app_store_id: '343200656' })).toBe('343200656')
-      expect(await sendWithApp(undefined, { android_package_name: 'com.example.app' })).toBe('com.example.app')
+      expect(await sendWithApp(undefined, settings, { app_name: 'InitechGlobal' })).toBe('343200656')
+      expect(await sendWithApp(undefined, noIosSettings)).toBe('com.production.segment')
     })
 
     it('should throw when the device type is unknown and both IDs are provided', async () => {
-      await expect(sendWithApp(undefined, bothIds)).rejects.toThrowError(
-        'Device Type is required when both iOS App Store ID and Android Package Name are provided.'
+      await expect(sendWithApp(undefined, settings)).rejects.toThrowError(
+        'Device Type is required when both the iOS App Store ID setting and Android Package Name are provided.'
       )
     })
 
     it('should throw when both IDs are missing', async () => {
-      await expect(sendWithApp('ios', { app_name: 'InitechGlobal' })).rejects.toThrowError(
-        'iOS App Store ID is required for iOS events.'
-      )
-      await expect(sendWithApp(undefined, { app_name: 'InitechGlobal' })).rejects.toThrowError(
-        'Either iOS App Store ID or Android Package Name is required.'
+      await expect(sendWithApp(undefined, noIosSettings, { app_name: 'InitechGlobal' })).rejects.toThrowError(
+        'Either the iOS App Store ID setting or Android Package Name is required.'
       )
     })
   })

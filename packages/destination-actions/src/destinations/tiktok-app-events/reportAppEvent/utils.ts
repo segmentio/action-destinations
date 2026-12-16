@@ -32,7 +32,7 @@ export async function send(request: RequestClient, payload: Payload, settings: S
 
   const user = getUser(payload)
   const properties = getProps(payload)
-  const app = getApp(payload)
+  const app = getApp(payload, settings)
   const ad = getAd(payload)
  
   const requestJson: TTJSON = {
@@ -199,17 +199,16 @@ function getProps(payload: Payload): TTBaseProps {
   return requestProperties
 }
 
-function getApp(payload: Payload): TTApp {
+function getApp(payload: Payload, settings: Settings): TTApp {
 
   const { 
-    ios_app_store_id,
     android_package_name,
     app_name, 
     app_version 
   } = payload.app || {}
 
   const app: TTApp = {
-    app_id: getAppId(ios_app_store_id?.trim(), android_package_name?.trim(), payload.device_details?.device_type?.toLowerCase()),
+    app_id: getAppId(settings.iosAppStoreId?.trim(), android_package_name?.trim(), payload.device_details?.device_type?.toLowerCase()),
     ...(app_name ? { app_name } : {}),
     ...(app_version ? { app_version } : {})
   }
@@ -220,7 +219,7 @@ function getApp(payload: Payload): TTApp {
 function getAppId(iosAppStoreId?: string, androidPackageName?: string, deviceType?: string): string {
   if (deviceType === 'ios') {
     if (!iosAppStoreId) {
-      throw new PayloadValidationError('iOS App Store ID is required for iOS events.')
+      throw new PayloadValidationError('Set the iOS App Store ID setting to send iOS events.')
     }
     return iosAppStoreId
   }
@@ -233,12 +232,12 @@ function getAppId(iosAppStoreId?: string, androidPackageName?: string, deviceTyp
   }
 
   if (iosAppStoreId && androidPackageName) {
-    throw new PayloadValidationError('Device Type is required when both iOS App Store ID and Android Package Name are provided.')
+    throw new PayloadValidationError('Device Type is required when both the iOS App Store ID setting and Android Package Name are provided.')
   }
 
   const appId = iosAppStoreId || androidPackageName
   if (!appId) {
-    throw new PayloadValidationError('Either iOS App Store ID or Android Package Name is required.')
+    throw new PayloadValidationError('Either the iOS App Store ID setting or Android Package Name is required.')
   }
   return appId
 }

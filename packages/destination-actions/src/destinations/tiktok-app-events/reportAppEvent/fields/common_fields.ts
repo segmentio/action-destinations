@@ -115,14 +115,9 @@ export const common_fields: Record<string, InputField> = {
     defaultObjectUI: 'keyvalue',
     required: true,
     properties: {
-      ios_app_store_id: {
-        label: 'iOS App Store ID',
-        description: 'The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Required for iOS events.',
-        type: 'string'
-      },
       android_package_name: {
         label: 'Android Package Name',
-        description: 'The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events.',
+        description: 'The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.',
         type: 'string'
       },
       app_name: {

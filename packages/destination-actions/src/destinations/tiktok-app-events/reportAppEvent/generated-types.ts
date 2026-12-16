@@ -34,11 +34,7 @@ export interface Payload {
    */
   app: {
     /**
-     * The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Required for iOS events.
-     */
-    ios_app_store_id?: string
-    /**
-     * The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events.
+     * The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.
      */
     android_package_name?: string
     /**

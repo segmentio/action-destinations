@@ -24,6 +24,16 @@
         "choices": null,
         "default": null,
         "depends_on": null
+      },
+      "iosAppStoreId": {
+        "label": "iOS App Store ID",
+        "description": "The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Required to send iOS events. Segment sends this value as the Mobile App ID for events where Device Type is ios.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
       }
     }
   },
@@ -265,33 +275,9 @@
           "choices": null,
           "placeholder": null,
           "properties": {
-            "ios_app_store_id": {
-              "label": "iOS App Store ID",
-              "description": "The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Required for iOS events.",
-              "type": "string",
-              "required": false,
-              "multiple": false,
-              "allowNull": false,
-              "dynamic": false,
-              "default": null,
-              "choices": null,
-              "placeholder": null,
-              "properties": null,
-              "category": null,
-              "depends_on": null,
-              "readOnly": null,
-              "hidden": null,
-              "minimum": null,
-              "maximum": null,
-              "defaultObjectUI": null,
-              "disabledInputMethods": null,
-              "displayMode": null,
-              "format": null,
-              "additionalProperties": false
-            },
             "android_package_name": {
               "label": "Android Package Name",
-              "description": "The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events.",
+              "description": "The package name of your Android app, from its Google Play URL (e.g. com.example.app). Required for Android events. For iOS events, Segment uses the iOS App Store ID setting.",
               "type": "string",
               "required": false,
               "multiple": false,
