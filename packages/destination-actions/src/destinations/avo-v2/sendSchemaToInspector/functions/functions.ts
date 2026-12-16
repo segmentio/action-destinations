@@ -17,7 +17,7 @@ import type { Settings } from '../../generated-types'
 import { extractSchema } from './schema-functions'
 import { warehouseColumns } from './warehouse-columns'
 import { createEncryptionSession, EncryptionSession } from './encryption-functions'
-import { validateEvent } from './event-validator-functions'
+import { validateEvent, hasOwn } from './event-validator-functions'
 import { Payload } from '../generated-types'
 import { DEFAULT_BASE_URL } from '../../constants'
 
@@ -338,10 +338,6 @@ function convertWirePropToConstraints(wire: PropertyConstraintWire, eventIds: st
  */
 function isEventProperty(child: unknown): child is EventProperty {
   return typeof child === 'object' && child !== null && !Array.isArray(child) && 'propertyName' in child
-}
-
-function hasOwn(obj: object, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(obj, key)
 }
 
 /**

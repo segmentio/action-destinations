@@ -56,7 +56,7 @@ describe('EventValidator prototype-safe merging', () => {
       const bad = JSON.parse('{"name":"x","constructor":"x","__proto__":"x"}')
 
       const { plan } = validateEvent({ plan: bad }, spec).propertyResults
-      // Pinned value "constructor" / "prototype" ids from both events were unioned, so both fail
+      // Pinned value "constructor" / "__proto__" ids from both events were unioned, so both fail
       expect(plan.children?.name).toEqual({ failedEventIds: ['evt_1', 'evt_2'] })
       expect(plan.children?.['constructor']).toEqual({ failedEventIds: ['evt_1', 'evt_2'] })
       expect(Object.keys(plan.children ?? {})).toContain('__proto__')
@@ -69,24 +69,25 @@ describe('EventValidator prototype-safe merging', () => {
       expectNoPollution()
     })
 
-    it('validates top-level properties named constructor and __proto__', () => {
+    it('validates top-level properties named constructor, __proto__ and prototype', () => {
       const prop = (id: string) => ({ type: 'string', required: false, pinnedValues: { ok: [id] } })
       const spec = specFrom(
         ['evt_1', 'evt_2'].map(
           (id) =>
             `{"branchId":"main","baseEventId":"${id}","variantIds":[],"props":{"constructor":${JSON.stringify(
               prop(id)
-            )},"__proto__":${JSON.stringify(prop(id))}}}`
+            )},"__proto__":${JSON.stringify(prop(id))},"prototype":${JSON.stringify(prop(id))}}}`
         )
       )
       const results = validateEvent(
-        JSON.parse('{"constructor":"bad","__proto__":"bad","other":"x"}'),
+        JSON.parse('{"constructor":"bad","__proto__":"bad","prototype":"bad","other":"x"}'),
         spec
       ).propertyResults
       expect(results['constructor']).toEqual({ failedEventIds: ['evt_1', 'evt_2'] })
       expect(Object.getOwnPropertyDescriptor(results, '__proto__')?.value).toEqual({
         failedEventIds: ['evt_1', 'evt_2']
       })
+      expect(results['prototype']).toEqual({ failedEventIds: ['evt_1', 'evt_2'] })
       expect(results.other).toEqual({})
       expectNoPollution()
     })
@@ -121,6 +122,23 @@ describe('EventValidator prototype-safe merging', () => {
       ).propertyResults
       expect(results['constructor']).toEqual({})
       expect(results.toString).toEqual({})
+    })
+
+    it('ignores constraint-shaped members inherited from Object.prototype', () => {
+      // A property name that resolves only through the prototype chain must not be treated as a spec entry.
+      Object.defineProperty(Object.prototype, 'inheritedProp', {
+        value: { type: 'string', required: false, pinnedValues: { ok: ['evt_1'] } },
+        configurable: true,
+        enumerable: false
+      })
+      try {
+        for (const ids of [['evt_1'], ['evt_1', 'evt_2']]) {
+          const spec = buildSpec(ids, objectProp)
+          expect(validateEvent({ inheritedProp: 'x' }, spec).propertyResults.inheritedProp).toEqual({})
+        }
+      } finally {
+        delete (Object.prototype as Record<string, unknown>).inheritedProp
+      }
     })
   })
 

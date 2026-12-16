@@ -30,7 +30,7 @@ import type {
  * by those names are therefore null-prototype objects, on which `__proto__` is an ordinary key
  * and cannot reach Object.prototype, and existence checks use own-property lookups.
  */
-function hasOwn(obj: object, key: string): boolean {
+export function hasOwn(obj: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(obj, key)
 }
 
@@ -431,7 +431,7 @@ function validateObjectProperty(
   if (constraints.children) {
     for (const [childName, childConstraints] of Object.entries(constraints.children)) {
       // Skip validation for children that are not present on the runtime object
-      if (!Object.prototype.hasOwnProperty.call(valueObj, childName)) {
+      if (!hasOwn(valueObj, childName)) {
         continue
       }
       const childValue = valueObj[childName]
