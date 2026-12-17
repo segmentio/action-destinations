@@ -24,6 +24,16 @@
         "choices": null,
         "default": null,
         "depends_on": null
+      },
+      "iosAppStoreId": {
+        "label": "iOS App Store ID",
+        "description": "The numeric App Store ID of your iOS app, from its App Store URL (e.g. 343200656 from https://apps.apple.com/us/app/angry-birds/id343200656). Segment sends this value as the Mobile App ID for events where Device Type is ios.",
+        "type": "string",
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
       }
     }
   },
@@ -361,7 +371,7 @@
           "allowNull": false,
           "dynamic": false,
           "default": {
-            "app_id": {
+            "android_package_name": {
               "@path": "$.context.app.namespace"
             },
             "app_name": {
@@ -375,10 +385,34 @@
           "placeholder": null,
           "properties": {
             "app_id": {
-              "label": "Mobile App ID",
-              "description": "For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.",
+              "label": "Mobile App ID (deprecated)",
+              "description": "Deprecated. Used only when the iOS App Store ID setting (iOS events) or Android Package Name (Android events) is empty.",
               "type": "string",
-              "required": true,
+              "required": false,
+              "multiple": false,
+              "allowNull": false,
+              "dynamic": false,
+              "default": null,
+              "choices": null,
+              "placeholder": null,
+              "properties": null,
+              "category": null,
+              "depends_on": null,
+              "readOnly": null,
+              "hidden": null,
+              "minimum": null,
+              "maximum": null,
+              "defaultObjectUI": null,
+              "disabledInputMethods": null,
+              "displayMode": null,
+              "format": null,
+              "additionalProperties": false
+            },
+            "android_package_name": {
+              "label": "Android Package Name",
+              "description": "The package name of your Android app, from its Google Play URL (e.g. com.example.app). Used for events where Device Type is android. For iOS events, Segment uses the iOS App Store ID setting.",
+              "type": "string",
+              "required": false,
               "multiple": false,
               "allowNull": false,
               "dynamic": false,
@@ -1582,7 +1616,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -1744,7 +1778,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -1906,7 +1940,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2068,7 +2102,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2205,7 +2239,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2367,7 +2401,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2529,7 +2563,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2691,7 +2725,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2828,7 +2862,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -2965,7 +2999,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
@@ -3102,7 +3136,7 @@
           "@path": "$.context.device.advertisingId"
         },
         "app": {
-          "app_id": {
+          "android_package_name": {
             "@path": "$.context.app.namespace"
           },
           "app_name": {
