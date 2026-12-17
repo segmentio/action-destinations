@@ -165,8 +165,6 @@ export interface QueryAdvertiserAccountsResponse {
   nextToken?: string
 }
 
-export type AccountHeaders = { 'Amazon-Ads-Manager-AccountId': string } | { 'Amazon-Ads-AccountId': string }
-
 export interface Error {
   code: string
   fieldLocation?: string

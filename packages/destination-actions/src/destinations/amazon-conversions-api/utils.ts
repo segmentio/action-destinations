@@ -1,6 +1,5 @@
-import { IntegrationError, OAuth2ClientCredentials, RequestClient } from '@segment/actions-core'
-import type { Settings } from './generated-types'
-import type { AccountHeaders } from './types'
+import { OAuth2ClientCredentials, RequestClient } from '@segment/actions-core'
+
 
 /**
  * Utility function to get a refreshed auth token
@@ -25,15 +24,4 @@ export async function getAuthToken(request: RequestClient, auth: OAuth2ClientCre
   )
 
   return response.data.access_token
-}
-
-export function getAccountHeaders(settings: Settings): AccountHeaders {
-  const { advertiserId, managerAccountId } = settings
-  if (managerAccountId) {
-    return { 'Amazon-Ads-Manager-AccountId': managerAccountId }
-  }
-  if (advertiserId) {
-    return { 'Amazon-Ads-AccountId': advertiserId }
-  }
-  throw new IntegrationError('Provide either Amazon Advertiser ID or Manager Account ID.', 'INVALID_SETTINGS', 400)
 }

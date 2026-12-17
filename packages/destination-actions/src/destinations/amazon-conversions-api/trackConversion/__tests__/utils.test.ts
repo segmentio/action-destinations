@@ -273,19 +273,6 @@ describe('trackConversion utils', () => {
       expect(mockRequest.mock.calls[0][1].headers).toHaveProperty('Amazon-Ads-AccountId', 'amzn1.ads-account.g.abc')
     })
 
-    it('should throw INVALID_SETTINGS when neither ID is set', async () => {
-      const mockRequest = jest.fn()
-
-      await expect(
-        sendEventsRequest<EventMultiStatusResponse>(
-          mockRequest as unknown as RequestClient,
-          { region: Region.NA },
-          eventData
-        )
-      ).rejects.toMatchObject({ code: 'INVALID_SETTINGS', status: 400 })
-      expect(mockRequest).not.toHaveBeenCalled()
-    })
-
     it('should send multiple events as an array', async () => {
       nock(settings.region).post('/adsApi/v1/create/events').reply(200, { success: true })
 
