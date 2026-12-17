@@ -177,7 +177,9 @@ export async function sendEventsRequest<ImportConversionEventsResponse>(
         events: events
       },
       headers: {
-        'Amazon-Ads-AccountId': settings.advertiserId,
+        ...(settings.managerAccountId
+          ? { 'Amazon-Ads-Manager-AccountId': settings.managerAccountId }
+          : { 'Amazon-Ads-AccountId': settings.advertiserId as string }),
         'Amazon-Ads-ClientId': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
       },
       throwHttpErrors
