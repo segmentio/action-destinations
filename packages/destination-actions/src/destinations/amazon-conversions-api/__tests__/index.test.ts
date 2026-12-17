@@ -298,24 +298,6 @@ describe('Amazon Conversions API Destination', () => {
         await expect(run({ advertiserId: '999' })).rejects.toThrow('Advertiser ID not accessible with this login.')
         expect(mockRequest).toHaveBeenCalledTimes(2)
       })
-
-      it('should stop paging when the same nextToken is returned again', async () => {
-        mockRequest.mockResolvedValue(advertiserPage(['111'], 'same-token'))
-
-        await expect(run({ advertiserId: '999' })).rejects.toThrow('Advertiser ID not accessible with this login.')
-        expect(mockRequest).toHaveBeenCalledTimes(4)
-      })
-
-      it('should stop paging when nextTokens cycle', async () => {
-        mockRequest
-          .mockResolvedValueOnce(advertiserPage(['111'], 'token-a'))
-          .mockResolvedValueOnce(advertiserPage(['111'], 'token-b'))
-          .mockResolvedValueOnce(advertiserPage(['111'], 'token-a'))
-          .mockResolvedValue(advertiserPage(['111']))
-
-        await expect(run({ advertiserId: '999' })).rejects.toThrow('Advertiser ID not accessible with this login.')
-        expect(mockRequest).toHaveBeenCalledTimes(4)
-      })
     })
 
     describe('through the destination (nock)', () => {

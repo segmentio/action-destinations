@@ -145,12 +145,8 @@ export interface DataProcessingOptions {
   options: string
 }
 
-export interface IdFilter<T> {
-  include: T[]
-}
-
 export interface QueryManagerAccountsJSON {
-  managerAccountIdFilter: IdFilter<string>
+  managerAccountIdFilter: { include: string[] }
 }
 
 export interface QueryManagerAccountsResponse {
@@ -158,23 +154,14 @@ export interface QueryManagerAccountsResponse {
 }
 
 export interface QueryAdvertiserAccountsJSON {
-  advertiserAccountIdFilter?: IdFilter<string>
-  isGlobalAccountFilter?: IdFilter<boolean>
+  advertiserAccountIdFilter?: { include: string[] }
+  isGlobalAccountFilter?: { include: boolean[] }
   maxResults?: number
   nextToken?: string
 }
 
-export interface AdvertiserAccountAlternateId {
-  dspAdvertiserId?: string
-}
-
-export interface AdvertiserAccount {
-  advertiserAccountId: string
-  alternateIds?: AdvertiserAccountAlternateId[]
-}
-
 export interface QueryAdvertiserAccountsResponse {
-  advertiserAccounts?: AdvertiserAccount[]
+  advertiserAccounts?: { alternateIds?: { dspAdvertiserId?: string }[] }[]
   nextToken?: string
 }
 
