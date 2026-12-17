@@ -2,8 +2,14 @@ import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
 
 import { Region } from './types'
-import { defaultValues, InvalidAuthenticationError } from '@segment/actions-core'
-import { getAuthToken, validateAccountSettings, verifyAccountAccess } from './utils'
+import { defaultValues, IntegrationError, InvalidAuthenticationError } from '@segment/actions-core'
+import {
+  getAuthToken,
+  GLOBAL_ADVERTISER_ID_PREFIX,
+  hasDspAdvertiserAccess,
+  hasGlobalAdvertiserAccess,
+  hasManagerAccountAccess
+} from './utils'
 import trackConversion from './trackConversion'
 
 const destination: DestinationDefinition<Settings> = {
@@ -54,7 +60,7 @@ const destination: DestinationDefinition<Settings> = {
         throw new InvalidAuthenticationError('Please authenticate via Oauth before enabling the destination.')
       }
 
-      const { dataSetName } = settings
+      const { dataSetName, advertiserId, managerAccountId, region } = settings
 
       if (dataSetName && !/^[A-Za-z][A-Za-z0-9_-]{4,99}$/.test(dataSetName ?? '')) {
         throw new InvalidAuthenticationError(
@@ -62,9 +68,39 @@ const destination: DestinationDefinition<Settings> = {
         )
       }
 
-      validateAccountSettings(settings)
+      if (!!advertiserId === !!managerAccountId) {
+        throw new IntegrationError(
+          'Provide either Amazon Advertiser ID or Manager Account ID, but not both.',
+          'INVALID_SETTINGS',
+          400
+        )
+      }
 
-      await verifyAccountAccess(request, settings)
+      if (managerAccountId) {
+        if (!(await hasManagerAccountAccess(request, region, managerAccountId))) {
+          throw new IntegrationError('Manager Account not accessible with this login.', 'INVALID_AUTHENTICATION', 403)
+        }
+        return
+      }
+
+      const id = advertiserId as string
+      const isGlobalId = id.startsWith(GLOBAL_ADVERTISER_ID_PREFIX)
+
+      if (!isGlobalId && !/^\d+$/.test(id)) {
+        throw new IntegrationError(
+          'Amazon Advertiser ID must be a numeric DSP Advertiser ID or a global advertiser account ID (amzn1.ads-account.g.*).',
+          'INVALID_SETTINGS',
+          400
+        )
+      }
+
+      const advertiserAccessible = isGlobalId
+        ? await hasGlobalAdvertiserAccess(request, region, id)
+        : await hasDspAdvertiserAccess(request, region, id)
+
+      if (!advertiserAccessible) {
+        throw new IntegrationError('Advertiser ID not accessible with this login.', 'INVALID_AUTHENTICATION', 403)
+      }
     },
     refreshAccessToken: async (request, { auth }) => {
       const authToken = await getAuthToken(request, auth)

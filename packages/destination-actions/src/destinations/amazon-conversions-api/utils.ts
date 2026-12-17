@@ -9,7 +9,7 @@ import type {
 } from './types'
 import { AMAZON_CONVERSIONS_API_ACCOUNTS_VERSION } from './versioning-info'
 
-const GLOBAL_ADVERTISER_ID_PREFIX = 'amzn1.ads-account.g.'
+export const GLOBAL_ADVERTISER_ID_PREFIX ='amzn1.ads-account.g.'
 
 /**
  * Utility function to get a refreshed auth token
@@ -47,24 +47,6 @@ export function getAccountHeaders(settings: Settings): AccountHeaders {
   throw new IntegrationError('Provide either Amazon Advertiser ID or Manager Account ID.', 'INVALID_SETTINGS', 400)
 }
 
-export function validateAccountSettings(settings: Settings): void {
-  const { advertiserId, managerAccountId } = settings
-  if (!!advertiserId === !!managerAccountId) {
-    throw new IntegrationError(
-      'Provide either Amazon Advertiser ID or Manager Account ID, but not both.',
-      'INVALID_SETTINGS',
-      400
-    )
-  }
-  if (advertiserId && !/^\d+$/.test(advertiserId) && !advertiserId.startsWith(GLOBAL_ADVERTISER_ID_PREFIX)) {
-    throw new IntegrationError(
-      'Amazon Advertiser ID must be a numeric DSP Advertiser ID or a global advertiser account ID (amzn1.ads-account.g.*).',
-      'INVALID_SETTINGS',
-      400
-    )
-  }
-}
-
 async function queryAccounts<T>(
   request: RequestClient,
   region: string,
@@ -80,19 +62,19 @@ async function queryAccounts<T>(
   })
 }
 
-async function hasManagerAccountAccess(request: RequestClient, region: string, managerAccountId: string) {
+export async function hasManagerAccountAccess(request: RequestClient, region: string, managerAccountId: string) {
   const json: QueryManagerAccountsJSON = { managerAccountIdFilter: { include: [managerAccountId] } }
   const { data } = await queryAccounts<QueryManagerAccountsResponse>(request, region, 'managerAccounts', json)
   return (data?.managerAccounts ?? []).length > 0
 }
 
-async function hasGlobalAdvertiserAccess(request: RequestClient, region: string, advertiserId: string) {
+export async function hasGlobalAdvertiserAccess(request: RequestClient, region: string, advertiserId: string) {
   const json: QueryAdvertiserAccountsJSON = { advertiserAccountIdFilter: { include: [advertiserId] } }
   const { data } = await queryAccounts<QueryAdvertiserAccountsResponse>(request, region, 'advertiserAccounts', json)
   return (data?.advertiserAccounts ?? []).length > 0
 }
 
-async function hasDspAdvertiserAccess(request: RequestClient, region: string, advertiserId: string) {
+export async function hasDspAdvertiserAccess(request: RequestClient, region: string, advertiserId: string) {
   for (const isGlobal of [true, false]) {
     const seenTokens = new Set<string>()
     let nextToken: string | undefined
@@ -116,23 +98,4 @@ async function hasDspAdvertiserAccess(request: RequestClient, region: string, ad
     } while (nextToken)
   }
   return false
-}
-
-export async function verifyAccountAccess(request: RequestClient, settings: Settings): Promise<void> {
-  const { advertiserId, managerAccountId, region } = settings
-
-  if (managerAccountId) {
-    if (!(await hasManagerAccountAccess(request, region, managerAccountId))) {
-      throw new IntegrationError('Manager Account not accessible with this login.', 'INVALID_AUTHENTICATION', 403)
-    }
-    return
-  }
-
-  const advertiserAccessible = advertiserId?.startsWith(GLOBAL_ADVERTISER_ID_PREFIX)
-    ? await hasGlobalAdvertiserAccess(request, region, advertiserId)
-    : await hasDspAdvertiserAccess(request, region, advertiserId as string)
-
-  if (!advertiserAccessible) {
-    throw new IntegrationError('Advertiser ID not accessible with this login.', 'INVALID_AUTHENTICATION', 403)
-  }
 }
