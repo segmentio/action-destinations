@@ -1,12 +1,11 @@
 import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
-import type { RefreshTokenResponse } from './types'
 
 import { Region } from './types'
-import { defaultValues, InvalidAuthenticationError } from '@segment/actions-core'
+import { defaultValues } from '@segment/actions-core'
 import { getAuthToken } from './utils'
+import { testAuthentication } from './test-authentication'
 import trackConversion from './trackConversion'
-import { AMAZON_CONVERSIONS_API_PROFILES_VERSION } from './versioning-info'
 
 const destination: DestinationDefinition<Settings> = {
   name: 'Amazon Conversions Api',
@@ -32,9 +31,16 @@ const destination: DestinationDefinition<Settings> = {
       advertiserId: {
         label: 'Amazon Advertiser ID',
         description:
-          'Your Amazon Advertiser Account ID. This must be a numeric value. Use Amazon DSP CFID and not Entity ID.',
+          'Your Amazon DSP Advertiser ID or global advertiser account ID (amzn1.ads-account.g.*). Provide this OR Manager Account ID, not both.',
         type: 'string',
-        required: true
+        required: false
+      },
+      managerAccountId: {
+        label: 'Manager Account ID',
+        description:
+          'Your Amazon Ads Manager Account ID (amzn1.ads1.ma1.*). Provide this OR Amazon Advertiser ID, not both.',
+        type: 'string',
+        required: false
       },
       dataSetName: {
         label: 'Dataset Name',
@@ -44,35 +50,7 @@ const destination: DestinationDefinition<Settings> = {
         required: false
       }
     },
-    testAuthentication: async (request, { auth, settings }) => {
-      if (!auth?.accessToken) {
-        throw new InvalidAuthenticationError('Please authenticate via Oauth before enabling the destination.')
-      }
-
-      const { dataSetName, advertiserId } = settings
-
-      if (dataSetName && !/^[A-Za-z][A-Za-z0-9_-]{4,99}$/.test(dataSetName ?? '')) {
-        throw new InvalidAuthenticationError(
-          'Dataset Name must start with a letter and can only contain letters, numbers, underscores, or hyphens. It must be between 5 and 100 characters long.'
-        )
-      }
-
-      if (!/^\d+$/.test(advertiserId)) {
-        throw new InvalidAuthenticationError('Advertising ID must be numeric')
-      }
-
-      return await request<RefreshTokenResponse>(
-        `${settings.region}/${AMAZON_CONVERSIONS_API_PROFILES_VERSION}/profiles`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Amazon-Advertising-API-ClientID': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
-          },
-          timeout: 2500
-        }
-      )
-    },
+    testAuthentication,
     refreshAccessToken: async (request, { auth }) => {
       const authToken = await getAuthToken(request, auth)
       return { accessToken: authToken }
@@ -88,7 +66,7 @@ const destination: DestinationDefinition<Settings> = {
   presets: [
     {
       name: 'Add to Shopping Cart',
-      subscribe: 'type = "track" AND event = "Product Added"',
+      subscribe: 'type = "track" and event = "Product Added"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -98,7 +76,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Application',
-      subscribe: 'type = "track" AND event = "Application Submitted"',
+      subscribe: 'type = "track" and event = "Application Submitted"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -108,7 +86,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Checkout',
-      subscribe: 'type = "track" AND event = "Checkout Started"',
+      subscribe: 'type = "track" and event = "Checkout Started"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -118,7 +96,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Contact',
-      subscribe: 'type = "track" AND event = "Callback Started"',
+      subscribe: 'type = "track" and event = "Callback Started"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -128,7 +106,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Lead',
-      subscribe: 'type = "track" AND event = "Lead Generated"',
+      subscribe: 'type = "track" and event = "Lead Generated"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -138,7 +116,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Off Amazon Purchases',
-      subscribe: 'type = "track" AND event = "Order Completed"',
+      subscribe: 'type = "track" and event = "Order Completed"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -148,7 +126,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Mobile App First Start',
-      subscribe: 'type = "track" AND event = "Application Opened"',
+      subscribe: 'type = "track" and event = "Application Opened"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -168,7 +146,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Search',
-      subscribe: 'type = "track" AND event = "Products Searched"',
+      subscribe: 'type = "track" and event = "Products Searched"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -178,7 +156,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Sign Up',
-      subscribe: 'type = "track" AND event = "Signed Up"',
+      subscribe: 'type = "track" and event = "Signed Up"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -188,7 +166,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Subscribe',
-      subscribe: 'type = "track" AND event = "Subscription Created"',
+      subscribe: 'type = "track" and event = "Subscription Created"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),
@@ -198,7 +176,7 @@ const destination: DestinationDefinition<Settings> = {
     },
     {
       name: 'Other',
-      subscribe: 'type = "track" AND event = "Other"',
+      subscribe: 'type = "track" and event = "Other"',
       partnerAction: 'trackConversion',
       mapping: {
         ...defaultValues(trackConversion.fields),

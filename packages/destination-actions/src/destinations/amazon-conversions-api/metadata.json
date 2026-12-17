@@ -31,9 +31,19 @@
       },
       "advertiserId": {
         "label": "Amazon Advertiser ID",
-        "description": "Your Amazon Advertiser Account ID. This must be a numeric value. Use Amazon DSP CFID and not Entity ID.",
+        "description": "Your Amazon DSP Advertiser ID or global advertiser account ID (amzn1.ads-account.g.*). Provide this OR Manager Account ID, not both.",
         "type": "string",
-        "required": true,
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
+      },
+      "managerAccountId": {
+        "label": "Manager Account ID",
+        "description": "Your Amazon Ads Manager Account ID (amzn1.ads1.ma1.*). Provide this OR Amazon Advertiser ID, not both.",
+        "type": "string",
+        "required": false,
         "multiple": false,
         "choices": null,
         "default": null,
@@ -1529,7 +1539,7 @@
       "name": "Add to Shopping Cart",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Product Added\"",
+      "subscribe": "type = \"track\" and event = \"Product Added\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -1769,7 +1779,7 @@
       "name": "Application",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Application Submitted\"",
+      "subscribe": "type = \"track\" and event = \"Application Submitted\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -2009,7 +2019,7 @@
       "name": "Checkout",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Checkout Started\"",
+      "subscribe": "type = \"track\" and event = \"Checkout Started\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -2249,7 +2259,7 @@
       "name": "Contact",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Callback Started\"",
+      "subscribe": "type = \"track\" and event = \"Callback Started\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -2489,7 +2499,7 @@
       "name": "Lead",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Lead Generated\"",
+      "subscribe": "type = \"track\" and event = \"Lead Generated\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -2729,7 +2739,7 @@
       "name": "Off Amazon Purchases",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Order Completed\"",
+      "subscribe": "type = \"track\" and event = \"Order Completed\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -2969,7 +2979,7 @@
       "name": "Mobile App First Start",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Application Opened\"",
+      "subscribe": "type = \"track\" and event = \"Application Opened\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -3449,7 +3459,7 @@
       "name": "Search",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Products Searched\"",
+      "subscribe": "type = \"track\" and event = \"Products Searched\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -3689,7 +3699,7 @@
       "name": "Sign Up",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Signed Up\"",
+      "subscribe": "type = \"track\" and event = \"Signed Up\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -3929,7 +3939,7 @@
       "name": "Subscribe",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Subscription Created\"",
+      "subscribe": "type = \"track\" and event = \"Subscription Created\"",
       "mapping": {
         "name": {
           "@path": "$.event"
@@ -4169,7 +4179,7 @@
       "name": "Other",
       "type": "automatic",
       "partnerAction": "trackConversion",
-      "subscribe": "type = \"track\" AND event = \"Other\"",
+      "subscribe": "type = \"track\" and event = \"Other\"",
       "mapping": {
         "name": {
           "@path": "$.event"
