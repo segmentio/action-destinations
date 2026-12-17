@@ -145,12 +145,40 @@ export interface DataProcessingOptions {
   options: string
 }
 
-export interface RefreshTokenResponse {
-  access_token: string
-  token_type: string
-  expires_in: number
-  refresh_token: string
+export interface IdFilter<T> {
+  include: T[]
 }
+
+export interface QueryManagerAccountsJSON {
+  managerAccountIdFilter: IdFilter<string>
+}
+
+export interface QueryManagerAccountsResponse {
+  managerAccounts?: Record<string, unknown>[]
+}
+
+export interface QueryAdvertiserAccountsJSON {
+  advertiserAccountIdFilter?: IdFilter<string>
+  isGlobalAccountFilter?: IdFilter<boolean>
+  maxResults?: number
+  nextToken?: string
+}
+
+export interface AdvertiserAccountAlternateId {
+  dspAdvertiserId?: string
+}
+
+export interface AdvertiserAccount {
+  advertiserAccountId: string
+  alternateIds?: AdvertiserAccountAlternateId[]
+}
+
+export interface QueryAdvertiserAccountsResponse {
+  advertiserAccounts?: AdvertiserAccount[]
+  nextToken?: string
+}
+
+export type AccountHeaders = { 'Amazon-Ads-Manager-AccountId': string } | { 'Amazon-Ads-AccountId': string }
 
 export interface Error {
   code: string

@@ -222,6 +222,68 @@ describe('trackConversion utils', () => {
           })
         })
       )
+      expect(mockRequest.mock.calls[0][1].headers).not.toHaveProperty('Amazon-Ads-Manager-AccountId')
+    })
+
+    it('should send only the Manager Account header when managerAccountId is set', async () => {
+      const managerSettings = { region: Region.NA, managerAccountId: 'amzn1.ads1.ma1.abc' }
+      const mockRequest = jest.fn().mockResolvedValue({ status: 207, data: {} })
+
+      await sendEventsRequest<EventMultiStatusResponse>(
+        mockRequest as unknown as RequestClient,
+        managerSettings,
+        eventData
+      )
+
+      const headers = mockRequest.mock.calls[0][1].headers
+      expect(headers).toEqual(
+        expect.objectContaining({
+          'Amazon-Ads-Manager-AccountId': 'amzn1.ads1.ma1.abc',
+          'Amazon-Ads-ClientId': expect.any(String)
+        })
+      )
+      expect(headers).not.toHaveProperty('Amazon-Ads-AccountId')
+    })
+
+    it('should send only the Manager Account header when both IDs are set', async () => {
+      const bothSettings = { region: Region.NA, advertiserId: '123456789', managerAccountId: 'amzn1.ads1.ma1.abc' }
+      const mockRequest = jest.fn().mockResolvedValue({ status: 207, data: {} })
+
+      await sendEventsRequest<EventMultiStatusResponse>(
+        mockRequest as unknown as RequestClient,
+        bothSettings,
+        eventData
+      )
+
+      const headers = mockRequest.mock.calls[0][1].headers
+      expect(headers).toHaveProperty('Amazon-Ads-Manager-AccountId', 'amzn1.ads1.ma1.abc')
+      expect(headers).not.toHaveProperty('Amazon-Ads-AccountId')
+    })
+
+    it('should send a global advertiser ID in the Amazon-Ads-AccountId header', async () => {
+      const globalSettings = { region: Region.NA, advertiserId: 'amzn1.ads-account.g.abc' }
+      const mockRequest = jest.fn().mockResolvedValue({ status: 207, data: {} })
+
+      await sendEventsRequest<EventMultiStatusResponse>(
+        mockRequest as unknown as RequestClient,
+        globalSettings,
+        eventData
+      )
+
+      expect(mockRequest.mock.calls[0][1].headers).toHaveProperty('Amazon-Ads-AccountId', 'amzn1.ads-account.g.abc')
+    })
+
+    it('should throw INVALID_SETTINGS when neither ID is set', async () => {
+      const mockRequest = jest.fn()
+
+      await expect(
+        sendEventsRequest<EventMultiStatusResponse>(
+          mockRequest as unknown as RequestClient,
+          { region: Region.NA },
+          eventData
+        )
+      ).rejects.toMatchObject({ code: 'INVALID_SETTINGS', status: 400 })
+      expect(mockRequest).not.toHaveBeenCalled()
     })
 
     it('should send multiple events as an array', async () => {

@@ -66,6 +66,56 @@ describe('trackConversion', () => {
             expect(responses[0].data).toEqual({ success: true })
         })
 
+        it('should send only the Manager Account header when managerAccountId is set', async () => {
+            nock(`${Region.NA}`, { badheaders: ['amazon-ads-accountid'] })
+                .post('/adsApi/v1/create/events')
+                .matchHeader('amazon-ads-manager-accountid', 'amzn1.ads1.ma1.abc')
+                .reply(207, { success: [{ index: 0 }] })
+
+            const responses = await testDestination.testAction('trackConversion', {
+                event,
+                settings: { region: Region.NA, managerAccountId: 'amzn1.ads1.ma1.abc' },
+                mapping: {
+                    name: 'test_conversion',
+                    eventType: 'ADD_TO_SHOPPING_CART',
+                    eventActionSource: 'website',
+                    countryCode: 'US',
+                    timestamp: '2023-01-01T12:00:00Z',
+                    matchKeys: {
+                        email: 'test@example.com'
+                    },
+                    enable_batching: false
+                }
+            })
+
+            expect(responses[0].status).toBe(207)
+        })
+
+        it('should send only the Amazon-Ads-AccountId header when advertiserId is set', async () => {
+            nock(`${Region.NA}`, { badheaders: ['amazon-ads-manager-accountid'] })
+                .post('/adsApi/v1/create/events')
+                .matchHeader('amazon-ads-accountid', '12345678')
+                .reply(207, { success: [{ index: 0 }] })
+
+            const responses = await testDestination.testAction('trackConversion', {
+                event,
+                settings,
+                mapping: {
+                    name: 'test_conversion',
+                    eventType: 'ADD_TO_SHOPPING_CART',
+                    eventActionSource: 'website',
+                    countryCode: 'US',
+                    timestamp: '2023-01-01T12:00:00Z',
+                    matchKeys: {
+                        email: 'test@example.com'
+                    },
+                    enable_batching: false
+                }
+            })
+
+            expect(responses[0].status).toBe(207)
+        })
+
         it('should handle API errors', async () => {
             // Mock an API error response
             nock(`${Region.NA}`)

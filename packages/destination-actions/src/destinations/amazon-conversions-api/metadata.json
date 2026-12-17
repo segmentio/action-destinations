@@ -31,9 +31,19 @@
       },
       "advertiserId": {
         "label": "Amazon Advertiser ID",
-        "description": "Your Amazon Advertiser Account ID. This must be a numeric value. Use Amazon DSP CFID and not Entity ID.",
+        "description": "Your Amazon DSP Advertiser ID or global advertiser account ID (amzn1.ads-account.g.*). Provide this OR Manager Account ID, not both.",
         "type": "string",
-        "required": true,
+        "required": false,
+        "multiple": false,
+        "choices": null,
+        "default": null,
+        "depends_on": null
+      },
+      "managerAccountId": {
+        "label": "Manager Account ID",
+        "description": "Your Amazon Ads Manager Account ID (amzn1.ads1.ma1.*). Provide this OR Amazon Advertiser ID, not both.",
+        "type": "string",
+        "required": false,
         "multiple": false,
         "choices": null,
         "default": null,

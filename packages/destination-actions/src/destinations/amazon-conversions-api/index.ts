@@ -1,12 +1,10 @@
 import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
-import type { RefreshTokenResponse } from './types'
 
 import { Region } from './types'
 import { defaultValues, InvalidAuthenticationError } from '@segment/actions-core'
-import { getAuthToken } from './utils'
+import { getAuthToken, validateAccountSettings, verifyAccountAccess } from './utils'
 import trackConversion from './trackConversion'
-import { AMAZON_CONVERSIONS_API_PROFILES_VERSION } from './versioning-info'
 
 const destination: DestinationDefinition<Settings> = {
   name: 'Amazon Conversions Api',
@@ -32,9 +30,16 @@ const destination: DestinationDefinition<Settings> = {
       advertiserId: {
         label: 'Amazon Advertiser ID',
         description:
-          'Your Amazon Advertiser Account ID. This must be a numeric value. Use Amazon DSP CFID and not Entity ID.',
+          'Your Amazon DSP Advertiser ID or global advertiser account ID (amzn1.ads-account.g.*). Provide this OR Manager Account ID, not both.',
         type: 'string',
-        required: true
+        required: false
+      },
+      managerAccountId: {
+        label: 'Manager Account ID',
+        description:
+          'Your Amazon Ads Manager Account ID (amzn1.ads1.ma1.*). Provide this OR Amazon Advertiser ID, not both.',
+        type: 'string',
+        required: false
       },
       dataSetName: {
         label: 'Dataset Name',
@@ -49,7 +54,7 @@ const destination: DestinationDefinition<Settings> = {
         throw new InvalidAuthenticationError('Please authenticate via Oauth before enabling the destination.')
       }
 
-      const { dataSetName, advertiserId } = settings
+      const { dataSetName } = settings
 
       if (dataSetName && !/^[A-Za-z][A-Za-z0-9_-]{4,99}$/.test(dataSetName ?? '')) {
         throw new InvalidAuthenticationError(
@@ -57,21 +62,9 @@ const destination: DestinationDefinition<Settings> = {
         )
       }
 
-      if (!/^\d+$/.test(advertiserId)) {
-        throw new InvalidAuthenticationError('Advertising ID must be numeric')
-      }
+      validateAccountSettings(settings)
 
-      return await request<RefreshTokenResponse>(
-        `${settings.region}/${AMAZON_CONVERSIONS_API_PROFILES_VERSION}/profiles`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Amazon-Advertising-API-ClientID': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
-          },
-          timeout: 2500
-        }
-      )
+      await verifyAccountAccess(request, settings)
     },
     refreshAccessToken: async (request, { auth }) => {
       const authToken = await getAuthToken(request, auth)

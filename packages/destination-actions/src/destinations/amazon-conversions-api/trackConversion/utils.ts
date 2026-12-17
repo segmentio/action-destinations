@@ -25,6 +25,7 @@ import type {
 import { MatchKeyTypeV1, Region, ConversionTypeV2 } from '../types'
 import type { Payload } from './generated-types'
 import { AMAZON_CONVERSIONS_API_EVENTS_VERSION } from '../versioning-info'
+import { getAccountHeaders } from '../utils'
 
 /**
  * Helper function to validate if a string value exists and is not empty
@@ -177,7 +178,7 @@ export async function sendEventsRequest<ImportConversionEventsResponse>(
         events: events
       },
       headers: {
-        'Amazon-Ads-AccountId': settings.advertiserId,
+        ...getAccountHeaders(settings),
         'Amazon-Ads-ClientId': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
       },
       throwHttpErrors
