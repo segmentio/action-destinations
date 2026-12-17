@@ -143,8 +143,8 @@ export const dataExtensionHook: ActionHookDefinition<any, any, any, any, any> = 
       type: 'string',
       required: CREATE_OPERATION,
       depends_on: CREATE_OPERATION,
-      dynamic: async (request, { settings, features }) => {
-        return await getCategories(request, settings, features)
+      dynamic: async (request, { settings, features, dynamicFieldContext }) => {
+        return await getCategories(request, settings, features, dynamicFieldContext?.query)
       }
     },
     name: {

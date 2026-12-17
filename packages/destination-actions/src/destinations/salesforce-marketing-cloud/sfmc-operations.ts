@@ -22,7 +22,8 @@ import {
   SALESFORCE_MARKETING_CLOUD_HUB_API_VERSION,
   SALESFORCE_MARKETING_CLOUD_AUTH_API_VERSION,
   SALESFORCE_MARKETING_CLOUD_DATA_API_VERSION,
-  SFMC_SOAP_CATEGORY_BATCH_SIZE_FLAGON
+  SFMC_SOAP_CATEGORY_BATCH_SIZE_FLAGON,
+  SFMC_CATEGORY_SEARCH_FLAGON
 } from './versioning-info'
 
 // A Salesforce Marketing Cloud subdomain is a single DNS label (a tenant-specific
@@ -731,13 +732,46 @@ export const getDataExtensionFields = async (
   }
 }
 
+const escapeXml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+
+const CONTENT_TYPE_FILTER_PART = `<Property>ContentType</Property>
+                    <SimpleOperator>equals</SimpleOperator>
+                    <Value>dataextension</Value>`
+
 const getCategoriesRequest = async (
   request: RequestClient,
   auth: { soapInstanceUrl: string; accessToken: string },
-  features?: Features
+  features?: Features,
+  query?: string
 ): Promise<{ results?: DynamicFieldItem[]; error?: DynamicFieldError }> => {
-  const useBatchSize = features?.[SFMC_SOAP_CATEGORY_BATCH_SIZE_FLAGON] === true
+  const useSearch = features?.[SFMC_CATEGORY_SEARCH_FLAGON] === true
+  const searchText = useSearch ? query?.trim() : undefined
+  // Search always caps results, so a short search on a large account cannot time out either.
+  // No ContinueRequest is sent: the user narrows the list by typing more.
+  const useBatchSize = useSearch || features?.[SFMC_SOAP_CATEGORY_BATCH_SIZE_FLAGON] === true
   const batchSizeElement = useBatchSize ? `<Options><BatchSize>200</BatchSize></Options>` : ''
+  // SFMC's `like` on DataFolder.Name is a case-insensitive substring match.
+  const filterElement = searchText
+    ? `<Filter xsi:type="ComplexFilterPart">
+                  <LeftOperand xsi:type="SimpleFilterPart">
+                    ${CONTENT_TYPE_FILTER_PART}
+                  </LeftOperand>
+                  <LogicalOperator>AND</LogicalOperator>
+                  <RightOperand xsi:type="SimpleFilterPart">
+                    <Property>Name</Property>
+                    <SimpleOperator>like</SimpleOperator>
+                    <Value>%${escapeXml(searchText)}%</Value>
+                  </RightOperand>
+                  </Filter>`
+    : `<Filter xsi:type="SimpleFilterPart">
+                    ${CONTENT_TYPE_FILTER_PART}
+                  </Filter>`
 
   try {
     const response = await request(`${auth.soapInstanceUrl}/Service.asmx`, {
@@ -763,11 +797,7 @@ const getCategoriesRequest = async (
                   <Properties>Name</Properties>
                   <Properties>ContentType</Properties>
                   ${batchSizeElement}
-                  <Filter xsi:type="SimpleFilterPart">
-                  <Property>ContentType</Property>
-                  <SimpleOperator>equals</SimpleOperator>
-                  <Value>dataextension</Value>
-                  </Filter>
+                  ${filterElement}
                 </RetrieveRequest>
             </RetrieveRequestMsg>
           </SOAP-ENV:Body>
@@ -776,17 +806,21 @@ const getCategoriesRequest = async (
     })
 
     const convert: any = xml2js(response.content, { compact: true })
-    const items = (convert['soap:Envelope']['soap:Body']['RetrieveResponseMsg']['Results'] as SoapResponseResult[]).map(
-      (item) => {
-        const type = item.ContentType._text
+    // xml-js returns no Results for zero folders and a single object (not an array) for one folder.
+    const rawResults = convert['soap:Envelope']['soap:Body']['RetrieveResponseMsg']['Results'] as
+      | SoapResponseResult[]
+      | SoapResponseResult
+      | undefined
+    const resultList = rawResults === undefined ? [] : Array.isArray(rawResults) ? rawResults : [rawResults]
+    const items = resultList.map((item) => {
+      const type = item.ContentType._text
 
-        return {
-          label: item.Name._text,
-          value: item.ID._text,
-          description: `ContentType: ${type}`
-        }
+      return {
+        label: item.Name._text,
+        value: item.ID._text,
+        description: `ContentType: ${type}`
       }
-    )
+    })
 
     return {
       results: items
@@ -800,11 +834,12 @@ const getCategoriesRequest = async (
 export const getCategories = async (
   request: RequestClient,
   settings: Settings,
-  features?: Features
+  features?: Features,
+  query?: string
 ): Promise<DynamicFieldResponse> => {
   const { accessToken, soapInstanceUrl } = await getAccessToken(request, settings)
 
-  const { results, error } = await getCategoriesRequest(request, { soapInstanceUrl, accessToken }, features)
+  const { results, error } = await getCategoriesRequest(request, { soapInstanceUrl, accessToken }, features, query)
 
   if (error) {
     return {

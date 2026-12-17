@@ -20,3 +20,8 @@ export const SALESFORCE_MARKETING_CLOUD_HUB_API_VERSION = 'v1'
  * on accounts with large numbers of data-extension folders.
  */
 export const SFMC_SOAP_CATEGORY_BATCH_SIZE_FLAGON = 'sfmc-soap-category-batch-size'
+
+/** Feature flag that sends the Category ID dropdown's search text to SFMC as a folder-name filter,
+ * so folders beyond the first BatchSize results can be found by typing. Also caps results at BatchSize.
+ */
+export const SFMC_CATEGORY_SEARCH_FLAGON = 'sfmc-category-search'
