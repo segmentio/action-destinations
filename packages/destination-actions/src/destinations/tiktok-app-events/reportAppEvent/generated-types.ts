@@ -34,9 +34,13 @@ export interface Payload {
    */
   app: {
     /**
-     * For iOS Apps use the app ID found in the App Store URL. For Android Apps in the Google Play store, use the app ID found in the Google Play store URL. For Android Apps not in the Google Play store, use the package name.
+     * Deprecated. Used only when the iOS App Store ID setting (iOS events) or Android Package Name (Android events) is empty.
      */
-    app_id: string
+    app_id?: string
+    /**
+     * The package name of your Android app, from its Google Play URL (e.g. com.example.app). Used for events where Device Type is android. For iOS events, Segment uses the iOS App Store ID setting.
+     */
+    android_package_name?: string
     /**
      * The name of the mobile app.
      */

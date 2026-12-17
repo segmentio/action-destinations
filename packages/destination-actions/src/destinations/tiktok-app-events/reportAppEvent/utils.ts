@@ -20,7 +20,7 @@ export function send(request: RequestClient, payload: Payload, settings: Setting
 
   const user = getUser(payload)
   const properties = getProps(payload)
-  const app = getApp(payload)
+  const app = getApp(payload, settings)
   const ad = getAd(payload)
  
   const requestJson: TTJSON = {
@@ -188,21 +188,56 @@ function getProps(payload: Payload): TTBaseProps {
   return requestProperties
 }
 
-function getApp(payload: Payload): TTApp {
-
-  const { 
-    app_id,
-    app_name, 
-    app_version 
+function getApp(payload: Payload, settings: Settings): TTApp {
+  const {
+    android_package_name,
+    app_id: legacy_app_id,
+    app_name,
+    app_version
   } = payload.app || {}
 
   const app: TTApp = {
-    app_id,
+    app_id: getAppId(
+      settings.iosAppStoreId?.trim(),
+      android_package_name?.trim(),
+      legacy_app_id?.trim(),
+      payload.device_details?.device_type?.toLowerCase()
+    ),
     ...(app_name ? { app_name } : {}),
     ...(app_version ? { app_version } : {})
   }
 
   return app
+}
+
+function getAppId(iosAppStoreId?: string, androidPackageName?: string, legacyAppId?: string, deviceType?: string): string {
+  if (deviceType === 'ios') {
+    const id = iosAppStoreId || legacyAppId
+    if (!id) {
+      throw new PayloadValidationError('Set the iOS App Store ID setting to send iOS events.')
+    }
+    return id
+  }
+
+  if (deviceType === 'android') {
+    const id = androidPackageName || legacyAppId
+    if (!id) {
+      throw new PayloadValidationError('Android Package Name is required for Android events.')
+    }
+    return id
+  }
+
+  if (iosAppStoreId && androidPackageName) {
+    throw new PayloadValidationError(
+      'Device Type is required when both the iOS App Store ID setting and Android Package Name are provided.'
+    )
+  }
+
+  const appId = iosAppStoreId || androidPackageName || legacyAppId
+  if (!appId) {
+    throw new PayloadValidationError('Either the iOS App Store ID setting or Android Package Name is required.')
+  }
+  return appId
 }
 
 function getAd(payload: Payload): TTAd {
