@@ -8,7 +8,8 @@ let testDestination = createTestIntegration(Definition)
 const timestamp = '2024-01-08T13:52:50.212Z'
 const settings: Settings = {
   accessToken: 'test',
-  appID: 'appIdTest'
+  appID: 'appIdTest',
+  iosAppStoreId: '343200656'
 }
 
 describe('Tiktok App Events', () => {
@@ -438,6 +439,85 @@ describe('Tiktok App Events', () => {
         }
       })
       ).rejects.toThrowError(new Error('content_id is required for event Checkout'))
+    })
+
+    describe('Mobile App ID', () => {
+      const appEvent = (deviceType: string) =>
+        createTestEvent({
+          timestamp: timestamp,
+          event: 'Registration',
+          messageId: 'msg-app-id',
+          type: 'track',
+          properties: {},
+          context: {
+            device: { id: 'device-id', type: deviceType },
+            app: { name: 'App', version: '1', namespace: 'com.example.app' },
+            os: { name: deviceType, version: '18.1.3' },
+            locale: 'en-US',
+            userAgent: 'UA',
+            ip: '0.0.0.0'
+          },
+          userId: 'testId123'
+        })
+
+      const send = async (event: ReturnType<typeof appEvent>, mapping: Record<string, unknown>, s: Settings) => {
+        nock('https://business-api.tiktok.com').post('/open_api/v1.3/event/track/').reply(200, { code: 0 })
+        const responses = await testDestination.testAction('reportAppEvent', {
+          event,
+          settings: s,
+          useDefaultMappings: true,
+          mapping: { event: 'Registration', ...mapping }
+        })
+        return (responses[0].options.json as { data: { app: { app_id: string } }[] }).data[0].app.app_id
+      }
+
+      it('sends the iOS App Store ID setting for iOS events', async () => {
+        expect(await send(appEvent('ios'), {}, settings)).toBe('343200656')
+      })
+
+      it('sends the Android Package Name for Android events', async () => {
+        expect(await send(appEvent('android'), {}, settings)).toBe('com.example.app')
+      })
+
+      it('falls back to the deprecated app_id for iOS events when the setting is empty', async () => {
+        const { iosAppStoreId, ...noIosSettings } = settings
+        void iosAppStoreId
+        expect(await send(appEvent('ios'), { app: { app_id: '457941553' } }, noIosSettings)).toBe('457941553')
+      })
+
+      it('falls back to the deprecated app_id for Android events when the package name is empty', async () => {
+        expect(await send(appEvent('android'), { app: { app_id: 'com.legacy.app' } }, settings)).toBe('com.legacy.app')
+      })
+
+      it('prefers the iOS App Store ID setting over the deprecated app_id', async () => {
+        expect(await send(appEvent('ios'), { app: { app_id: '457941553' } }, settings)).toBe('343200656')
+      })
+
+      it('prefers the Android Package Name over the deprecated app_id', async () => {
+        expect(
+          await send(appEvent('android'), { app: { android_package_name: 'com.new.app', app_id: 'com.legacy.app' } }, settings)
+        ).toBe('com.new.app')
+      })
+
+      it('throws for iOS events with no setting and no app_id', async () => {
+        const { iosAppStoreId, ...noIosSettings } = settings
+        void iosAppStoreId
+        await expect(send(appEvent('ios'), {}, noIosSettings)).rejects.toThrowError(
+          'Set the iOS App Store ID setting to send iOS events.'
+        )
+      })
+
+      it('throws for Android events with no package name and no app_id', async () => {
+        await expect(send(appEvent('android'), { app: { app_name: 'App' } }, settings)).rejects.toThrowError(
+          'Android Package Name is required for Android events.'
+        )
+      })
+
+      it('throws when the device type is unknown and both IDs are set', async () => {
+        await expect(send(appEvent('web'), {}, settings)).rejects.toThrowError(
+          'Device Type is required when both the iOS App Store ID setting and Android Package Name are provided.'
+        )
+      })
     })
 
   })
