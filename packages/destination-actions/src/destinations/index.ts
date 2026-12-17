@@ -245,6 +245,7 @@ register('6af304f713eaa964139f779b', './applovin-conversions-api')
 register('6af3053d308bca0fc8aa46df', './eventguard')
 register('6b0eb83f071a03790e839ff5', './vero')
 register('6b0eb8c1a490d2c605dc271c', './inflection')
+register('07241dfbbb245203abcfe3f9', './comcast-universal-ads')
 
 function register(id: MetadataId, destinationPath: string) {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
