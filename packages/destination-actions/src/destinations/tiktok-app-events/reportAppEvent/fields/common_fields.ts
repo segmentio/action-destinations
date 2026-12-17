@@ -251,7 +251,8 @@ export const common_fields: Record<string, InputField> = {
       app_version: {
         label: 'App Version',
         description: 'The version of the mobile app.',
-        type: 'string'
+        type: 'string',
+        unsafe_hidden: true
       }
     },
     default: {
