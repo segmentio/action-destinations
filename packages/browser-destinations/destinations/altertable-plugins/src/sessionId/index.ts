@@ -2,71 +2,8 @@ import type { BrowserActionDefinition } from '@segment/browser-destination-runti
 import type { Settings } from '../generated-types'
 import type { Payload } from './generated-types'
 import { UniversalStorage } from '@segment/analytics-next'
-import {
-  integrationName,
-  sessionExpirationTimeMs,
-  sessionIdIntegrationFieldName,
-  sessionIdPrefix,
-  storageLastEventAtKey,
-  storageSessionIdKey
-} from '../constants'
-
-interface SessionStorage {
-  get: (key: string) => unknown
-  set: (key: string, value: string) => unknown
-}
-
-const storageFallback: SessionStorage = {
-  get: (key: string) => window.localStorage.getItem(key),
-  set: (key: string, value: string) => window.localStorage.setItem(key, value)
-}
-
-function readStorage(storage: SessionStorage, key: string): string | null {
-  try {
-    const value = storage.get(key)
-    return typeof value === 'string' && value ? value : null
-  } catch {
-    return null
-  }
-}
-
-function writeStorage(storage: SessionStorage, key: string, value: string): void {
-  try {
-    storage.set(key, value)
-  } catch {
-    return
-  }
-}
-
-function generateSessionId(): string {
-  try {
-    return `${sessionIdPrefix}-${crypto.randomUUID()}`
-  } catch {
-    return `${sessionIdPrefix}-${Math.random().toString(36).substring(2)}`
-  }
-}
-
-function shouldRenewSession(lastEventAt: string | null, now: Date): boolean {
-  if (!lastEventAt) {
-    return true
-  }
-  const lastEventTime = new Date(lastEventAt).getTime()
-  return Number.isNaN(lastEventTime) || now.getTime() - lastEventTime > sessionExpirationTimeMs
-}
-
-function resolveSessionId(storage: SessionStorage, now: Date): string {
-  const storedId = readStorage(storage, storageSessionIdKey)
-  const lastEventAt = readStorage(storage, storageLastEventAtKey)
-
-  let sessionId = storedId
-  if (!sessionId || shouldRenewSession(lastEventAt, now)) {
-    sessionId = generateSessionId()
-    writeStorage(storage, storageSessionIdKey, sessionId)
-  }
-  writeStorage(storage, storageLastEventAtKey, now.toISOString())
-
-  return sessionId
-}
+import { integrationName, sessionIdIntegrationFieldName, storageFallback } from '../constants'
+import { resolveSessionId } from './functions'
 
 const action: BrowserActionDefinition<Settings, unknown, Payload> = {
   title: 'Session Plugin',
@@ -80,8 +17,8 @@ const action: BrowserActionDefinition<Settings, unknown, Payload> = {
     const storage = (analytics.storage as UniversalStorage<Record<string, string>>) ?? storageFallback
     const sessionId = resolveSessionId(storage, new Date())
 
-    if (context.event.integrations?.All !== false || context.event.integrations[integrationName]) {
-      const existing = context.event.integrations?.[integrationName]
+    const existing = context.event.integrations?.[integrationName]
+    if (existing !== false && (context.event.integrations?.All !== false || existing)) {
       context.updateEvent(`integrations.${integrationName}`, {
         ...(existing && typeof existing === 'object' ? existing : {}),
         [sessionIdIntegrationFieldName]: sessionId

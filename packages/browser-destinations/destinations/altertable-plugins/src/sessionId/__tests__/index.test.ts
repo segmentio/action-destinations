@@ -123,4 +123,16 @@ describe('Altertable Session Plugin', () => {
 
     expect(sessionIdOf(updated)).toMatch(/^session-/)
   })
+
+  test('does not add the session ID when Altertable is disabled', async () => {
+    const updated = await trackEvent({ [integrationName]: false })
+
+    expect(updated?.event?.integrations?.[integrationName]).toBe(false)
+  })
+
+  test('does not add the session ID when all integrations are enabled but Altertable is disabled', async () => {
+    const updated = await trackEvent({ All: true, [integrationName]: false })
+
+    expect(updated?.event?.integrations?.[integrationName]).toBe(false)
+  })
 })
