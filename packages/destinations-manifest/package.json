@@ -1,6 +1,6 @@
 {
   "name": "@segment/destinations-manifest",
-  "version": "1.175.1-staging-cce5757b3.0",
+  "version": "1.175.1-staging-142fc27b4.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/segmentio/action-destinations",
@@ -44,7 +44,7 @@
     "@segment/analytics-browser-actions-iterate": "1.110.1-staging-cce5757b3.0",
     "@segment/analytics-browser-actions-jimo": "1.100.1-staging-cce5757b3.0",
     "@segment/analytics-browser-actions-koala": "1.111.1-staging-cce5757b3.0",
-    "@segment/analytics-browser-actions-logrocket": "1.110.1-staging-cce5757b3.0",
+    "@segment/analytics-browser-actions-logrocket": "1.110.1-staging-142fc27b4.0",
     "@segment/analytics-browser-actions-moengage-web": "1.19.1-staging-cce5757b3.0",
     "@segment/analytics-browser-actions-ms-bing-capi": "1.23.1-staging-cce5757b3.0",
     "@segment/analytics-browser-actions-pendo-web-actions": "1.100.1-staging-cce5757b3.0",
