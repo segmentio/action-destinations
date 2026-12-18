@@ -79,13 +79,13 @@ const destination: DestinationDefinition<Settings> = {
       return { accessToken: token.access_token, refreshToken: token.refresh_token }
     }
   },
-
   extendRequest({ auth }) {
-    return {
-      headers: auth?.accessToken ? { authorization: `Bearer ${auth.accessToken}` } : {}
+    const headers: Record<string, string> = {}
+    if (auth?.accessToken) {
+      headers.authorization = `Bearer ${auth.accessToken}`
     }
+    return { headers }
   },
-
   actions: {
     syncAudience
   }

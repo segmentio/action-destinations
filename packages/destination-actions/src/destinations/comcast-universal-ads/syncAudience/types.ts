@@ -14,7 +14,7 @@ export interface Audience {
   segment_type: SegmentType
 }
 
-export interface ListAudiencesQuery extends PageQuery {
+export type ListAudiencesQuery = PageQuery & {
   adaccount_id: string
   description: string
   segment_type: SegmentType

@@ -6,7 +6,7 @@ export interface AdAccount {
   authorization_status: AdAccountAuthorizationStatus
 }
 
-export interface PageQuery {
+export type PageQuery = {
   limit: number
   offset: number
 }
