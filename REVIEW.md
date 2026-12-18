@@ -25,7 +25,7 @@ dropped: these Nits do not count against the Nit cap.
 
 ## Do not report
 
-- Anything CI already enforces: lint, formatting, type errors and the rule checks CI runs
+- Anything CI already enforces: lint, formatting, type errors and the rule checks CI runs. A security finding is the exception: report it as Important even when a CI scanner such as gosec also flags it
 - Generated output, such as lockfiles and code a tool writes; a hand edit to a file whose
   header says not to edit it is still reported when a rule forbids that edit
 - Lockfiles, such as `*.lock`, `package-lock.json` and `go.sum`
