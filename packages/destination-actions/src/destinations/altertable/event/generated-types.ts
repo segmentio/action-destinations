@@ -12,6 +12,10 @@ export interface Payload {
     [k: string]: unknown
   }
   /**
+   * The session ID, set by the Altertable Session Plugin
+   */
+  session_id?: string
+  /**
    * The ID of the user
    */
   userId: string
@@ -19,6 +23,10 @@ export interface Payload {
    * The anonymous ID of the user
    */
   anonymousId?: string
+  /**
+   * The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.
+   */
+  messageId?: string
   /**
    * The context properties to send with the event
    */

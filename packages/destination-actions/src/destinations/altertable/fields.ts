@@ -19,6 +19,16 @@ export const commonFields: Record<string, InputField> = {
     },
     required: false
   },
+  messageId: {
+    label: 'Message ID',
+    description:
+      'The Segment message ID, sent to Altertable as insert_id so retried or duplicated deliveries of the same message are deduplicated.',
+    type: 'string',
+    default: {
+      '@path': '$.messageId'
+    },
+    required: false
+  },
   context: {
     label: 'Context',
     description: 'The context properties to send with the event',

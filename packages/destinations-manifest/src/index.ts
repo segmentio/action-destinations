@@ -83,3 +83,4 @@ register('698aff47f133996889ade37e', '@segment/analytics-browser-appcues-web-act
 register('6a86f73745316006d330e5db', '@segment/analytics-browser-actions-wingify')
 register('6af304bafc0b2123be885e1d', '@segment/analytics-browser-actions-chatgpt-conversions-api-plugins')
 register('6af304f713eaa964139f779b', '@segment/analytics-browser-actions-applovin-conversions-api-plugins')
+register('695ce1240b991455a1e5cb27', '@segment/analytics-browser-actions-altertable-plugins')

@@ -4,9 +4,11 @@ export type BaseJSON = {
   distinct_id?: string
   anonymous_id?: string
   device_id?: string
+  insert_id?: string
 }
 
 export type EventJSON = BaseJSON & {
+  session_id?: string
   event: string
   properties: Context & Record<string, unknown>
 }

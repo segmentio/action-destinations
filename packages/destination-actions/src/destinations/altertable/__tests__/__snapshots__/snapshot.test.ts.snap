@@ -5,6 +5,7 @@ Object {
   "device_id": "ggO&g",
   "distinct_id": "ggO&g",
   "environment": "ggO&g",
+  "insert_id": "ggO&g",
   "new_user_id": "ggO&g",
   "timestamp": "2024-06-01T12:00:00.000Z",
 }
@@ -26,6 +27,7 @@ Object {
   "distinct_id": "UM[e12E",
   "environment": "UM[e12E",
   "event": "UM[e12E",
+  "insert_id": "UM[e12E",
   "properties": Object {
     "$ip": "UM[e12E",
     "$lib": "UM[e12E",
@@ -42,6 +44,7 @@ Object {
     "$viewport": "-62074548073267.2x-62074548073267.2",
     "testType": "UM[e12E",
   },
+  "session_id": "UM[e12E",
   "timestamp": "2024-06-01T12:00:00.000Z",
 }
 `;
@@ -55,6 +58,7 @@ Object {
     "$lib": "altertable-segment",
     "testType": "UM[e12E",
   },
+  "session_id": "UM[e12E",
   "timestamp": "2024-06-01T12:00:00.000Z",
 }
 `;
@@ -64,6 +68,7 @@ Object {
   "device_id": "&03lz0I0LT8Hl)",
   "distinct_id": "&03lz0I0LT8Hl)",
   "environment": "&03lz0I0LT8Hl)",
+  "insert_id": "&03lz0I0LT8Hl)",
   "timestamp": "2024-06-01T12:00:00.000Z",
   "traits": Object {
     "$ip": "&03lz0I0LT8Hl)",

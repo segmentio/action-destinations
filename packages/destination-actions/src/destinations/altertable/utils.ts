@@ -102,6 +102,8 @@ function buildTrackJSON(settings: Settings, payload: EventPayload): EventJSON {
     distinct_id: userId || anonymousId,
     anonymous_id: userId && anonymousId ? anonymousId : undefined,
     device_id,
+    insert_id: payload.messageId,
+    session_id: payload.session_id,
     event: payload.event,
     properties: {
       ...contextProps,
@@ -127,7 +129,8 @@ function buildIdentifyJSON(settings: Settings, payload: IdentifyPayload): Identi
     timestamp: payload.timestamp,
     distinct_id: distinctId,
     anonymous_id: anonymousId,
-    device_id: payload.context?.device_id
+    device_id: payload.context?.device_id,
+    insert_id: payload.messageId
   }
 }
 
@@ -137,7 +140,8 @@ function buildAliasJSON(settings: Settings, payload: AliasPayload): AliasJSON {
     new_user_id: payload.userId,
     timestamp: payload.timestamp,
     distinct_id: payload.previousId,
-    device_id: contextFields(payload.context)?.device_id
+    device_id: contextFields(payload.context)?.device_id,
+    insert_id: payload.messageId
   }
 }
 
