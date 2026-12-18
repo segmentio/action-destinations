@@ -1,6 +1,6 @@
 # Synced by claude-native-repo. Do not edit here, since an edit stops updates;
 # run `review_md verbatim --write` to restore the plugin's copy.
-# synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/check_enforcement.py@0.21.18
+# synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/check_enforcement.py@0.21.19
 # synced-sha256: a87fd133c96ae3af763378cc26f14ed2063e6bf2ea19f43ae7d952af3bb4d89f
 """Checks `.claude/rules/enforcement.yml`, the one list of how each rule is enforced.
 

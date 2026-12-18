@@ -1,7 +1,7 @@
 # Synced by claude-native-repo. Do not edit here, since an edit stops updates;
 # run `review_md verbatim --write` to restore the plugin's copy.
-# synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/check_review_md.py@0.21.18
-# synced-sha256: 0a6e5c5196c63871cab35e14fa8a1c7f97d7729bc34172f0dc197f8f0b7f0567
+# synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/check_review_md.py@0.21.19
+# synced-sha256: 058448843b01ff72c7debaee5381200877945991a4a99cb44907064387c8966d
 """Checks `REVIEW.md` and the rules-review skill are as Claude Code Review needs them.
 
     python3 tests/claude-rules/check_review_md.py [repo root]
@@ -693,9 +693,9 @@ def findings(repo, today=None):
     skills = []
     review = repo / "REVIEW.md"
     only_verbatim = not (repo / SHARED_CONFIG).is_file() and any(
-        (repo / v).is_file() for v in VERBATIM if v != SKILL_PATH)
+        (repo / v).is_file() for v in VERBATIM if v.endswith(".py"))
     if not review.is_file() and only_verbatim:
-        pass  # a repo that only holds a synced file has not asked for Code Review
+        pass  # a repo that only holds a synced checker has not asked for Code Review
     elif not review.is_file():
         out("warn", False, "no root REVIEW.md: Code Review uses its default "
                            "severities, with no Nit cap or exclusions. Fix: run "

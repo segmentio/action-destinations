@@ -3,7 +3,7 @@ name: rules-review
 description: Check a change against this repo's rules in .claude/rules/, the ones its enforcement registry gives to the reviewer. Use when reviewing a change here.
 # Synced by claude-native-repo. Do not edit here, since an edit stops updates;
 # run `review_md verbatim --write` to restore the plugin's copy.
-synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/review/rules-review.md@0.21.18
+synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/review/rules-review.md@0.21.19
 synced-sha256: 6abfb3958849b056d081f570687cdbe33c0d6808d7d398333d69c073e5529908
 ---
 
