@@ -51,15 +51,14 @@ const action: ActionDefinition<Settings, Payload> = {
     ...eventProperties
   },
 
-  performBatch: (request, { payload: payloads, settings, features }) => {
+  performBatch: (request, { payload: payloads, settings }) => {
     return sendBatch(
       request,
       payloads.map((payload) => ({
         action: 'delete_relationships',
         settings,
         ...mapPayload(payload)
-      })),
-      features
+      }))
     )
   },
 

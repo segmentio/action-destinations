@@ -45,10 +45,10 @@ export function retlOnMappingSaveHook<Payload>(): ActionHookDefinition<
         required: false
       }
     },
-    performHook: async (request, { settings, hookInputs = {} }) => {
+    performHook: async (request, { settings, hookInputs = {}, features }) => {
       if (hookInputs.list_identifier) {
         try {
-          return await getList(request, settings, hookInputs.list_identifier)
+          return await getList(request, settings, hookInputs.list_identifier, features)
         } catch (e) {
           const message = (e as IntegrationError).message || JSON.stringify(e) || 'Failed to get list'
           const code = (e as IntegrationError).code || 'GET_LIST_FAILURE'
@@ -61,7 +61,7 @@ export function retlOnMappingSaveHook<Payload>(): ActionHookDefinition<
         }
       }
       try {
-        return await createList(request, settings, hookInputs.list_name ?? '')
+        return await createList(request, settings, hookInputs.list_name ?? '', features)
       } catch (e) {
         const message = (e as IntegrationError).message || JSON.stringify(e) || 'Failed to create list'
         const code = (e as IntegrationError).code || 'CREATE_LIST_FAILURE'
