@@ -19,7 +19,6 @@ import trackScreenView from './trackScreenView'
 import type { DestinationDefinition } from '@segment/actions-core'
 import type { Settings } from './generated-types'
 import { AccountRegion, trackApiEndpoint } from './utils'
-import updateSubscriptionPreferences from './updateSubscriptionPreferences'
 
 const destination: DestinationDefinition<Settings> = {
   name: 'Actions Customerio',
