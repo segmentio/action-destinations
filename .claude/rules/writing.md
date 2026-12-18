@@ -1,6 +1,10 @@
 ---
 paths:
   - ".claude/rules/**"
+# Synced by claude-native-repo. Do not edit here, since an edit stops updates;
+# run `review_md verbatim --write` to restore the plugin's copy.
+synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/writing.md@0.21.18
+synced-sha256: 34a5b959439a3f85cb1156de268d2b0d3fa3ba9722101e908cf5eff51fc458c0
 ---
 
 # Writing rules
