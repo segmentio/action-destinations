@@ -12,6 +12,7 @@ import reportContentEvent from './reportContentEvent'
 import { CUSTOMERIO_CUSTOMERS_API_VERSION } from './versioning-info'
 import suppressPerson from './suppressPerson'
 import unsuppressPerson from './unsuppressPerson'
+import updateSubscriptionPreferences from './updateSubscriptionPreferences'
 import trackEvent from './trackEvent'
 import trackPageView from './trackPageView'
 import trackScreenView from './trackScreenView'
@@ -203,6 +204,13 @@ const destination: DestinationDefinition<Settings> = {
       subscribe: 'event = "Report Content Event"',
       partnerAction: 'reportContentEvent',
       mapping: defaultValues(reportContentEvent.fields),
+      type: 'automatic'
+    },
+    {
+      name: 'Update Subscription Preferences',
+      subscribe: 'event = "Subscription Preferences Updated"',
+      partnerAction: 'updateSubscriptionPreferences',
+      mapping: defaultValues(updateSubscriptionPreferences.fields),
       type: 'automatic'
     },
     {
