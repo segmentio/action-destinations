@@ -51,10 +51,10 @@ export function buildInvocation(
     slug: suite.definition.slug ?? suite.destination,
     action: suite.action,
     mode: fixture.mode,
-    events: resolveDynamicValues(events, guidCache, state.values),
+    events: resolveDynamicValues(events, guidCache, state.values, env),
     settings: withRefreshedTokens(resolveSettings(suite.config.settings, env), state.tokens),
     subscribe: fixture.subscribe,
-    mapping: resolveDynamicValues(mapping, guidCache, state.values),
+    mapping: resolveDynamicValues(mapping, guidCache, state.values, env),
     features: fixture.features ?? {}
   }
 }

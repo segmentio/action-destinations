@@ -4,7 +4,7 @@ import { CTSetupError } from './adapters/types'
 import type { CTAdapter, CTObservation } from './adapters/types'
 import { hasHooks, hookContext, refreshForHooks } from './hooks'
 import { buildInvocation, withRefreshedTokens } from './invocation'
-import { missingBeforeKeys, missingSecrets, resolveSettings } from './resolve'
+import { missingBeforeKeys, missingEnvMarkers, missingSecrets, resolveSettings } from './resolve'
 import type { CTFixture, CTFixtureCleanup, CTHookValues, CTResult, CTSuite } from './types'
 import { validate } from './validate'
 
@@ -126,7 +126,10 @@ export async function runSuites(adapter: CTAdapter, suites: CTSuite[], options: 
       setupErrors.push(`${label}: the destination has no action "${suite.action}"`)
       return false
     }
-    const missing = missingSecrets(suite.config.settings, env)
+    const fixtureInputs = suite.fixtures.map((f) => [f.mode === 'single' ? f.event : f.events, f.mapping])
+    const missing = [
+      ...new Set([...missingSecrets(suite.config.settings, env), ...missingEnvMarkers(fixtureInputs, env)])
+    ]
     if (missing.length > 0) {
       setupErrors.push(`${label}: missing environment variables ${missing.join(', ')}`)
       return false

@@ -15,7 +15,7 @@ own unit tests.
 src/lib/component-test/
   types.ts          # fixtures, expectations, CTSuite, CTResult
   helpers.ts        # createCTEvent + Engage/Journeys/RETL event builders
-  resolve.ts        # { $env } settings and $now / $guid / $before markers
+  resolve.ts        # { $env } settings and $now / $guid / $before / $env markers
   invocation.ts     # buildInvocation: fixture -> adapter-neutral CTInvocation
   hooks.ts          # the context before / after hooks get
   validate.ts       # expectation vs observation, no jest
@@ -39,8 +39,10 @@ test/component-test/live.ct.ts                               # local entry: regi
 
 Fixture files import from `lib/component-test/helpers` and `lib/component-test/types`, not the `lib/component-test` index: the
 index loads the registry, which loads the fixtures. Fixtures hold no secrets, only
-`{ $env: 'CT_<DEST>_<KEY>' }` names. Partner resource IDs (catalog, audience) aren't secrets and
-live as constants in `<dest>/__component-test__/index.ts`. Event builders set `timestamp` and `receivedAt` to `$now`. A fixture's `description` is its result ID, so
+`{ $env: 'CT_<DEST>_<KEY>' }` names. Nothing account-specific is a constant: an ID of a partner resource
+made by hand in the sandbox (catalog, audience) only works with the account that owns it, so it is named
+too, as `{ $env }` in settings or `'$env:CT_<DEST>_<KEY>'` in events and mappings. That lets a contributor,
+such as a partner maintaining its own destination, run the fixtures against their own account. Event builders set `timestamp` and `receivedAt` to `$now`. A fixture's `description` is its result ID, so
 keep it unique within its action.
 
 ## Running
@@ -115,13 +117,15 @@ anything but a `MultiStatusResponse`, for example when a destination's multistat
 ## Dynamic markers
 
 `$now` (ISO timestamp), `$guid` (fresh UUID), `$guid:<name>` (UUID stable within one fixture
-attempt) and `$before:<key>` (a value a `before` hook returned), resolved in events and mappings.
+attempt), `$before:<key>` (a value a `before` hook returned) and `$env:<NAME>` (an environment
+variable, for account-specific values), resolved in events and mappings. An unset `$env:` name is a
+setup error, like a missing secret.
 
 ## Hooks
 
 Suites and fixtures can set `before` and `after` to create and delete quick partner resources.
-Slow or async resources are created in the sandbox by hand and kept as constants in
-`<dest>/__component-test__/index.ts`.
+Slow or async resources are created in the sandbox by hand, and their IDs are supplied through
+`$env:` names like secrets.
 
 ```
 suite.before(ctx)                                   → S
