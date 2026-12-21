@@ -391,3 +391,7 @@ Approval & process expectations (flag anything that looks bypassed):
 
 7. **+2 code review approvals** before merge to the protected branch — two +1s from two
    different reviewers, or a single +2 from a subject-matter expert for small/urgent changes.
+
+## Rules
+
+The rules live in `.claude/rules/`, one file per area, each rule behind a stable ID. `.claude/rules/enforcement.yml` says what enforces each ID: a CI job, the review agent, both, a platform setting, or nothing yet (`pending`), or that it guides how a session behaves (`guidance`). This file points to rule IDs instead of repeating them.
