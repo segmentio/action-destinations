@@ -29,7 +29,7 @@ export interface CTRunOptions {
   /** First retry delay in ms, doubled each attempt. Defaults to 250. */
   backoffMs?: number
   quarantine?: CTQuarantineEntry[]
-  /** Where `{ $env }` settings come from. Defaults to process.env. */
+  /** Where `{ $env }` settings and `$env:` markers come from. Defaults to process.env. */
   env?: NodeJS.ProcessEnv
   /** Clock for quarantine expiry. Defaults to now. */
   now?: Date
@@ -119,7 +119,7 @@ export async function runSuites(adapter: CTAdapter, suites: CTSuite[], options: 
     }
   }
 
-  // Preflight: a missing secret is a setup error, never a silent skip.
+  // Preflight: a missing secret or `$env:` variable is a setup error, never a silent skip.
   const runnable = selected.filter((suite) => {
     const label = `${suite.destination}/${suite.action}`
     if (!suite.definition.actions[suite.action]) {

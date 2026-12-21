@@ -207,6 +207,35 @@ describe('runSuites', () => {
     expect(adapter.calls).toHaveLength(0)
   })
 
+  it("checks '$env:<NAME>' in a batch fixture's events", async () => {
+    const adapter = new FakeAdapter(() => ok)
+    const batch = fixture('a', {
+      mode: 'batch',
+      events: [
+        { type: 'track', event: 'a' },
+        { type: 'track', event: 'b', userId: '$env:CT_FAKE_USER' }
+      ]
+    } as Partial<CTFixture>)
+    const report = await runSuites(adapter, [suite('fake', [batch])], opts)
+
+    expect(report.exitCode).toBe(2)
+    expect(report.setupErrors).toEqual(['fake/send: missing environment variables CT_FAKE_USER'])
+    expect(adapter.calls).toHaveLength(0)
+  })
+
+  it("treats an empty '$env:<NAME>' as missing", async () => {
+    const adapter = new FakeAdapter(() => ok)
+    const withEnv = fixture('a', { mapping: { audienceId: '$env:CT_FAKE_AUDIENCE' } })
+    const report = await runSuites(adapter, [suite('fake', [withEnv])], {
+      ...opts,
+      env: { ...env, CT_FAKE_AUDIENCE: '' }
+    })
+
+    expect(report.exitCode).toBe(2)
+    expect(report.setupErrors).toEqual(['fake/send: missing environment variables CT_FAKE_AUDIENCE'])
+    expect(adapter.calls).toHaveLength(0)
+  })
+
   it('treats a quarantine entry whose expires is not a date as a setup error', async () => {
     const adapter = new FakeAdapter(() => ok)
     const quarantine = [{ destination: 'fake', expires: '2026-13-45' }]

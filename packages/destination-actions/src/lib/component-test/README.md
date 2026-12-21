@@ -15,7 +15,7 @@ own unit tests.
 src/lib/component-test/
   types.ts          # fixtures, expectations, CTSuite, CTResult
   helpers.ts        # createCTEvent + Engage/Journeys/RETL event builders
-  resolve.ts        # { $env } settings and $now / $guid / $before / $env markers
+  resolve.ts        # { $env } settings and $now / $guid / $before: / $env: markers
   invocation.ts     # buildInvocation: fixture -> adapter-neutral CTInvocation
   hooks.ts          # the context before / after hooks get
   validate.ts       # expectation vs observation, no jest
@@ -124,8 +124,9 @@ setup error, like a missing secret.
 ## Hooks
 
 Suites and fixtures can set `before` and `after` to create and delete quick partner resources.
-Slow or async resources are created in the sandbox by hand, and their IDs are supplied through
-`$env:` names like secrets.
+Slow or async resources are created in the sandbox by hand, and their IDs come from the environment
+like secrets: `'$env:<NAME>'` in events and mappings, or a `{ $env }` setting that hooks read from
+`ctx.settings`.
 
 ```
 suite.before(ctx)                                   → S

@@ -101,8 +101,10 @@ export type CTMultistatusItemExpectation =
  *                      All occurrences of the same name resolve to the same value.
  * - '$before:<key>'  → the value the suite's or fixture's `before` hook returned under `key`, the
  *                      same on every attempt. A key no hook returned is a setup error.
+ * - '$env:<NAME>'    → the environment variable NAME, for account-specific IDs. Unset or empty is a
+ *                      setup error.
  */
-export type CTDynamicValue = '$now' | '$guid' | `$guid:${string}` | `$before:${string}`
+export type CTDynamicValue = '$now' | '$guid' | `$guid:${string}` | `$before:${string}` | `$env:${string}`
 
 /** What `before` hooks return, and `$before:<key>` reads. */
 export type CTHookValues = Record<string, JSONValue>
@@ -163,8 +165,8 @@ export interface CTSingleFixture extends CTBaseFixture {
   mode: 'single'
   /**
    * The Segment event (track, identify, page, screen, etc.) sent into the action.
-   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>) that the
-   * runner resolves before execution.
+   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>, $env:<NAME>)
+   * that the runner resolves before execution.
    */
   event: SegmentEvent
 }
@@ -174,8 +176,8 @@ export interface CTBatchFixture extends CTBaseFixture {
   mode: 'batch'
   /**
    * Array of Segment events sent into the action as a batch.
-   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>) that the
-   * runner resolves before execution.
+   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>, $env:<NAME>)
+   * that the runner resolves before execution.
    */
   events: SegmentEvent[]
 }
@@ -185,8 +187,8 @@ export interface CTBatchWithMultistatusFixture extends CTBaseFixture {
   mode: 'batchWithMultistatus'
   /**
    * Array of Segment events sent into the action as a batch.
-   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>) that the
-   * runner resolves before execution.
+   * String values may use dynamic markers ($now, $guid, $guid:<name>, $before:<key>, $env:<NAME>)
+   * that the runner resolves before execution.
    */
   events: SegmentEvent[]
 }
