@@ -6,7 +6,7 @@
 export * from './types'
 export * from './helpers'
 export * from './adapters/types'
-export { resolveDynamicValues, resolveSettings, missingSecrets, missingBeforeKeys } from './resolve'
+export { resolveDynamicValues, resolveSettings, missingSecrets, missingBeforeKeys, missingEnvMarkers } from './resolve'
 export { buildInvocation, withRefreshedTokens } from './invocation'
 export type { CTInvocationState } from './invocation'
 export { hookContext } from './hooks'

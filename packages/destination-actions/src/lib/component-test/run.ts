@@ -4,7 +4,7 @@ import { CTSetupError } from './adapters/types'
 import type { CTAdapter, CTObservation } from './adapters/types'
 import { hasHooks, hookContext, refreshForHooks } from './hooks'
 import { buildInvocation, withRefreshedTokens } from './invocation'
-import { missingBeforeKeys, missingSecrets, resolveSettings } from './resolve'
+import { missingBeforeKeys, missingEnvMarkers, missingSecrets, resolveSettings } from './resolve'
 import type { CTFixture, CTFixtureCleanup, CTHookValues, CTResult, CTSuite } from './types'
 import { validate } from './validate'
 
@@ -29,7 +29,7 @@ export interface CTRunOptions {
   /** First retry delay in ms, doubled each attempt. Defaults to 250. */
   backoffMs?: number
   quarantine?: CTQuarantineEntry[]
-  /** Where `{ $env }` settings come from. Defaults to process.env. */
+  /** Where `{ $env }` settings and `$env:` markers come from. Defaults to process.env. */
   env?: NodeJS.ProcessEnv
   /** Clock for quarantine expiry. Defaults to now. */
   now?: Date
@@ -119,14 +119,17 @@ export async function runSuites(adapter: CTAdapter, suites: CTSuite[], options: 
     }
   }
 
-  // Preflight: a missing secret is a setup error, never a silent skip.
+  // Preflight: a missing secret or `$env:` variable is a setup error, never a silent skip.
   const runnable = selected.filter((suite) => {
     const label = `${suite.destination}/${suite.action}`
     if (!suite.definition.actions[suite.action]) {
       setupErrors.push(`${label}: the destination has no action "${suite.action}"`)
       return false
     }
-    const missing = missingSecrets(suite.config.settings, env)
+    const fixtureInputs = suite.fixtures.map((f) => [f.mode === 'single' ? f.event : f.events, f.mapping])
+    const missing = [
+      ...new Set([...missingSecrets(suite.config.settings, env), ...missingEnvMarkers(fixtureInputs, env)])
+    ]
     if (missing.length > 0) {
       setupErrors.push(`${label}: missing environment variables ${missing.join(', ')}`)
       return false
