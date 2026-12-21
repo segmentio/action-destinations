@@ -59,16 +59,7 @@ rules:
   CTX-02:
     file: .claude/rules/external-context.md
     enforcement: guidance
-  EAR-01:  # a reviewer sees the change to the file in the diff
-    file: .claude/rules/eng-automated-reviews.md
-    enforcement: review-agent
   EAR-02:  # a reviewer sees the change to the file in the diff
-    file: .claude/rules/eng-automated-reviews.md
-    enforcement: review-agent
-  EAR-03:  # a reviewer sees the change to the file in the diff
-    file: .claude/rules/eng-automated-reviews.md
-    enforcement: review-agent
-  EAR-04:  # a reviewer sees the change to the file in the diff
     file: .claude/rules/eng-automated-reviews.md
     enforcement: review-agent
   EAR-05:  # a reviewer sees the change to the file in the diff
@@ -78,6 +69,9 @@ rules:
     file: .claude/rules/eng-automated-reviews.md
     enforcement: pending
   EAR-07:  # a reviewer sees the change to the file in the diff
+    file: .claude/rules/eng-automated-reviews.md
+    enforcement: review-agent
+  EAR-08:  # a reviewer sees the change in the diff
     file: .claude/rules/eng-automated-reviews.md
     enforcement: review-agent
   PRI-01:  # only judgment decides it

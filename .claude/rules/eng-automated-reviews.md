@@ -1,22 +1,24 @@
+---
+# Synced by claude-native-repo. Do not edit here, since an edit stops updates;
+# run `review_md verbatim --write` to restore the plugin's copy.
+synced-from: twilio-internal/claude-marketplace/plugins/claude-tooling/claude-native-repo/templates/rules/eng-automated-reviews.md@0.21.19
+synced-sha256: 359163af6a31ec242de61ca30cb33e109eaf191b409444ec7b4b6bf22c5a29c5
+---
 # Automated reviews
 
-What stops the Claude review agent from reviewing a PR here: the blocking review readiness rules, named in brackets.
-
-The bracketed `RR-nn` IDs are the review readiness rules the review agent checks before it reviews a PR (RR-11 review config, RR-17 PR size, and so on). A failed rule makes the agent post a "not ready" comment instead of a review. The `EAR-nn` IDs are this repo's own requirement numbers.
+The review readiness rules, in brackets: RR-01, RR-02 and RR-18 stop the Claude review agent from reviewing a PR here; RR-11 keeps its context complete.
 
 ## Outcome
 
-A PR that asks for an automated review gets one, not a "not ready" notice.
+A PR that asks for an automated review gets one, not a "not ready" notice, and its reviewers read every file listed for them.
 
 ## Requirements
 
-- EAR-01 [RR-17]: A PR changes at most 2,000 lines, or the review config's limit, not counting pinned vendored code on a PR into the default branch; a bigger change is split.
 - EAR-02 [RR-02]: A root `CLAUDE.md` or `AGENTS.md` says what the repo is and how to build and test it.
-- EAR-03 [RR-12]: The test and lint commands are written in the README, a Makefile or `CLAUDE.md`.
-- EAR-04 [RR-11]: `.claude/review-toolkit.yml` lists existing files under `review_context.files`, under 40 KB in total.
-- EAR-07 [RR-18]: The root `catalog-info.yaml` names a `spec.owner`, or is a `Location` whose targets do.
+- EAR-07 [RR-18]: The root `catalog-info.yaml` or its `Location` targets name a `spec.owner`; else Backstage has one for the repo's `github.com/project-slug`.
+- EAR-08 [RR-11]: Every file listed under `review_context.files` in `.claude/review-toolkit.yml` exists, since a missing file is skipped.
 
 ## Constraints
 
-- EAR-05 [RR-11]: No globs and no `CLAUDE.md` in `review_context.files`.
+- EAR-05 [RR-11]: No globs and no `CLAUDE.md` in `review_context.files`, since a glob is read as a missing path.
 - EAR-06 [RR-01]: Never archive the repo or remove the review App's read access.
