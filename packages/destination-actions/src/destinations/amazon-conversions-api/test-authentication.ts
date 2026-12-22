@@ -77,7 +77,7 @@ async function queryAccounts<T>(
 async function hasManagerAccountAccess(request: RequestClient, region: string, managerAccountId: string) {
   const json: QueryManagerAccountsJSON = { managerAccountIdFilter: { include: [managerAccountId] } }
   const { data } = await queryAccounts<QueryManagerAccountsResponse>(request, region, 'managerAccounts', json)
-  return (data?.managerAccounts ?? []).length > 0
+  return (data?.managerAccounts ?? []).some((account) => account.managerAccountId === managerAccountId)
 }
 
 async function hasGlobalAdvertiserAccess(request: RequestClient, region: string, advertiserId: string) {
