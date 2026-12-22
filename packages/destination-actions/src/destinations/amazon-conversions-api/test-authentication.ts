@@ -1,6 +1,13 @@
-import { IntegrationError, InvalidAuthenticationError, ModifiedResponse, RequestClient } from '@segment/actions-core'
+import {
+  HTTPError,
+  IntegrationError,
+  InvalidAuthenticationError,
+  ModifiedResponse,
+  RequestClient
+} from '@segment/actions-core'
 import type { Settings } from './generated-types'
 import type {
+  Error as AmazonError,
   QueryAdvertiserAccountsJSON,
   QueryAdvertiserAccountsResponse,
   QueryManagerAccountsJSON,
@@ -65,13 +72,26 @@ async function queryAccounts<T>(
   resource: 'managerAccounts' | 'advertiserAccounts',
   json: QueryManagerAccountsJSON | QueryAdvertiserAccountsJSON
 ): Promise<ModifiedResponse<T>> {
-  return await request<T>(`${region}/adsApi/${AMAZON_CONVERSIONS_API_ACCOUNTS_VERSION}/query/${resource}`, {
-    method: 'POST',
-    json,
-    headers: {
-      'Amazon-Ads-ClientId': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
+  try {
+    return await request<T>(`${region}/adsApi/${AMAZON_CONVERSIONS_API_ACCOUNTS_VERSION}/query/${resource}`, {
+      method: 'POST',
+      json,
+      headers: {
+        'Amazon-Ads-ClientId': process.env.ACTIONS_AMAZON_CONVERSIONS_API_CLIENT_ID || ''
+      }
+    })
+  } catch (error) {
+    if (error instanceof HTTPError) {
+      const { status } = error.response
+      const data = (error.response as ModifiedResponse<Partial<AmazonError>>).data
+      throw new IntegrationError(
+        `${status} ${data?.message ?? error.message}`,
+        data?.code ?? 'INVALID_AUTHENTICATION',
+        status
+      )
     }
-  })
+    throw error
+  }
 }
 
 async function hasManagerAccountAccess(request: RequestClient, region: string, managerAccountId: string) {

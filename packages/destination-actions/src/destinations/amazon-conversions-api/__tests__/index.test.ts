@@ -342,6 +342,24 @@ describe('Amazon Conversions API Destination', () => {
           testDestination.testAuthentication({ region: Region.NA, advertiserId: globalAdvertiserId, oauth })
         ).rejects.toThrow('Credentials are invalid')
       })
+
+      it('should show the Amazon error message when the manager account is not accessible', async () => {
+        nock(Region.NA)
+          .post('/adsApi/v1/query/managerAccounts')
+          .reply(403, { code: 'FORBIDDEN', message: `Manager account(s) not accessible: ${managerAccountId}` })
+
+        await expect(
+          testDestination.testAuthentication({ region: Region.NA, managerAccountId, oauth })
+        ).rejects.toThrow(`403 Manager account(s) not accessible: ${managerAccountId}`)
+      })
+
+      it('should fall back to the status text when the error body has no message', async () => {
+        nock(Region.NA).post('/adsApi/v1/query/advertiserAccounts').reply(400, 'not json')
+
+        await expect(
+          testDestination.testAuthentication({ region: Region.NA, advertiserId: globalAdvertiserId, oauth })
+        ).rejects.toThrow('400 Bad Request')
+      })
     })
 
     it('should propagate HTTP errors from the account query APIs', async () => {
