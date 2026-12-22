@@ -150,7 +150,7 @@ export interface QueryManagerAccountsJSON {
 }
 
 export interface QueryManagerAccountsResponse {
-  managerAccounts?: Record<string, unknown>[]
+  managerAccounts?: { managerAccountId?: string }[]
 }
 
 export interface QueryAdvertiserAccountsJSON {

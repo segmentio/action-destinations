@@ -206,7 +206,10 @@ describe('Amazon Conversions API Destination', () => {
 
     describe('Manager Account ID', () => {
       it('should pass when the manager account is returned', async () => {
-        mockRequest.mockResolvedValueOnce({ status: 200, data: { managerAccounts: [{ displayName: 'Manager' }] } })
+        mockRequest.mockResolvedValueOnce({
+          status: 200,
+          data: { managerAccounts: [{ displayName: 'Manager', managerAccountId }] }
+        })
 
         await expect(run({ managerAccountId })).resolves.toBeUndefined()
         expect(mockRequest).toHaveBeenCalledTimes(1)
@@ -222,6 +225,15 @@ describe('Amazon Conversions API Destination', () => {
 
       it('should throw when the manager account is not returned', async () => {
         mockRequest.mockResolvedValueOnce({ status: 200, data: { managerAccounts: [] } })
+
+        await expect(run({ managerAccountId })).rejects.toThrow('Manager Account not accessible with this login.')
+      })
+
+      it('should throw when the returned manager account ID does not match', async () => {
+        mockRequest.mockResolvedValueOnce({
+          status: 200,
+          data: { managerAccounts: [{ displayName: 'Other', managerAccountId: 'amzn1.ads1.ma1.other' }] }
+        })
 
         await expect(run({ managerAccountId })).rejects.toThrow('Manager Account not accessible with this login.')
       })
@@ -313,7 +325,7 @@ describe('Amazon Conversions API Destination', () => {
           .post('/adsApi/v1/query/managerAccounts', { managerAccountIdFilter: { include: [managerAccountId] } })
           .matchHeader('authorization', 'Bearer valid-token')
           .matchHeader('amazon-ads-clientid', /.*/)
-          .reply(200, { managerAccounts: [{ displayName: 'Manager' }] })
+          .reply(200, { managerAccounts: [{ displayName: 'Manager', managerAccountId }] })
 
         await expect(
           testDestination.testAuthentication({ region: Region.NA, managerAccountId, oauth })
