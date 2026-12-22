@@ -145,11 +145,24 @@ export interface DataProcessingOptions {
   options: string
 }
 
-export interface RefreshTokenResponse {
-  access_token: string
-  token_type: string
-  expires_in: number
-  refresh_token: string
+export interface QueryManagerAccountsJSON {
+  managerAccountIdFilter: { include: string[] }
+}
+
+export interface QueryManagerAccountsResponse {
+  managerAccounts?: { managerAccountId?: string }[]
+}
+
+export interface QueryAdvertiserAccountsJSON {
+  advertiserAccountIdFilter?: { include: string[] }
+  isGlobalAccountFilter?: { include: boolean[] }
+  maxResults?: number
+  nextToken?: string
+}
+
+export interface QueryAdvertiserAccountsResponse {
+  advertiserAccounts?: { alternateIds?: { dspAdvertiserId?: string }[] }[]
+  nextToken?: string
 }
 
 export interface Error {
