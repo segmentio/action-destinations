@@ -41,8 +41,8 @@ const destination: DestinationDefinition<Settings> = {
           body: new URLSearchParams({
             grant_type: 'refresh_token',
             refresh_token: refreshToken,
-            client_id: clientId,
-            client_secret: clientSecret
+            client_id: clientId || process.env.ACTIONS_COMCAST_UNIVERSAL_ADS_CLIENT_ID || '',
+            client_secret: clientSecret || process.env.ACTIONS_COMCAST_UNIVERSAL_ADS_CLIENT_SECRET || ''
           })
         })
       } catch (error) {
