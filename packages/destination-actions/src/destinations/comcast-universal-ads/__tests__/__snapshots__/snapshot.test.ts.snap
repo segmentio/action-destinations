@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Universal Ads Audiences snapshot syncAudience request 1`] = `
+Array [
+  Object {
+    "body": null,
+    "url": "https://api.universalads.com/v1/audience?adaccount_id=4f1c2a9e-0b3d-4e5f-8a7b-1c2d3e4f5a6b&description=Synced+from+Twilio+Segment+Engage+audience+aud_2Kx9TestEngageAudience&segment_type=email&limit=100&offset=0",
+  },
+  Object {
+    "body": Object {
+      "adaccount_id": "4f1c2a9e-0b3d-4e5f-8a7b-1c2d3e4f5a6b",
+      "description": "Synced from Twilio Segment Engage audience aud_2Kx9TestEngageAudience",
+      "name": "high_value_customers",
+      "segment_type": "email",
+      "users": Array [
+        "ann@example.com",
+      ],
+    },
+    "url": "https://api.universalads.com/v1/audience",
+  },
+]
+`;
