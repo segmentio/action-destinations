@@ -56,6 +56,30 @@ describe('Algolia Insights', () => {
       expect(() => algoliaApiPermissionsUrl(settings)).not.toThrow()
     })
 
+    it('should accept a 17-character TESTING-prefixed sandbox appId', () => {
+      const settings = {
+        appId: 'TESTINGRAD4C8XR2C',
+        apiKey: 'algolia-api-key'
+      }
+      expect(algoliaApiPermissionsUrl(settings)).toBe('https://TESTINGRAD4C8XR2C.algolia.net/1/keys/algolia-api-key')
+    })
+
+    it('should reject a 17-character appId without the TESTING prefix', () => {
+      const settings = {
+        appId: 'ABCDEFGRAD4C8XR2C',
+        apiKey: 'algolia-api-key'
+      }
+      expect(() => algoliaApiPermissionsUrl(settings)).toThrow('Provide Valid Alphanumeric Application ID.')
+    })
+
+    it('should reject a TESTING-prefixed appId with an invalid suffix length or characters', () => {
+      for (const appId of ['TESTING', 'TESTINGABCD', 'TESTINGRAD4C8XR2CX', 'TESTINGRAD4C8X.2C']) {
+        expect(() => algoliaApiPermissionsUrl({ appId, apiKey: 'algolia-api-key' })).toThrow(
+          'Provide Valid Alphanumeric Application ID.'
+        )
+      }
+    })
+
     it('should reject an appId shorter than 10 characters', () => {
       const settings = {
         appId: 'ABCD1234',

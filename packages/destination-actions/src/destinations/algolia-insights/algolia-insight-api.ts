@@ -2,8 +2,12 @@ import { InvalidAuthenticationError } from '@segment/actions-core'
 import type { Settings } from './generated-types'
 export const BaseAlgoliaInsightsURL = 'https://insights.algolia.io'
 export const AlgoliaBehaviourURL = BaseAlgoliaInsightsURL + '/1/events'
+
+// Standard Application IDs are 10 alphanumeric characters. Algolia Sandbox applications use
+// 17 characters: the `TESTING` prefix followed by 10 alphanumeric characters.
+const ALGOLIA_APP_ID_REGEX = /^(TESTING)?[A-Z0-9]{10}$/i
 export const algoliaApiPermissionsUrl = (settings: Settings) => {
-  if (!/^[A-Z0-9]{10}$/i.test(settings.appId)) {
+  if (!ALGOLIA_APP_ID_REGEX.test(settings.appId)) {
     throw new InvalidAuthenticationError('Provide Valid Alphanumeric Application ID.')
   }
   return `https://${settings.appId}.algolia.net/1/keys/${settings.apiKey}`
