@@ -53,6 +53,7 @@ export const CANARY_API_VERSION = GOOGLE_ENHANCED_CONVERSIONS_CANARY_API_VERSION
 export const FLAGON_NAME = 'google-enhanced-canary-version'
 export const FLAGON_NAME_PHONE_VALIDATION_CHECK = 'google-enhanced-phone-validation-check'
 export const FLAGON_NAME_DATA_MANAGER_API = 'actions-google-ec-data-manager-api'
+export const FLAGON_NAME_NORMALIZE_NAMES = 'google-enhanced-normalize-names'
 import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber'
 export const DATA_MANAGER_BASE_URL = 'https://datamanager.googleapis.com/v1'
 const PARTNER_ACCOUNT_ID = '262932431'
@@ -292,6 +293,12 @@ export const commonEmailValidation = (email: string): string => {
 
   return normalizedEmail
 }
+
+// Google expects names to be trimmed and lowercased before they are hashed
+const normalizeName = (name: string): string => name.trim().toLowerCase()
+
+export const hashName = (name: string, features?: Features): string =>
+  processHashing(name, 'sha256', 'hex', features?.[FLAGON_NAME_NORMALIZE_NAMES] ? normalizeName : undefined)
 
 export async function getListIds(
   request: RequestClient,
@@ -898,8 +905,8 @@ function buildAudienceMember(
   if (payload.first_name && payload.last_name && payload.country_code && payload.postal_code) {
     userIdentifiers.push({
       address: {
-        givenName: processHashing(payload.first_name, 'sha256', 'hex'),
-        familyName: processHashing(payload.last_name, 'sha256', 'hex'),
+        givenName: hashName(payload.first_name, features),
+        familyName: hashName(payload.last_name, features),
         regionCode: payload.country_code,
         postalCode: payload.postal_code
       }
@@ -1265,10 +1272,10 @@ const extractUserIdentifiers = (
       if (payload.first_name || payload.last_name || payload.country_code || payload.postal_code) {
         const addressInfo: any = {}
         if (payload.first_name) {
-          addressInfo.hashedFirstName = processHashing(payload.first_name, 'sha256', 'hex')
+          addressInfo.hashedFirstName = hashName(payload.first_name, features)
         }
         if (payload.last_name) {
-          addressInfo.hashedLastName = processHashing(payload.last_name, 'sha256', 'hex')
+          addressInfo.hashedLastName = hashName(payload.last_name, features)
         }
         addressInfo.countryCode = payload.country_code ?? ''
         addressInfo.postalCode = payload.postal_code ?? ''
@@ -1659,8 +1666,8 @@ export const createIdentifierExtractors = (features?: Features) => ({
     if (payload.first_name || payload.last_name || payload.country_code || payload.postal_code) {
       identifiers.push({
         addressInfo: {
-          hashedFirstName: payload.first_name ? processHashing(payload.first_name, 'sha256', 'hex') : undefined,
-          hashedLastName: payload.last_name ? processHashing(payload.last_name, 'sha256', 'hex') : undefined,
+          hashedFirstName: payload.first_name ? hashName(payload.first_name, features) : undefined,
+          hashedLastName: payload.last_name ? hashName(payload.last_name, features) : undefined,
           countryCode: payload.country_code || '',
           postalCode: payload.postal_code || ''
         }

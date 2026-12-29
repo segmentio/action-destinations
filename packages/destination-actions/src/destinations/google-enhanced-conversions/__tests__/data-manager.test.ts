@@ -6,6 +6,7 @@ import {
   API_VERSION,
   DATA_MANAGER_BASE_URL,
   FLAGON_NAME_DATA_MANAGER_API,
+  FLAGON_NAME_NORMALIZE_NAMES,
   throwDataManagerError,
   exchangeForAccessToken,
   createDataManagerPartnerLink,
@@ -613,6 +614,37 @@ describe('handleDataManagerUpdate', () => {
     )
 
     expect(results).toEqual([{ requestId: 'req-6' }])
+  })
+
+  it.each([
+    ['Audience Entered', 'ingest'],
+    ['Audience Exited', 'remove']
+  ])('normalizes names before hashing for "%s" when the flag is on', async (eventName, method) => {
+    let address: Record<string, unknown> | undefined
+    nock(DATA_MANAGER_BASE_URL)
+      .post(`/audienceMembers:${method}`, (body) => {
+        address = body.audienceMembers[0].userData.userIdentifiers.find(
+          (i: Record<string, unknown>) => i.address
+        ).address
+        return true
+      })
+      .reply(200, { requestId: 'req-names' })
+
+    await handleDataManagerUpdate(
+      requestClient,
+      settings,
+      audienceSettings,
+      [contactInfoPayload({ event_name: eventName, first_name: ' JANE ', last_name: 'Doe ' })],
+      'dm-list-1',
+      'CONTACT_INFO',
+      undefined,
+      { [FLAGON_NAME_NORMALIZE_NAMES]: true }
+    )
+
+    expect(address).toMatchObject({
+      givenName: '81f8f6dde88365f3928796ec7aa53f72820b06db8664f5fe76a7eb13e24546a2', // jane
+      familyName: '799ef92a11af918e3fb741df42934f3b568ed2d93ac1df74f1b8d41a27932a6f' // doe
+    })
   })
 
   it('treats syncMode "add" as an add regardless of event name', async () => {

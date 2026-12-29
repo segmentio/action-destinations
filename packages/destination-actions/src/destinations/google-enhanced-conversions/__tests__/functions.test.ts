@@ -3,13 +3,16 @@ import { Features } from '@segment/actions-core/mapping-kit'
 import nock from 'nock'
 import {
   CANARY_API_VERSION,
+  FLAGON_NAME_NORMALIZE_NAMES,
   formatToE164,
   commonEmailValidation,
+  createIdentifierExtractors,
   convertTimestamp,
   timestampToEpochMicroseconds,
   handlePartialFailureResponse
 } from '../functions'
 import destination from '../index'
+import type { Payload as UserListPayload } from '../userList/generated-types'
 
 const testDestination = createTestIntegration(destination)
 
@@ -156,6 +159,38 @@ describe('email formatting', () => {
 
   it('should throw error for non email value', async () => {
     expect(() => commonEmailValidation('test')).toThrowError(`Email provided doesn't seem to be in a valid format.`)
+  })
+})
+
+describe('name hashing', () => {
+  const JANE = '81f8f6dde88365f3928796ec7aa53f72820b06db8664f5fe76a7eb13e24546a2' // sha256('jane')
+  const DOE = '799ef92a11af918e3fb741df42934f3b568ed2d93ac1df74f1b8d41a27932a6f' // sha256('doe')
+
+  const hashNames = (first_name: string, last_name: string, features?: Features) =>
+    createIdentifierExtractors(features).CONTACT_INFO({ first_name, last_name } as UserListPayload)
+
+  it.each([
+    ['jane', 'doe'],
+    ['Jane', 'Doe'],
+    [' JANE ', 'DOE '],
+    [JANE, DOE]
+  ])('should send the lowercase hashes for "%s" "%s" when the flag is on', (firstName, lastName) => {
+    expect(hashNames(firstName, lastName, { [FLAGON_NAME_NORMALIZE_NAMES]: true })).toEqual([
+      { addressInfo: { hashedFirstName: JANE, hashedLastName: DOE, countryCode: '', postalCode: '' } }
+    ])
+  })
+
+  it('should hash names as they are when the flag is off', () => {
+    expect(hashNames('Jane', 'Doe')).toEqual([
+      {
+        addressInfo: {
+          hashedFirstName: '4f23798d92708359b734a18172c9c864f1d48044a754115a0d4b843bca3a5332', // sha256('Jane')
+          hashedLastName: 'fd53ef835b15485572a6e82cf470dcb41fd218ae5751ab7531c956a2a6bcd3c7', // sha256('Doe')
+          countryCode: '',
+          postalCode: ''
+        }
+      }
+    ])
   })
 })
 
