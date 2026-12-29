@@ -1,7 +1,7 @@
 import nock from 'nock'
 import { createTestEvent, createTestIntegration } from '@segment/actions-core'
 import GoogleEnhancedConversions from '../index'
-import { API_VERSION } from '../functions'
+import { API_VERSION, FLAGON_NAME_NORMALIZE_NAMES } from '../functions'
 import { SegmentEvent } from '@segment/actions-core'
 import { PayloadValidationError } from '@segment/actions-core'
 
@@ -470,6 +470,46 @@ describe('GoogleEnhancedConversions', () => {
       expect(responses[1].options.body).toMatchInlineSnapshot(
         `"{\\"operations\\":[{\\"remove\\":{\\"userIdentifiers\\":[{\\"hashedEmail\\":\\"87924606b4131a8aceeeae8868531fbb9712aaa07a5d3a756b26ce0f5d6ca674\\"},{\\"hashedPhoneNumber\\":\\"0506a1f3f4c515fd310fce54d253b731f71e33e7e7d2b10848528ca4411120b0\\"},{\\"addressInfo\\":{\\"hashedFirstName\\":\\"4f23798d92708359b734a18172c9c864f1d48044a754115a0d4b843bca3a5332\\",\\"hashedLastName\\":\\"fd53ef835b15485572a6e82cf470dcb41fd218ae5751ab7531c956a2a6bcd3c7\\",\\"countryCode\\":\\"\\",\\"postalCode\\":\\"\\"}}]}}],\\"enable_warnings\\":true}"`
       )
+    })
+
+    it.each([
+      ['Audience Entered', 'create'],
+      ['Audience Exited', 'remove']
+    ])('normalizes names before hashing for "%s" when the flag is on', async (eventName, operation) => {
+      nock(`https://googleads.googleapis.com/${API_VERSION}/customers/${customerId}/offlineUserDataJobs:create`)
+        .post(/.*/)
+        .reply(200, { data: 'offlineDataJob' })
+      nock(`https://googleads.googleapis.com/${API_VERSION}/offlineDataJob:addOperations`)
+        .post(/.*/)
+        .reply(200, { data: 'offlineDataJob' })
+      nock(`https://googleads.googleapis.com/${API_VERSION}/offlineDataJob:run`)
+        .post(/.*/)
+        .reply(200, { data: 'offlineDataJob' })
+
+      const responses = await testDestination.testAction('userList', {
+        event: createTestEvent({
+          timestamp,
+          event: eventName,
+          properties: { email: 'test@gmail.com', firstName: ' JANE ', lastName: 'Doe ' }
+        }),
+        mapping: {
+          ad_user_data_consent_state: 'GRANTED',
+          ad_personalization_consent_state: 'GRANTED',
+          external_audience_id: '1234',
+          retlOnMappingSave: { outputs: { id: '1234', name: 'Test List', external_id_type: 'CONTACT_INFO' } }
+        },
+        useDefaultMappings: true,
+        settings: { customerId },
+        features: { [FLAGON_NAME_NORMALIZE_NAMES]: true }
+      })
+
+      const { userIdentifiers } = JSON.parse(responses[1].options.body as string).operations[0][operation]
+      expect(userIdentifiers).toContainEqual({
+        addressInfo: expect.objectContaining({
+          hashedFirstName: '81f8f6dde88365f3928796ec7aa53f72820b06db8664f5fe76a7eb13e24546a2', // jane
+          hashedLastName: '799ef92a11af918e3fb741df42934f3b568ed2d93ac1df74f1b8d41a27932a6f' // doe
+        })
+      })
     })
 
     it('does not re-hash already hashed values', async () => {
