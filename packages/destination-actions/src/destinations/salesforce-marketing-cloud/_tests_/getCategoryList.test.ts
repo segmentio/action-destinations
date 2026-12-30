@@ -222,9 +222,16 @@ describe('Salesforce Marketing Cloud Category List Operations', () => {
   })
 
   describe('Results shape handling', () => {
-    const mockResults = (results: unknown) =>
+    const mockResults = (results: unknown, overallStatus?: string) =>
       (xml2js as jest.Mock).mockImplementation(() => ({
-        'soap:Envelope': { 'soap:Body': { RetrieveResponseMsg: { Results: results } } }
+        'soap:Envelope': {
+          'soap:Body': {
+            RetrieveResponseMsg: {
+              Results: results,
+              ...(overallStatus ? { OverallStatus: { _text: overallStatus } } : {})
+            }
+          }
+        }
       }))
 
     it('returns one choice when SFMC returns a single folder (object, not array)', async () => {
@@ -247,6 +254,26 @@ describe('Salesforce Marketing Cloud Category List Operations', () => {
 
       expect(response.error).toBeUndefined()
       expect(response.choices).toEqual([])
+    })
+
+    it('returns no choices and no error when SFMC reports OK with no folders', async () => {
+      mockResults(undefined, 'OK')
+      const { requestSpy } = makeRequestSpy()
+
+      const response = await getCategories(requestSpy, settings)
+
+      expect(response.error).toBeUndefined()
+      expect(response.choices).toEqual([])
+    })
+
+    it('returns the error, not an empty list, when SFMC rejects the query with an Error status', async () => {
+      mockResults(undefined, "Error: The Filter Property 'NoSuchProperty' is not a retrievable property.")
+      const { requestSpy } = makeRequestSpy()
+
+      const response = await getCategories(requestSpy, settings)
+
+      expect(response.choices).toEqual([])
+      expect(response.error?.message).toContain('not a retrievable property')
     })
   })
 

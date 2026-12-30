@@ -807,10 +807,14 @@ const getCategoriesRequest = async (
 
     const convert: any = xml2js(response.content, { compact: true })
     // xml-js returns no Results for zero folders and a single object (not an array) for one folder.
-    const rawResults = convert['soap:Envelope']['soap:Body']['RetrieveResponseMsg']['Results'] as
-      | SoapResponseResult[]
-      | SoapResponseResult
-      | undefined
+    const retrieveResponse = convert['soap:Envelope']['soap:Body']['RetrieveResponseMsg']
+    const rawResults = retrieveResponse['Results'] as SoapResponseResult[] | SoapResponseResult | undefined
+    // SFMC reports a rejected query as HTTP 200 with `OverallStatus: Error: ...` and no Results.
+    // Without this check that would look like an empty folder list.
+    const overallStatus: string | undefined = retrieveResponse['OverallStatus']?._text
+    if (rawResults === undefined && overallStatus && overallStatus !== 'OK' && overallStatus !== 'MoreDataAvailable') {
+      return { error: { message: overallStatus, code: 'BAD_REQUEST' } }
+    }
     const resultList = rawResults === undefined ? [] : Array.isArray(rawResults) ? rawResults : [rawResults]
     const items = resultList.map((item) => {
       const type = item.ContentType._text
